@@ -522,3 +522,46 @@ main {
   opacity: 1 !important;
   padding-bottom: 1rem;
 }
+/* フッター・コピーライト */
+.site-footer {
+  background-color: #1a365d;
+  color: #ffffff;
+  text-align: center;
+  padding: 28px 16px;
+  margin-top: 60px;
+}
+
+.footer-inner {
+  max-width: 1240px;
+  margin: 0 auto;
+}
+
+.footer-seminar-name {
+  font-size: 0.9rem;
+  font-weight: bold;
+  letter-spacing: 0.05em;
+  margin: 0 0 8px;
+}
+
+.copyright {
+  font-size: 0.78rem;
+  color: #cbd5e0;
+  margin: 0;
+  letter-spacing: 0.03em;
+}
+
+/* スマホ表示の微調整 */
+@media (max-width: 768px) {
+  .site-footer {
+    padding: 22px 12px;
+    margin-top: 40px;
+  }
+
+  .footer-seminar-name {
+    font-size: 0.8rem;
+  }
+
+  .copyright {
+    font-size: 0.72rem;
+  }
+}

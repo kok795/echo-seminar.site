@@ -233,24 +233,40 @@ main {
   max-width: 1200px;
   margin: 0 auto;
 }
-
-/* 横長プロフィールカード本体 */
-.prof-card-wide {
-  display: flex;
-  align-items: stretch; /* 写真とテキストの高さを揃える */
-  gap: 40px;            /* 写真と文章の間の余白 */
-  max-width: 1150px;    /* 横幅を広く設定（横長にするポイント） */
+/* セクション全体 */
+.prof-section {
+  padding: 40px 16px;
+  max-width: 1240px;
   margin: 0 auto;
-  padding: 40px;
-  background-color: #ffffff;
-  border: 1px solid #e0e4e8;
-  border-radius: 12px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
 }
 
-/* 左側：写真エリア */
+/* 横長カード本体（PC） */
+.prof-card-wide {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  width: 100%;
+  padding: 28px 36px;
+  background-color: #ffffff;
+  border: 1px solid #dce2e8;
+  border-radius: 10px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+  box-sizing: border-box;
+}
+
+/* 左側：写真＋名前ブロック */
+.prof-profile-side {
+  flex: 0 0 260px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
 .prof-image-area {
-  flex: 0 0 280px; /* 写真の横幅を280pxに固定 */
+  width: 180px;
+  height: 180px;
+  margin-bottom: 14px;
 }
 
 .prof-image-area img {
@@ -260,70 +276,140 @@ main {
   border-radius: 8px;
 }
 
-/* 右側：テキストエリア */
-.prof-text-area {
-  flex: 1; /* 残りの横幅をすべて使う */
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-}
-
-/* 肩書き・名前 */
-.prof-header {
-  border-bottom: 2px solid #1a365d; /* ゼミのテーマカラーに合わせて変更可 */
-  padding-bottom: 12px;
-  margin-bottom: 20px;
-}
-
 .prof-role {
   display: block;
-  font-size: 0.9rem;
+  font-size: 0.78rem;
   color: #555;
+  line-height: 1.4;
   margin-bottom: 4px;
 }
 
 .prof-name {
-  font-size: 1.8rem;
+  font-size: 1.45rem;
   font-weight: bold;
   color: #1a365d;
-  margin: 0;
+  margin: 0 0 6px;
 }
 
 .prof-en {
-  font-size: 1rem;
+  display: block;
+  font-size: 0.85rem;
   font-weight: normal;
   color: #777;
-  margin-left: 10px;
 }
 
-/* 経歴の文章 */
-.prof-bio p {
-  font-size: 0.95rem;
-  line-height: 1.8;
+.prof-tagline {
+  display: inline-block;
+  font-size: 0.78rem;
+  font-weight: bold;
+  color: #1a365d;
+  background: #eef3f8;
+  padding: 4px 10px;
+  border-radius: 4px;
+  margin: 4px 0 0;
+}
+
+/* 右側：経歴リスト（高さを抑えて横長に見せる） */
+.prof-bio-side {
+  flex: 1;
+  border-left: 1px solid #e6ebf0;
+  padding-left: 32px;
+}
+
+.prof-history-list {
+  margin: 0 0 14px;
+  padding: 0;
+}
+
+.history-row {
+  display: flex;
+  align-items: baseline;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  padding: 4px 0;
+  border-bottom: 1px dashed #edf2f7;
+}
+
+.history-row:last-child {
+  border-bottom: none;
+}
+
+.history-row dt {
+  flex: 0 0 64px;
+  font-weight: bold;
+  color: #1a365d;
+}
+
+.history-row dd {
+  margin: 0;
   color: #333;
-  margin-bottom: 14px;
 }
 
-/* 最後の”WP”の一文を少し強調 */
+/* 最後のWPメッセージ */
 .prof-highlight {
   background-color: #f4f7fa;
-  padding: 12px 16px;
+  padding: 10px 14px;
   border-left: 4px solid #1a365d;
-  font-weight: 500;
-  margin-bottom: 0 !important;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: #222;
+  margin: 0;
 }
 
-/* スマホ表示時は縦並びに自動切り替え */
+/* ▼ スマホ表示（768px以下）でも縦に長くなりすぎない調整 */
 @media (max-width: 768px) {
   .prof-card-wide {
     flex-direction: column;
-    padding: 24px;
-    gap: 24px;
+    padding: 20px 16px;
+    gap: 16px;
   }
-  .prof-image-area {
+
+  /* スマホでは写真と名前を横並びにして高さを節約 */
+  .prof-profile-side {
     flex: none;
-    max-width: 240px;
-    margin: 0 auto;
+    width: 100%;
+    flex-direction: row;
+    text-align: left;
+    gap: 14px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid #e6ebf0;
+  }
+
+  .prof-image-area {
+    width: 84px;
+    height: 84px;
+    margin-bottom: 0;
+    flex-shrink: 0;
+  }
+
+  .prof-name {
+    font-size: 1.25rem;
+  }
+
+  .prof-en {
+    display: inline;
+    margin-left: 6px;
+    font-size: 0.8rem;
+  }
+
+  .prof-bio-side {
+    border-left: none;
+    padding-left: 0;
+    width: 100%;
+  }
+
+  .history-row {
+    font-size: 0.82rem;
+    line-height: 1.5;
+  }
+
+  .history-row dt {
+    flex: 0 0 54px;
+  }
+
+  .prof-highlight {
+    font-size: 0.82rem;
+    padding: 10px 12px;
   }
 }
 /* SNSリンクボタン */

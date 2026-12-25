@@ -6,7 +6,7 @@
   <title>MOVIE | 松井英光ゼミ</title>
   <link rel="icon" href="https://res.cloudinary.com/b1q6fpjt/image/upload/v1798165577/%E6%9D%BE%E4%BA%95%E8%8B%B1%E5%85%89%E3%82%BC%E3%83%9F.png">
   <link rel="apple-touch-icon" href="https://res.cloudinary.com/b1q6fpjt/image/upload/v1798165577/%E6%9D%BE%E4%BA%95%E8%8B%B1%E5%85%89%E3%82%BC%E3%83%9F.png">
-  <link rel="stylesheet" href="style.css?v=6">
+  <link rel="stylesheet" href="style.css?v=7">
 </head>
 <body oncontextmenu="return false;" oncopy="return false;">
 
@@ -162,11 +162,11 @@
         video.muted = !video.muted;
         muteBtn.innerHTML = video.muted ? muteIcon : volIcon;
       });
+            fsBtn.addEventListener("click", async (e) => {
+        e.preventDefault();
+        e.stopPropagation();
 
-      // 全画面・スマホ横向き対応
-      fsBtn.addEventListener("click", async () => {
-        const isPortraitMobile = window.innerWidth < window.innerHeight;
-
+        // 1. すでに強制横向きモード中なら解除して元の位置に戻す
         if (player.classList.contains("force-landscape")) {
           player.classList.remove("force-landscape");
           document.body.style.overflow = "";
@@ -176,28 +176,44 @@
           return;
         }
 
-        if (isPortraitMobile) {
+        // 2. すでに標準フルスクリーン中なら解除
+        if (document.fullscreenElement || document.webkitFullscreenElement) {
+          if (document.exitFullscreen) {
+            await document.exitFullscreen().catch(() => {});
+          } else if (document.webkitExitFullscreen) {
+            document.webkitExitFullscreen();
+          }
+          return;
+        }
+
+        // 3. スマホ縦持ち（画面の横幅より縦幅が長い）の場合
+        const isPortrait = window.innerWidth < window.innerHeight;
+        if (isPortrait) {
+          // まずCSSで90度回転フルスクリーンを即座に適用（iPhone Safariでも確実に横になる）
           player.classList.add("force-landscape");
           document.body.style.overflow = "hidden";
+
+          // Android等でフルスクリーンAPIが使える場合は併用
           if (player.requestFullscreen) {
-            await player.requestFullscreen().catch(() => {});
-          }
-          if (screen.orientation && screen.orientation.lock) {
-            screen.orientation.lock("landscape").then(() => {
-              player.classList.remove("force-landscape");
+            player.requestFullscreen().then(() => {
+              if (screen.orientation && screen.orientation.lock) {
+                screen.orientation.lock("landscape").then(() => {
+                  // 端末自体が横向きに回転したらCSSの90度回転を解除して二重回転を防ぐ
+                  player.classList.remove("force-landscape");
+                }).catch(() => {});
+              }
             }).catch(() => {});
           }
           return;
         }
 
-        if (!document.fullscreenElement) {
-          if (player.requestFullscreen) {
-            await player.requestFullscreen().catch(() => {});
-          } else if (video.webkitEnterFullscreen) {
-            video.webkitEnterFullscreen();
-          }
-        } else {
-          await document.exitFullscreen().catch(() => {});
+        // 4. PCや最初から横画面の場合
+        if (player.requestFullscreen) {
+          await player.requestFullscreen().catch(() => {});
+        } else if (player.webkitRequestFullscreen) {
+          player.webkitRequestFullscreen();
+        } else if (video.webkitEnterFullscreen) {
+          video.webkitEnterFullscreen();
         }
       });
 
@@ -207,7 +223,6 @@
           document.body.style.overflow = "";
         }
       });
-    });
   </script>
 </body>
 </html>

@@ -227,81 +227,103 @@ main {
   color: var(--text-muted);
   font-size: 0.92rem;
 }
-/* 教授プロフィール（横長・全画面幅でしっかり囲うデザイン） */
-.profile-card {
-  background-color: var(--bg-surface);
-  border-radius: 6px;
-  padding: 2rem 2.4rem;
-  border: 1px solid #cbd5e1;
-  border-left: 6px solid var(--uni-red);
-  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+/* セクション全体の余白 */
+.prof-section {
+  padding: 60px 20px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+/* 横長プロフィールカード本体 */
+.prof-card-wide {
   display: flex;
-  flex-direction: row; /* 常に横並びを維持 */
-  align-items: center;
-  gap: 2.2rem;
-  margin-bottom: 3rem;
+  align-items: stretch; /* 写真とテキストの高さを揃える */
+  gap: 40px;            /* 写真と文章の間の余白 */
+  max-width: 1150px;    /* 横幅を広く設定（横長にするポイント） */
+  margin: 0 auto;
+  padding: 40px;
+  background-color: #ffffff;
+  border: 1px solid #e0e4e8;
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
 }
 
-.profile-img {
-  width: 240px;         /* 横長写真に合わせて幅広に設定 */
-  height: 150px;        /* 高さを抑えて横長バランスに */
-  border-radius: 4px;
+/* 左側：写真エリア */
+.prof-image-area {
+  flex: 0 0 280px; /* 写真の横幅を280pxに固定 */
+}
+
+.prof-image-area img {
+  width: 100%;
+  height: 100%;
   object-fit: cover;
-  object-position: center top;
-  border: 1px solid #cbd5e1;
-  background-color: #f1f5f9;
-  flex-shrink: 0;
+  border-radius: 8px;
 }
 
-.profile-info {
-  flex: 1;
-  text-align: left;
+/* 右側：テキストエリア */
+.prof-text-area {
+  flex: 1; /* 残りの横幅をすべて使う */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 
-.profile-info h3 {
-  font-family: "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif JP", serif;
-  font-size: 1.45rem;
-  color: var(--bg-studio);
-  margin-bottom: 0.6rem;
-  letter-spacing: 0.06em;
+/* 肩書き・名前 */
+.prof-header {
+  border-bottom: 2px solid #1a365d; /* ゼミのテーマカラーに合わせて変更可 */
+  padding-bottom: 12px;
+  margin-bottom: 20px;
 }
 
-.profile-role {
-  color: var(--uni-red);
-  font-size: 0.85rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  margin-bottom: 0.4rem;
+.prof-role {
   display: block;
+  font-size: 0.9rem;
+  color: #555;
+  margin-bottom: 4px;
 }
 
-/* スマホ幅でも横長レイアウトを維持したままサイズだけ最適化 */
-@media (max-width: 600px) {
-  .header-inner {
+.prof-name {
+  font-size: 1.8rem;
+  font-weight: bold;
+  color: #1a365d;
+  margin: 0;
+}
+
+.prof-en {
+  font-size: 1rem;
+  font-weight: normal;
+  color: #777;
+  margin-left: 10px;
+}
+
+/* 経歴の文章 */
+.prof-bio p {
+  font-size: 0.95rem;
+  line-height: 1.8;
+  color: #333;
+  margin-bottom: 14px;
+}
+
+/* 最後の”WP”の一文を少し強調 */
+.prof-highlight {
+  background-color: #f4f7fa;
+  padding: 12px 16px;
+  border-left: 4px solid #1a365d;
+  font-weight: 500;
+  margin-bottom: 0 !important;
+}
+
+/* スマホ表示時は縦並びに自動切り替え */
+@media (max-width: 768px) {
+  .prof-card-wide {
     flex-direction: column;
-    gap: 0.9rem;
+    padding: 24px;
+    gap: 24px;
   }
-  nav ul {
-    gap: 1.5rem;
-  }
-  .hero {
-    padding: 4rem 1.2rem;
-  }
-  .hero h1 {
-    font-size: 1.9rem;
-  }
-  .profile-card {
-    flex-direction: row;
-    align-items: flex-start;
-    padding: 1.2rem;
-    gap: 1.1rem;
-  }
-  .profile-img {
-    width: 115px;
-    height: 85px;
-  }
-  .profile-info h3 {
-    font-size: 1.15rem;
+  .prof-image-area {
+    flex: none;
+    max-width: 240px;
+    margin: 0 auto;
   }
 }
 /* SNSリンクボタン */

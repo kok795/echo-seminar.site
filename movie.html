@@ -239,11 +239,40 @@
     <p>&copy; Echo Seminar All Rights Reserved.</p>
   </footer>
 
+  <style>
+    /* 横向き全画面時の「× 閉じる」ボタン */
+    .close-fs-btn {
+      display: none;
+      position: absolute;
+      top: 14px;
+      right: 16px;
+      background: rgba(15, 23, 42, 0.85);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      border-radius: 6px;
+      padding: 6px 14px;
+      font-size: 0.85rem;
+      font-weight: bold;
+      cursor: pointer;
+      z-index: 20;
+    }
+    .custom-player.force-landscape .close-fs-btn {
+      display: block;
+    }
+    .custom-player.force-landscape .player-controls {
+      opacity: 1 !important;
+      padding: 1rem 1.2rem 0.9rem;
+    }
+  </style>
+
   <script>
     const PLAY_ICON = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
     const PAUSE_ICON = '<svg viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>';
     const VOL_ICON = '<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg>';
     const MUTE_ICON = '<svg viewBox="0 0 24 24"><path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/></svg>';
+    // カッコみたいな四隅の全画面アイコン（拡大 / 縮小）
+    const FS_EXPAND_ICON = '<svg viewBox="0 0 24 24"><path d="M5 9V5h4v2H7v2H5zm10-4h4v4h-2V7h-2V5zM5 15h2v2h2v2H5v-4zm12 2v-2h2v4h-4v-2h2z"/></svg>';
+    const FS_COMPRESS_ICON = '<svg viewBox="0 0 24 24"><path d="M7 5h2v4H5V7h2V5zm8 0h2v2h2v2h-4V5zM5 15h4v4H7v-2H5v-2zm10 0h4v2h-2v2h-2v-4z"/></svg>';
 
     function formatTime(sec) {
       if (isNaN(sec) || !isFinite(sec)) return "0:00";
@@ -254,6 +283,7 @@
 
     document.querySelectorAll("[data-player]").forEach((player) => {
       const video = player.querySelector("video");
+      const controls = player.querySelector(".player-controls");
       const centerPlayBtn = player.querySelector("[data-center-play]");
       const playBtn = player.querySelector("[data-play]");
       const seekBar = player.querySelector("[data-seek]");
@@ -261,10 +291,43 @@
       const muteBtn = player.querySelector("[data-mute]");
       const fsBtn = player.querySelector("[data-fs]");
 
-      // 元の位置（.card内）を覚えておくための目印
+      // ▼ コントロールバーの並び順を「左：一時停止・音声 ／ 中央：シークバー・時間 ／ 右：カッコアイコン」に再配置 ▼
+      fsBtn.innerHTML = FS_EXPAND_ICON;
+      controls.innerHTML = "";
+      controls.appendChild(playBtn);
+      controls.appendChild(muteBtn);
+      controls.appendChild(seekBar);
+      controls.appendChild(timeDisplay);
+      controls.appendChild(fsBtn);
+
+      // 横向き全画面時の「× 閉じる」ボタン
+      const closeBtn = document.createElement("button");
+      closeBtn.type = "button";
+      closeBtn.className = "close-fs-btn";
+      closeBtn.textContent = "× 閉じる";
+      player.appendChild(closeBtn);
+
+      // 元のカード位置を記憶
       const placeholder = document.createElement("div");
       placeholder.style.display = "none";
       player.parentNode.insertBefore(placeholder, player);
+
+      function enterForceLandscape() {
+        if (player.classList.contains("force-landscape")) return;
+        document.body.appendChild(player);
+        player.classList.add("force-landscape");
+        document.body.style.overflow = "hidden";
+        fsBtn.innerHTML = FS_COMPRESS_ICON;
+      }
+
+      function exitForceLandscape() {
+        player.classList.remove("force-landscape");
+        document.body.style.overflow = "";
+        fsBtn.innerHTML = FS_EXPAND_ICON;
+        if (placeholder.parentNode) {
+          placeholder.parentNode.insertBefore(player, placeholder);
+        }
+      }
 
       async function togglePlay(e) {
         if (e) e.stopPropagation();
@@ -273,6 +336,10 @@
         });
         if (video.paused) {
           if (video.readyState === 0) video.load();
+          // スマホ縦画面のときは再生と同時に自動で横画面にする
+          if (window.innerWidth < window.innerHeight) {
+            enterForceLandscape();
+          }
           await video.play().catch(() => {});
         } else {
           video.pause();
@@ -317,35 +384,26 @@
         muteBtn.innerHTML = video.muted ? MUTE_ICON : VOL_ICON;
       });
 
-      function enterForceLandscape() {
-        document.body.appendChild(player);
-        player.classList.add("force-landscape");
-        document.body.style.overflow = "hidden";
-      }
-
-      function exitForceLandscape() {
-        player.classList.remove("force-landscape");
-        document.body.style.overflow = "";
-        if (placeholder.parentNode) {
-          placeholder.parentNode.insertBefore(player, placeholder);
-        }
-      }
+      closeBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        video.pause();
+        exitForceLandscape();
+      });
 
       fsBtn.addEventListener("click", async (e) => {
         e.preventDefault();
         e.stopPropagation();
 
-        // すでに強制横向き全画面なら解除して元のカードに戻す
+        // 1. すでに横向き全画面中なら解除
         if (player.classList.contains("force-landscape")) {
           exitForceLandscape();
-          if (document.fullscreenElement) {
-            await document.exitFullscreen().catch(() => {});
-          }
           return;
         }
 
-        // すでに標準フルスクリーンなら解除
+        // 2. すでにPCフルスクリーン中なら解除
         if (document.fullscreenElement || document.webkitFullscreenElement) {
+          fsBtn.innerHTML = FS_EXPAND_ICON;
           if (document.exitFullscreen) {
             await document.exitFullscreen().catch(() => {});
           } else if (document.webkitExitFullscreen) {
@@ -354,16 +412,14 @@
           return;
         }
 
-        // 縦画面（スマホ縦持ち）の場合は body 直下へ移動して90度回転全画面にする
+        // 3. スマホ縦画面なら90度回転全画面にする
         if (window.innerWidth < window.innerHeight) {
           enterForceLandscape();
-          if (player.requestFullscreen) {
-            player.requestFullscreen().catch(() => {});
-          }
           return;
         }
 
-        // 横画面・PCの場合
+        // 4. PC・横画面タブレットの場合
+        fsBtn.innerHTML = FS_COMPRESS_ICON;
         if (player.requestFullscreen) {
           await player.requestFullscreen().catch(() => {});
         } else if (player.webkitRequestFullscreen) {
@@ -374,8 +430,8 @@
       });
 
       document.addEventListener("fullscreenchange", () => {
-        if (!document.fullscreenElement && player.classList.contains("force-landscape")) {
-          exitForceLandscape();
+        if (!document.fullscreenElement) {
+          fsBtn.innerHTML = FS_EXPAND_ICON;
         }
       });
     });

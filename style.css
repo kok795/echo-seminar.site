@@ -1,0 +1,67 @@
+/* 教授プロフィール */
+.profile-card {
+  background-color: var(--bg-card);
+  border-radius: 8px;
+  padding: 2rem;
+  border: 1px solid #334155;
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  margin-bottom: 3rem;
+}
+
+.profile-img {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--accent);
+  background-color: #0f172a;
+  flex-shrink: 0;
+}
+
+.profile-info h3 {
+  font-size: 1.3rem;
+  margin-bottom: 0.3rem;
+}
+
+.profile-role {
+  color: var(--accent);
+  font-size: 0.9rem;
+  font-weight: bold;
+  margin-bottom: 0.8rem;
+  display: block;
+}
+
+/* SNSリンクボタン */
+.sns-links {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.sns-btn {
+  display: inline-block;
+  padding: 0.6rem 1.4rem;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  text-decoration: none;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: bold;
+  transition: all 0.2s;
+}
+
+.sns-btn:hover {
+  background-color: var(--accent);
+  color: #0f172a;
+}
+
+@media (max-width: 600px) {
+  .profile-card {
+    flex-direction: column;
+    text-align: center;
+  }
+}

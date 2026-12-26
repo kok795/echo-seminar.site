@@ -6,150 +6,148 @@
   <title>MOVIE | 松井英光ゼミ</title>
   <link rel="icon" href="https://res.cloudinary.com/b1q6fpjt/image/upload/v1798165577/%E6%9D%BE%E4%BA%95%E8%8B%B1%E5%85%89%E3%82%BC%E3%83%9F.png">
   <link rel="apple-touch-icon" href="https://res.cloudinary.com/b1q6fpjt/image/upload/v1798165577/%E6%9D%BE%E4%BA%95%E8%8B%B1%E5%85%89%E3%82%BC%E3%83%9F.png">
-  <link rel="stylesheet" href="style.css?v=20">
+  <link rel="stylesheet" href="style.css?v=19">
   <style>
     /* セクション・タイトル装飾 */
     .movie-section {
-      max-width: 900px;
-      margin: 40px auto 64px;
-      padding: 0 16px;
+      max-width: 900px !important;
+      margin: 40px auto 64px !important;
+      padding: 0 16px !important;
     }
     .seminar-movie-item {
-      margin-bottom: 52px;
+      margin-bottom: 52px !important;
     }
     /* MOVIEタイトル（黒文字・中央揃え） */
     .seminar-movie-title {
-      text-align: center;
-      font-size: 1.35rem;
-      font-weight: 500;
-      margin-bottom: 18px;
-      color: #111111;
+      text-align: center !important;
+      font-size: 1.35rem !important;
+      font-weight: 500 !important;
+      margin-bottom: 18px !important;
+      color: #111111 !important;
     }
 
     /* 動画プレイヤー枠（16:9・角丸なしのシャープな枠） */
     .custom-video-wrapper {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      background: #000;
-      overflow: hidden;
+      position: relative !important;
+      width: 100% !important;
+      aspect-ratio: 16 / 9 !important;
+      background: #000 !important;
+      border-radius: 0 !important;
+      overflow: hidden !important;
     }
     .custom-video {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
+      width: 100% !important;
+      height: 100% !important;
+      object-fit: cover !important;
+      display: block !important;
     }
 
-    /* 再生前：中央の横長・角丸半透明再生ボタン */
+    /* 再生前（2枚目の画像）：中央の横長・角丸半透明再生ボタン */
     .center-play-btn {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      width: 140px;
-      height: 82px;
-      background: rgba(60, 60, 60, 0.55);
-      border: 2px solid rgba(255, 255, 255, 0.75);
-      border-radius: 16px;
-      color: #fff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      z-index: 10;
-      transition: background 0.2s, transform 0.2s;
-    }
-    .center-play-btn:hover {
-      background: rgba(40, 40, 40, 0.75);
-      transform: translate(-50%, -50%) scale(1.03);
+      position: absolute !important;
+      top: 50% !important;
+      left: 50% !important;
+      transform: translate(-50%, -50%) !important;
+      width: 140px !important;
+      height: 82px !important;
+      background: rgba(60, 60, 60, 0.55) !important;
+      border: 2px solid rgba(255, 255, 255, 0.75) !important;
+      border-radius: 16px !important;
+      color: #fff !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      cursor: pointer !important;
+      z-index: 10 !important;
+      padding: 0 !important;
     }
     .center-play-btn svg {
-      width: 36px;
-      height: 36px;
+      width: 36px !important;
+      height: 36px !important;
+      fill: #ffffff !important;
+      display: block !important;
     }
 
-    /* 再生中：下部カスタムコントロールバー（最初は非表示、再生中に表示） */
+    /* 再生中（1枚目の画像）：下部カスタムコントロールバー（再生前・一時停止中は非表示） */
     .custom-controls {
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      height: 44px;
-      display: none;
-      align-items: center;
-      gap: 14px;
-      padding: 0 16px;
-      background: rgba(45, 45, 45, 0.78);
-      z-index: 20;
+      position: absolute !important;
+      left: 0 !important;
+      right: 0 !important;
+      bottom: 0 !important;
+      height: 44px !important;
+      display: none !important;
+      align-items: center !important;
+      gap: 14px !important;
+      padding: 0 16px !important;
+      background: rgba(45, 45, 45, 0.78) !important;
+      z-index: 20 !important;
     }
     .custom-video-wrapper.is-playing .custom-controls {
-      display: flex;
+      display: flex !important;
     }
     .ctrl-btn {
-      background: transparent;
-      border: none;
-      color: #ffffff;
-      width: 28px;
-      height: 28px;
-      padding: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      flex-shrink: 0;
+      background: transparent !important;
+      border: none !important;
+      color: #ffffff !important;
+      width: 28px !important;
+      height: 28px !important;
+      padding: 0 !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      cursor: pointer !important;
+      flex-shrink: 0 !important;
     }
     .ctrl-btn svg {
-      width: 22px;
-      height: 22px;
-      fill: currentColor;
-      display: block;
+      width: 22px !important;
+      height: 22px !important;
+      fill: #ffffff !important;
     }
 
     /* シークバー */
     .progress-container {
-      flex: 1;
-      height: 24px;
-      display: flex;
-      align-items: center;
-      cursor: pointer;
+      flex: 1 !important;
+      height: 24px !important;
+      display: flex !important;
+      align-items: center !important;
+      cursor: pointer !important;
     }
     .progress-bar {
-      position: relative;
-      width: 100%;
-      height: 4px;
-      background: rgba(255, 255, 255, 0.35);
-      border-radius: 2px;
+      position: relative !important;
+      width: 100% !important;
+      height: 4px !important;
+      background: rgba(255, 255, 255, 0.35) !important;
+      border-radius: 2px !important;
     }
     .progress-filled {
       width: 0%;
-      height: 100%;
-      background: #ffffff;
-      border-radius: 2px;
+      height: 100% !important;
+      background: #ffffff !important;
+      border-radius: 2px !important;
     }
     .progress-thumb {
-      position: absolute;
-      top: 50%;
+      position: absolute !important;
+      top: 50% !important;
       left: 0%;
-      transform: translate(-50%, -50%);
-      width: 14px;
-      height: 14px;
-      background: #ffffff;
-      border-radius: 50%;
+      transform: translate(-50%, -50%) !important;
+      width: 14px !important;
+      height: 14px !important;
+      background: #ffffff !important;
+      border-radius: 50% !important;
     }
 
     /* 残り時間表示 */
     .time-remaining {
-      color: #ffffff;
-      font-size: 0.85rem;
-      font-variant-numeric: tabular-nums;
-      white-space: nowrap;
-      flex-shrink: 0;
+      color: #ffffff !important;
+      font-size: 0.85rem !important;
+      font-variant-numeric: tabular-nums !important;
+      white-space: nowrap !important;
+      flex-shrink: 0 !important;
     }
 
-    /* 強制横表示（iPhone/縦画面端末用）のスタイル */
+    /* 強制横表示（iPhone/縦画面端末用） */
     body.no-scroll {
-      overflow: hidden;
+      overflow: hidden !important;
     }
     .custom-video-wrapper.force-landscape {
       position: fixed !important;
@@ -169,43 +167,43 @@
       object-fit: contain !important;
     }
     .custom-video-wrapper:fullscreen {
-      width: 100vw;
-      height: 100vh;
-      background: #000;
+      width: 100vw !important;
+      height: 100vh !important;
+      background: #000 !important;
     }
     .custom-video-wrapper:fullscreen video {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
+      width: 100% !important;
+      height: 100% !important;
+      object-fit: contain !important;
     }
 
     /* ページ下部バナー（フッター） */
     .site-footer {
-      background: #0f1932;
-      color: #ffffff;
-      text-align: center;
-      padding: 28px 16px;
-      margin-top: 60px;
-      border-top: 2px solid #d4af37;
+      background: #0f1932 !important;
+      color: #ffffff !important;
+      text-align: center !important;
+      padding: 28px 16px !important;
+      margin-top: 60px !important;
+      border-top: 2px solid #d4af37 !important;
     }
     .footer-logo {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 10px;
-      text-decoration: none;
-      color: #ffffff;
-      font-weight: bold;
-      font-size: 1rem;
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 10px !important;
+      margin-bottom: 10px !important;
+      text-decoration: none !important;
+      color: #ffffff !important;
+      font-weight: bold !important;
+      font-size: 1rem !important;
     }
     .footer-logo img {
-      height: 36px;
-      width: auto;
+      height: 36px !important;
+      width: auto !important;
     }
     .footer-copy {
-      font-size: 0.78rem;
-      color: #cfd6e6;
-      margin: 0;
+      font-size: 0.78rem !important;
+      color: #cfd6e6 !important;
+      margin: 0 !important;
     }
   </style>
 </head>
@@ -457,17 +455,17 @@
           }
         }
 
-        // 再生状態に応じたUI更新（画像1・2と同じ切り替え）
+        // 再生状態に応じたUI更新（送っていただいた2枚の画像と同じ切り替え）
         video.addEventListener('play', () => {
           wrapper.classList.add('is-playing');
-          centerPlayBtn.style.display = 'none';
+          centerPlayBtn.style.setProperty('display', 'none', 'important');
           iconPlay.style.display = 'none';
           iconPause.style.display = 'block';
         });
 
         video.addEventListener('pause', () => {
-          // 一時停止中も下部コントロールバー（一時停止/再生・音声・シークバー）は残し、中央ボタンを再表示
-          centerPlayBtn.style.display = 'flex';
+          // 一時停止中も下部コントロールバーは残し、中央の角丸再生ボタンを再表示
+          centerPlayBtn.style.setProperty('display', 'flex', 'important');
           iconPlay.style.display = 'block';
           iconPause.style.display = 'none';
         });

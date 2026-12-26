@@ -326,6 +326,9 @@
 
   <script>
     document.addEventListener('DOMContentLoaded', () => {
+      video.setAttribute('controlsList', 'nodownload noplaybackrate');
+video.setAttribute('disablePictureInPicture', 'true');
+video.setAttribute('oncontextmenu', 'return false;');
       const players = document.querySelectorAll('[data-player]');
 
       players.forEach(player => {
@@ -525,6 +528,30 @@
       });
     });
   </script>
+// 右クリック・長押しメニューの禁止
+document.addEventListener('contextmenu', (e) => e.preventDefault());
 
+// ドラッグ・選択コピーの禁止
+document.addEventListener('dragstart', (e) => e.preventDefault());
+document.addEventListener('selectstart', (e) => e.preventDefault());
+
+// キーボードショートカット（保存・開発者ツール・スクショ系キー）の抑止
+document.addEventListener('keydown', (e) => {
+  if (
+    e.key === 'PrintScreen' ||
+    e.key === 'F12' ||
+    ((e.ctrlKey || e.metaKey) && ['s', 'u', 'p', 'c'].includes(e.key.toLowerCase())) ||
+    ((e.ctrlKey || e.metaKey) && e.shiftKey && ['i', 'j', 'c'].includes(e.key.toLowerCase()))
+  ) {
+    e.preventDefault();
+  }
+});
+
+// 画面から離れた（別アプリ・コントロールセンターを開いた）瞬間に動画を自動一時停止
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    document.querySelectorAll('video').forEach((v) => v.pause());
+  }
+});
 </body>
 </html>

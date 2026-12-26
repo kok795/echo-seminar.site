@@ -6,9 +6,9 @@
   <title>MOVIE | 松井英光ゼミ</title>
   <link rel="icon" href="https://res.cloudinary.com/b1q6fpjt/image/upload/v1798165577/%E6%9D%BE%E4%BA%95%E8%8B%B1%E5%85%89%E3%82%BC%E3%83%9F.png">
   <link rel="apple-touch-icon" href="https://res.cloudinary.com/b1q6fpjt/image/upload/v1798165577/%E6%9D%BE%E4%BA%95%E8%8B%B1%E5%85%89%E3%82%BC%E3%83%9F.png">
-  <link rel="stylesheet" href="style.css?v=17">
+  <link rel="stylesheet" href="style.css?v=18">
   <style>
-    /* セクション・カード・テキスト装飾 */
+    /* セクション・タイトル装飾 */
     .movie-section {
       max-width: 900px;
       margin: 40px auto 64px;
@@ -17,65 +17,52 @@
     .seminar-movie-item {
       margin-bottom: 48px;
     }
+    /* MOVIEタイトルを黒文字に設定 */
     .seminar-movie-title {
       text-align: center;
-      font-size: 1.3rem;
-      margin-bottom: 16px;
-      color: #fff;
-    }
-    .movie-card {
-      background: rgba(15, 25, 50, 0.85);
-      border: 1px solid rgba(212, 175, 55, 0.35);
-      border-radius: 14px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
-    }
-    .movie-info {
-      padding: 18px 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      word-break: break-all;
-    }
-    .movie-info .category {
-      color: #d4af37;
-      font-size: 0.78rem;
+      font-size: 1.35rem;
       font-weight: bold;
-      letter-spacing: 0.12em;
+      margin-bottom: 16px;
+      color: #111111;
     }
-    .movie-info h3 {
-      font-size: 1.05rem;
-      color: #fff;
-      margin: 0;
-      line-height: 1.4;
+
+    /* 強制横表示（iPhone/縦画面端末用）のスタイル */
+    body.no-scroll {
+      overflow: hidden;
     }
-    .movie-info p {
-      font-size: 0.88rem;
-      line-height: 1.6;
-      color: #cfd6e6;
-      margin: 0;
+    .custom-video-wrapper.force-landscape {
+      position: fixed !important;
+      top: 50% !important;
+      left: 50% !important;
+      width: 100vh !important;
+      height: 100vw !important;
+      max-width: none !important;
+      aspect-ratio: auto !important;
+      transform: translate(-50%, -50%) rotate(90deg) !important;
+      z-index: 99999 !important;
+      background: #000 !important;
+      border-radius: 0 !important;
     }
-    .movie-info a {
-      color: #4da6ff;
-      text-decoration: underline;
+    .custom-video-wrapper.force-landscape video {
+      width: 100% !important;
+      height: 100% !important;
+      object-fit: contain !important;
     }
-    .movie-hashtags {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 6px;
+    /* 標準全画面モード時のスタイル */
+    .custom-video-wrapper:fullscreen {
+      width: 100vw;
+      height: 100vh;
+      background: #000;
+      border-radius: 0;
     }
-    .movie-hashtags span {
-      color: #38bdf8;
-      font-weight: 600;
-      font-size: 0.85rem;
+    .custom-video-wrapper:fullscreen video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
     }
   </style>
 </head>
 <body>
-
   <header class="site-header">
     <div class="header-inner">
       <!-- 左側：ゼミのロゴ -->
@@ -100,7 +87,7 @@
       <div class="seminar-movie-item">
         <h2 class="seminar-movie-title">東洋学園ナビ</h2>
         <div class="custom-video-wrapper">
-          <video class="custom-video" playsinline preload="metadata" poster="https://res.cloudinary.com/b1q6fpjt/image/upload/v1798156533/Number_i_1.jpg">
+          <video class="custom-video" playsinline webkit-playsinline preload="metadata" poster="https://res.cloudinary.com/b1q6fpjt/image/upload/v1798156533/Number_i_1.jpg">
             <source src="https://res.cloudinary.com/b1q6fpjt/video/upload/v1798156831/%E5%90%8D%E7%A7%B0%E6%9C%AA%E8%A8%AD%E5%AE%9A%E3%81%AE%E3%83%87%E3%82%B6%E3%82%A4%E3%83%B3.mp4" type="video/mp4">
           </video>
 
@@ -113,7 +100,6 @@
 
           <!-- 下部のカスタムコントロールバー -->
           <div class="custom-controls">
-            <!-- 再生 / 一時停止ボタン -->
             <button type="button" class="ctrl-btn play-pause-btn" aria-label="再生・一時停止">
               <svg class="icon-play" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M8 5v14l11-7z"/>
@@ -123,7 +109,6 @@
               </svg>
             </button>
 
-            <!-- ミュート切り替えボタン -->
             <button type="button" class="ctrl-btn mute-btn" aria-label="ミュート">
               <svg class="icon-vol" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
@@ -133,7 +118,6 @@
               </svg>
             </button>
 
-            <!-- シークバー -->
             <div class="progress-container">
               <div class="progress-bar">
                 <div class="progress-filled"></div>
@@ -141,10 +125,8 @@
               </div>
             </div>
 
-            <!-- 残り時間表示 -->
             <span class="time-remaining">-00:00</span>
 
-            <!-- 全画面表示・解除ボタン -->
             <button type="button" class="ctrl-btn fullscreen-btn" aria-label="全画面切り替え">
               <svg class="icon-fs-enter" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/>
@@ -160,7 +142,7 @@
       <div class="seminar-movie-item">
         <h2 class="seminar-movie-title">本郷一丁目グルメ</h2>
         <div class="custom-video-wrapper">
-          <video class="custom-video" playsinline preload="metadata" poster="https://res.cloudinary.com/b1q6fpjt/image/upload/v1798156533/Number_i.jpg">
+          <video class="custom-video" playsinline webkit-playsinline preload="metadata" poster="https://res.cloudinary.com/b1q6fpjt/image/upload/v1798156533/Number_i.jpg">
             <source src="https://res.cloudinary.com/b1q6fpjt/video/upload/v1798157234/%E6%9C%AC%E9%83%B7%E4%B8%80%E4%B8%81%E7%9B%AE%E3%82%B0%E3%83%AB%E3%83%A1.mp4" type="video/mp4">
           </video>
 
@@ -173,7 +155,6 @@
 
           <!-- 下部のカスタムコントロールバー -->
           <div class="custom-controls">
-            <!-- 再生 / 一時停止ボタン -->
             <button type="button" class="ctrl-btn play-pause-btn" aria-label="再生・一時停止">
               <svg class="icon-play" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M8 5v14l11-7z"/>
@@ -183,7 +164,6 @@
               </svg>
             </button>
 
-            <!-- ミュート切り替えボタン -->
             <button type="button" class="ctrl-btn mute-btn" aria-label="ミュート">
               <svg class="icon-vol" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
@@ -193,7 +173,6 @@
               </svg>
             </button>
 
-            <!-- シークバー -->
             <div class="progress-container">
               <div class="progress-bar">
                 <div class="progress-filled"></div>
@@ -201,10 +180,8 @@
               </div>
             </div>
 
-            <!-- 残り時間表示 -->
             <span class="time-remaining">-00:00</span>
 
-            <!-- 全画面表示・解除ボタン -->
             <button type="button" class="ctrl-btn fullscreen-btn" aria-label="全画面切り替え">
               <svg class="icon-fs-enter" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/>
@@ -219,82 +196,198 @@
 
     </section>
   </main>
+
   <script>
-document.addEventListener('DOMContentLoaded', () => {
-  // すべての動画コンテナを取得
-  const videoContainers = document.querySelectorAll('.video-container');
+    document.addEventListener('DOMContentLoaded', () => {
+      // HTML側のクラス名 .custom-video-wrapper に合わせる
+      const wrappers = document.querySelectorAll('.custom-video-wrapper');
 
-  videoContainers.forEach(container => {
-    const video = container.querySelector('video');
-    const fullscreenBtn = container.querySelector('.fullscreen-btn'); // 右下の全画面ボタンのクラス名に合わせてください
+      wrappers.forEach(wrapper => {
+        const video = wrapper.querySelector('.custom-video');
+        const centerPlayBtn = wrapper.querySelector('.center-play-btn');
+        const playPauseBtn = wrapper.querySelector('.play-pause-btn');
+        const iconPlay = playPauseBtn.querySelector('.icon-play');
+        const iconPause = playPauseBtn.querySelector('.icon-pause');
+        const muteBtn = wrapper.querySelector('.mute-btn');
+        const iconVol = muteBtn.querySelector('.icon-vol');
+        const iconMute = muteBtn.querySelector('.icon-mute');
+        const progressContainer = wrapper.querySelector('.progress-container');
+        const progressFilled = wrapper.querySelector('.progress-filled');
+        const progressThumb = wrapper.querySelector('.progress-thumb');
+        const timeRemaining = wrapper.querySelector('.time-remaining');
+        const fullscreenBtn = wrapper.querySelector('.fullscreen-btn');
+        const iconFsEnter = fullscreenBtn.querySelector('.icon-fs-enter');
+        const iconFsExit = fullscreenBtn.querySelector('.icon-fs-exit');
 
-    if (!video || !fullscreenBtn) return;
-
-    // 強制横向き全画面を切り替える関数
-    async function toggleLandscapeFullscreen() {
-      const isCurrentlyForced = container.classList.contains('force-landscape');
-      const isStandardFs = document.fullscreenElement || document.webkitFullscreenElement;
-
-      // 【解除処理】すでに全画面（または強制横表示）の場合 → 元の画面に戻る
-      if (isCurrentlyForced || isStandardFs) {
-        container.classList.remove('force-landscape');
-        document.body.classList.remove('no-scroll');
-
-        if (document.fullscreenElement) {
-          await document.exitFullscreen().catch(() => {});
-        } else if (document.webkitFullscreenElement) {
-          document.webkitExitFullscreen();
+        // 時間を -MM:SS 形式にフォーマット
+        function formatRemaining(seconds) {
+          if (isNaN(seconds) || seconds < 0) seconds = 0;
+          const m = Math.floor(seconds / 60);
+          const s = Math.floor(seconds % 60);
+          return `-${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
         }
 
-        if (screen.orientation && screen.orientation.unlock) {
-          screen.orientation.unlock();
+        // 全画面アイコンの表示切り替え
+        function updateFsIcons(isFs) {
+          iconFsEnter.style.display = isFs ? 'none' : 'block';
+          iconFsExit.style.display = isFs ? 'block' : 'none';
         }
-        return;
-      }
 
-      // 【開始処理】必ず横向きで全画面にする
-      const isPortrait = window.innerHeight > window.innerWidth;
+        // 必ず横表示で全画面を開く処理
+        async function enterLandscapeFullscreen() {
+          const isCurrentlyForced = wrapper.classList.contains('force-landscape');
+          const isStandardFs = document.fullscreenElement || document.webkitFullscreenElement;
+          if (isCurrentlyForced || isStandardFs) return;
 
-      try {
-        // 1. まず標準の全画面APIと横向きロックを試す（Android Chrome等）
-        if (container.requestFullscreen) {
-          await container.requestFullscreen();
-          if (screen.orientation && screen.orientation.lock) {
-            await screen.orientation.lock('landscape').catch(() => {});
+          const isPortrait = window.innerHeight > window.innerWidth;
+          try {
+            if (wrapper.requestFullscreen) {
+              await wrapper.requestFullscreen();
+              if (screen.orientation && screen.orientation.lock) {
+                await screen.orientation.lock('landscape').catch(() => {});
+              }
+              updateFsIcons(true);
+            } else {
+              throw new Error('Fullscreen API unavailable');
+            }
+          } catch (e) {
+            // iPhoneなど全画面APIが制限される環境ではCSSで強制的に横表示にする
+            if (isPortrait) {
+              wrapper.classList.add('force-landscape');
+              document.body.classList.add('no-scroll');
+              updateFsIcons(true);
+            } else if (video.webkitEnterFullscreen) {
+              video.webkitEnterFullscreen();
+            }
           }
-        } else {
-          throw new Error('Standard Fullscreen not supported');
         }
-      } catch (e) {
-        // 2. iPhone(Safari)など全画面APIが制限される環境では、CSSで強制的に90度回転させて横表示にする
-        if (isPortrait) {
-          container.classList.add('force-landscape');
-          document.body.classList.add('no-scroll');
-        } else if (video.webkitEnterFullscreen) {
-          // すでに端末自体が横向きならiOS標準プレーヤーを起動
-          video.webkitEnterFullscreen();
+        // 全画面（横表示）を解除して元の画面に戻る処理
+        async function exitLandscapeFullscreen() {
+          wrapper.classList.remove('force-landscape');
+          document.body.classList.remove('no-scroll');
+          if (document.fullscreenElement) {
+            await document.exitFullscreen().catch(() => {});
+          } else if (document.webkitFullscreenElement) {
+            document.webkitExitFullscreen();
+          }
+          if (screen.orientation && screen.orientation.unlock) {
+            screen.orientation.unlock();
+          }
+          updateFsIcons(false);
         }
-      }
-    }
 
-    // 右下の全画面ボタンを押したときに発動
-    fullscreenBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      toggleLandscapeFullscreen();
-    });
+        // 全画面ボタンのトグル操作
+        function toggleFullscreen() {
+          const isCurrentlyForced = wrapper.classList.contains('force-landscape');
+          const isStandardFs = document.fullscreenElement || document.webkitFullscreenElement;
+          if (isCurrentlyForced || isStandardFs) {
+            exitLandscapeFullscreen();
+          } else {
+            enterLandscapeFullscreen();
+          }
+        }
 
-    // （オプション）動画を再生した瞬間に自動で横表示にしたい場合は、以下のコメントアウトを外してください
-    /*
-    video.addEventListener('play', () => {
-      const isCurrentlyForced = container.classList.contains('force-landscape');
-      const isStandardFs = document.fullscreenElement || document.webkitFullscreenElement;
-      if (!isCurrentlyForced && !isStandardFs) {
-        toggleLandscapeFullscreen();
-      }
+        // 再生・一時停止の切り替え
+        function togglePlay() {
+          if (video.paused || video.ended) {
+            // 他の動画を止める
+            document.querySelectorAll('.custom-video').forEach(v => {
+              if (v !== video) v.pause();
+            });
+            video.play();
+            // 再生開始と同時に必ず横表示で全画面にする
+            enterLandscapeFullscreen();
+          } else {
+            video.pause();
+          }
+        }
+
+        // 再生状態に応じたUI更新
+        video.addEventListener('play', () => {
+          centerPlayBtn.style.display = 'none';
+          iconPlay.style.display = 'none';
+          iconPause.style.display = 'block';
+        });
+
+        video.addEventListener('pause', () => {
+          centerPlayBtn.style.display = 'flex';
+          iconPlay.style.display = 'block';
+          iconPause.style.display = 'none';
+        });
+
+        // クリックイベント設定
+        centerPlayBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          togglePlay();
+        });
+
+        playPauseBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          togglePlay();
+        });
+
+        video.addEventListener('click', () => {
+          togglePlay();
+        });
+
+        // ミュート切り替え
+        muteBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          video.muted = !video.muted;
+          iconVol.style.display = video.muted ? 'none' : 'block';
+          iconMute.style.display = video.muted ? 'block' : 'none';
+        });
+
+        // メタデータ読み込み時・再生中の残り時間とシークバー更新
+        video.addEventListener('loadedmetadata', () => {
+          timeRemaining.textContent = formatRemaining(video.duration);
+        });
+
+        video.addEventListener('timeupdate', () => {
+          if (!video.duration) return;
+          const percent = (video.currentTime / video.duration) * 100;
+          progressFilled.style.width = `${percent}%`;
+          progressThumb.style.left = `${percent}%`;
+          timeRemaining.textContent = formatRemaining(video.duration - video.currentTime);
+        });
+
+        // シークバー操作（強制90度回転時の座標補正にも対応）
+        function seek(e) {
+          const rect = progressContainer.getBoundingClientRect();
+          const isRotated = wrapper.classList.contains('force-landscape');
+          const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+          const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+
+          let ratio = 0;
+          if (isRotated) {
+            ratio = (clientY - rect.top) / rect.height;
+          } else {
+            ratio = (clientX - rect.left) / rect.width;
+          }
+          ratio = Math.max(0, Math.min(1, ratio));
+          if (video.duration) {
+            video.currentTime = ratio * video.duration;
+          }
+        }
+
+        progressContainer.addEventListener('click', (e) => {
+          e.stopPropagation();
+          seek(e);
+        });
+
+        // 右下の全画面切り替えボタン
+        fullscreenBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          toggleFullscreen();
+        });
+
+        // 端末の戻る操作やESCキーで全画面が解除されたときのアイコン同期
+        document.addEventListener('fullscreenchange', () => {
+          const isFs = !!document.fullscreenElement || wrapper.classList.contains('force-landscape');
+          updateFsIcons(isFs);
+        });
+      });
     });
-    */
-  });
-});
-</script>
+  </script>
 </body>
 </html>

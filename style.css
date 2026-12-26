@@ -895,3 +895,50 @@ body.no-scroll {
     letter-spacing: 0.05em;
   }
 }
+/* =========================================
+   強制横向き全画面モード（決定版）
+========================================= */
+.custom-video-wrapper.is-landscape-fs {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  max-width: none !important;
+  max-height: none !important;
+  background-color: #000000 !important;
+  z-index: 2147483647 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+.custom-video-wrapper.is-landscape-fs .custom-video {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+}
+
+/* 縦画面（スマホ縦持ち）のときは強制的に90度回転して横画面にする */
+@media screen and (orientation: portrait) {
+  .custom-video-wrapper.is-landscape-fs {
+    width: 100vh !important;
+    width: 100dvh !important;
+    height: 100vw !important;
+    top: 50% !important;
+    left: 50% !important;
+    right: auto !important;
+    bottom: auto !important;
+    transform: translate(-50%, -50%) rotate(90deg) !important;
+  }
+}
+
+/* 全画面中は後ろのページをスクロールさせない */
+html.no-scroll,
+body.no-scroll {
+  overflow: hidden !important;
+  touch-action: none !important;
+}

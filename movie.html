@@ -44,266 +44,217 @@
       </nav>
     </div>
   </header>
-  <main>
-    <h1 class="page-title">MOVIE</h1>
+ <section class="seminar-movie-section">
 
-    <h2 class="movie-category"><span>ARCHIVE 01</span> ORIGINAL MOVIE &amp; SHORT FILM</h2>
-    <div class="movie-grid">
-      <!-- 動画1：東洋学園ナビ -->
-      <div class="card">
-        <div class="custom-player paused" data-player>
-          <video playsinline webkit-playsinline preload="metadata" poster="https://res.cloudinary.com/b1q6fpjt/image/upload/v1798156533/Number_i_1.jpg">
-            <source src="https://res.cloudinary.com/b1q6fpjt/video/upload/v1798156831/%E5%90%8D%E7%A7%B0%E6%9C%AA%E8%A8%AD%E5%AE%9A%E3%81%AE%E3%83%87%E3%82%B6%E3%82%A4%E3%83%B3.mp4" type="video/mp4">
-          </video>
-          <button type="button" class="center-play-btn" data-center-play aria-label="再生">
-            <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-          </button>
-          <div class="player-controls">
-            <button type="button" class="ctrl-btn" data-play aria-label="再生/一時停止">
-              <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-            </button>
-            <input type="range" class="seek-bar" data-seek value="0" min="0" max="100" step="0.1">
-            <span class="time-display" data-time>0:00 / 0:00</span>
-            <button type="button" class="ctrl-btn" data-mute aria-label="ミュート">
-              <svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg>
-            </button>
-            <button type="button" class="ctrl-btn" data-fs aria-label="全画面">
-              <svg viewBox="0 0 24 24"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>
-            </button>
+  <!-- 動画1つ目のブロック -->
+  <div class="seminar-movie-item">
+    <h2 class="seminar-movie-title">東洋学園ナビ</h2>
+    
+    <div class="custom-video-wrapper">
+      <video class="custom-video" playsinline preload="metadata" poster="https://res.cloudinary.com/b1q6fpjt/image/upload/v1798156533/Number_i_1.jpg">
+        <source src="https://res.cloudinary.com/b1q6fpjt/video/upload/v1798156831/%E5%90%8D%E7%A7%B0%E6%9C%AA%E8%A8%AD%E5%AE%9A%E3%81%AE%E3%83%87%E3%82%B6%E3%82%A4%E3%83%B3.mp4" type="video/mp4">
+      </video>
+
+      <!-- 中央の角丸半透明再生ボタン（2枚目の画像デザイン） -->
+      <button type="button" class="center-play-btn" aria-label="再生">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M8 5v14l11-7z"/>
+        </svg>
+      </button>
+
+      <!-- 下部のカスタムコントロールバー（1枚目の画像デザイン） -->
+      <div class="custom-controls">
+        <!-- 再生 / 一時停止ボタン -->
+        <button type="button" class="ctrl-btn play-pause-btn" aria-label="再生・一時停止">
+          <svg class="icon-play" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M8 5v14l11-7z"/>
+          </svg>
+          <svg class="icon-pause" viewBox="0 0 24 24" fill="currentColor" style="display:none;">
+            <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+          </svg>
+        </button>
+
+        <!-- ミュート切り替えボタン -->
+        <button type="button" class="ctrl-btn mute-btn" aria-label="ミュート">
+          <svg class="icon-vol" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+          </svg>
+          <svg class="icon-mute" viewBox="0 0 24 24" fill="currentColor" style="display:none;">
+            <path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/>
+          </svg>
+        </button>
+
+        <!-- シークバー（白い丸つまみ付き） -->
+        <div class="progress-container">
+          <div class="progress-bar">
+            <div class="progress-filled"></div>
+            <div class="progress-thumb"></div>
           </div>
         </div>
-        <h3>東洋学園ナビ</h3>
-        <div class="video-meta">
-          <span>制作：松井英光ゼミ</span>
-          <span>2026.12.25</span>
-        </div>
-      </div>
 
-      <!-- 動画2：本郷一丁目グルメ -->
-      <div class="card">
-        <div class="custom-player paused" data-player>
-          <video playsinline webkit-playsinline preload="metadata" poster="https://res.cloudinary.com/b1q6fpjt/image/upload/v1798156533/Number_i.jpg">
-            <source src="https://res.cloudinary.com/b1q6fpjt/video/upload/v1798157234/%E6%9C%AC%E9%83%B7%E4%B8%80%E4%B8%81%E7%9B%AE%E3%82%B0%E3%83%AB%E3%83%A1.mp4" type="video/mp4">
-          </video>
-          <button type="button" class="center-play-btn" data-center-play aria-label="再生">
-            <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-          </button>
-          <div class="player-controls">
-            <button type="button" class="ctrl-btn" data-play aria-label="再生/一時停止">
-              <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-            </button>
-            <input type="range" class="seek-bar" data-seek value="0" min="0" max="100" step="0.1">
-            <span class="time-display" data-time>0:00 / 0:00</span>
-            <button type="button" class="ctrl-btn" data-mute aria-label="ミュート">
-              <svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg>
-            </button>
-            <button type="button" class="ctrl-btn" data-fs aria-label="全画面">
-              <svg viewBox="0 0 24 24"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>
-            </button>
-          </div>
-        </div>
-        <h3>本郷一丁目グルメ</h3>
-        <div class="video-meta">
-          <span>制作：松井英光ゼミ</span>
-          <span>2026.12.25</span>
-        </div>
+        <!-- 残り時間表示（-14:33 の形式） -->
+        <span class="time-remaining">-00:00</span>
+
+        <!-- 全画面表示ボタン -->
+        <button type="button" class="ctrl-btn fullscreen-btn" aria-label="全画面表示">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/>
+          </svg>
+        </button>
       </div>
     </div>
-  </main>
-    <footer>
-    <p>&copy; Echo Seminar All Rights Reserved.</p>
-  </footer>
+  </div>
+</section>
+ <!-- 動画2つ目のブロック -->
+  <div class="seminar-movie-item">
+    <h2 class="seminar-movie-title">本郷一丁目グルメ</h2>
+    
+    <div class="custom-video-wrapper">
+      <video class="custom-video" playsinline preload="metadata" poster="https://res.cloudinary.com/b1q6fpjt/image/upload/v1798156533/Number_i.jpg">
+        <source src="https://res.cloudinary.com/b1q6fpjt/video/upload/v1798157234/%E6%9C%AC%E9%83%B7%E4%B8%80%E4%B8%81%E7%9B%AE%E3%82%B0%E3%83%AB%E3%83%A1.mp4" type="video/mp4">
+      </video>
 
-  <style>
-    /* 横向き全画面時の「× 閉じる」ボタン */
-    .close-fs-btn {
-      display: none;
-      position: absolute;
-      top: 14px;
-      right: 16px;
-      background: rgba(15, 23, 42, 0.85);
-      color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.6);
-      border-radius: 6px;
-      padding: 6px 14px;
-      font-size: 0.85rem;
-      font-weight: bold;
-      cursor: pointer;
-      z-index: 20;
-    }
-    .custom-player.force-landscape .close-fs-btn {
-      display: block;
-    }
-    .custom-player.force-landscape .player-controls {
-      opacity: 1 !important;
-      padding: 1rem 1.2rem 0.9rem;
-    }
-  </style>
-　<script>
-    document.addEventListener('DOMContentLoaded', () => {
-      const iconHTML = (d, w = 22) =>
-        `<svg viewBox="0 0 24 24" fill="#ffffff" width="${w}" height="${w}" style="display:block;pointer-events:none;"><path d="${d}"></path></svg>`;
+      <!-- 中央の角丸半透明再生ボタン（2枚目の画像デザイン） -->
+      <button type="button" class="center-play-btn" aria-label="再生">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M8 5v14l11-7z"/>
+        </svg>
+      </button>
 
-      const players = document.querySelectorAll('.custom-video-player');
-      const fmt = s => isNaN(s) || !isFinite(s)
-        ? '-0:00'
-        : `-${Math.floor(Math.max(0, s) / 60)}:${String(Math.floor(Math.max(0, s) % 60)).padStart(2, '0')}`;
+      <!-- 下部のカスタムコントロールバー（1枚目の画像デザイン） -->
+      <div class="custom-controls">
+        <!-- 再生 / 一時停止ボタン -->
+        <button type="button" class="ctrl-btn play-pause-btn" aria-label="再生・一時停止">
+          <svg class="icon-play" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M8 5v14l11-7z"/>
+          </svg>
+          <svg class="icon-pause" viewBox="0 0 24 24" fill="currentColor" style="display:none;">
+            <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+          </svg>
+        </button>
 
-      // 全画面解除時に画面の向きロックを元に戻す
-      const handleFullscreenChange = () => {
-        if (!document.fullscreenElement && !document.webkitFullscreenElement) {
-          if (screen.orientation && screen.orientation.unlock) {
-            try {
-              screen.orientation.unlock();
-            } catch (e) {}
-          }
-        }
-      };
-      document.addEventListener('fullscreenchange', handleFullscreenChange);
-      document.addEventListener('webkitfullscreenchange', handleFullscreenChange);
+        <!-- ミュート切り替えボタン -->
+        <button type="button" class="ctrl-btn mute-btn" aria-label="ミュート">
+          <svg class="icon-vol" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+          </svg>
+          <svg class="icon-mute" viewBox="0 0 24 24" fill="currentColor" style="display:none;">
+            <path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/>
+          </svg>
+        </button>
 
-      players.forEach(p => {
-        if (p.querySelector('.center-play-btn')) return;
+        <!-- シークバー（白い丸つまみ付き） -->
+        <div class="progress-container">
+          <div class="progress-bar">
+            <div class="progress-filled"></div>
+            <div class="progress-thumb"></div>
+          </div>
+        </div>
 
-        const cBtn = document.createElement('button');
-        cBtn.type = 'button';
-        cBtn.className = 'center-play-btn';
-        cBtn.innerHTML = iconHTML('M8 5.5v13l10.5-6.5z', 34);
+        <!-- 残り時間表示（-14:33 の形式） -->
+        <span class="time-remaining">-00:00</span>
 
-        const bar = document.createElement('div');
-        bar.className = 'custom-controls';
+        <!-- 全画面表示ボタン -->
+        <button type="button" class="ctrl-btn fullscreen-btn" aria-label="全画面表示">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+  <script>
+document.addEventListener('DOMContentLoaded', () => {
+  const wrappers = document.querySelectorAll('.custom-video-wrapper');
 
-        const ppBtn = document.createElement('button');
-        ppBtn.type = 'button';
-        ppBtn.className = 'ctrl-btn';
-        ppBtn.innerHTML = iconHTML('M8 5v14l11-7z');
+  function formatRemaining(seconds) {
+    if (isNaN(seconds) || seconds < 0) return '-00:00';
+    const mins = Math.floor(seconds / 60);
+    const secs = Math.floor(seconds % 60);
+    return `-${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+  }
 
-        const mBtn = document.createElement('button');
-        mBtn.type = 'button';
-        mBtn.className = 'ctrl-btn';
-        const svgVol = iconHTML('M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z');
-        const svgMute = iconHTML('M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z');
-        mBtn.innerHTML = svgVol;
+  wrappers.forEach(wrapper => {
+    const video = wrapper.querySelector('.custom-video');
+    const centerPlayBtn = wrapper.querySelector('.center-play-btn');
+    const playPauseBtn = wrapper.querySelector('.play-pause-btn');
+    const iconPlay = wrapper.querySelector('.icon-play');
+    const iconPause = wrapper.querySelector('.icon-pause');
+    const muteBtn = wrapper.querySelector('.mute-btn');
+    const iconVol = wrapper.querySelector('.icon-vol');
+    const iconMute = wrapper.querySelector('.icon-mute');
+    const progressContainer = wrapper.querySelector('.progress-container');
+    const progressFilled = wrapper.querySelector('.progress-filled');
+    const progressThumb = wrapper.querySelector('.progress-thumb');
+    const timeRemaining = wrapper.querySelector('.time-remaining');
+    const fullscreenBtn = wrapper.querySelector('.fullscreen-btn');
 
-        const sb = document.createElement('input');
-        sb.type = 'range';
-        sb.className = 'seek-bar';
-        sb.value = 0;
-        sb.min = 0;
-        sb.max = 100;
-        sb.step = 0.1;
+    const togglePlay = () => {
+      if (video.paused) {
+        // 他の動画が再生中なら止める
+        document.querySelectorAll('.custom-video').forEach(v => {
+          if (v !== video && !v.paused) v.pause();
+        });
+        video.play();
+      } else {
+        video.pause();
+      }
+    };
 
-        const tm = document.createElement('span');
-        tm.className = 'time-remaining';
-        tm.textContent = '-0:00';
+    centerPlayBtn.addEventListener('click', togglePlay);
+    playPauseBtn.addEventListener('click', togglePlay);
+    video.addEventListener('click', togglePlay);
 
-        const fBtn = document.createElement('button');
-        fBtn.type = 'button';
-        fBtn.className = 'ctrl-btn';
-        fBtn.innerHTML = iconHTML('M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z');
-
-        bar.append(ppBtn, mBtn, sb, tm, fBtn);
-        p.append(cBtn, bar);
-
-        const v = p.querySelector('video');
-        const srcEl = v.querySelector('source');
-
-        // 横向き全画面を開く共通関数
-        const enterLandscapeFullscreen = async () => {
-          try {
-            // Android / Chrome 等：カスタムプレイヤーごと全画面＋横画面ロック
-            if (p.requestFullscreen) {
-              await p.requestFullscreen();
-              if (screen.orientation && screen.orientation.lock) {
-                await screen.orientation.lock('landscape').catch(() => {});
-              }
-            } else if (p.webkitRequestFullscreen) {
-              await p.webkitRequestFullscreen();
-              if (screen.orientation && screen.orientation.lock) {
-                await screen.orientation.lock('landscape').catch(() => {});
-              }
-            } else if (v.webkitEnterFullscreen) {
-              // iPhone Safari：標準プレイヤーを全画面表示（16:9動画は自動で横向き）
-              v.webkitEnterFullscreen();
-            }
-          } catch (err) {
-            console.error('全画面エラー:', err);
-          }
-        };
-
-        const tog = async e => {
-          e.preventDefault();
-          e.stopPropagation();
-          const srcUrl = srcEl ? srcEl.getAttribute('src') : v.currentSrc;
-          if (!srcUrl || !srcUrl.includes('.mp4')) {
-            alert('動画ファイルのURLが正しく設定されていません');
-            return;
-          }
-          if (v.paused) {
-            players.forEach(o => {
-              const ov = o.querySelector('video');
-              if (ov !== v) ov.pause();
-            });
-            try {
-              if (!v.src) {
-                v.src = srcUrl;
-                v.load();
-              }
-              await v.play();
-              // スマホ（画面幅768px以下）で再生開始したら自動で横向き全画面にする
-              if (window.innerWidth <= 768 && !document.fullscreenElement && !document.webkitFullscreenElement) {
-                await enterLandscapeFullscreen();
-              }
-            } catch (err) {
-              alert('再生できませんでした: ' + err.message);
-            }
-          } else {
-            v.pause();
-          }
-        };
-
-        cBtn.addEventListener('click', tog);
-        ppBtn.addEventListener('click', tog);
-        v.addEventListener('click', tog);
-
-        v.onplay = () => {
-          p.classList.add('is-playing');
-          ppBtn.innerHTML = iconHTML('M6 19h4V5H6v14zm8-14v14h4V5h-4z');
-        };
-        v.onpause = v.onended = () => {
-          p.classList.remove('is-playing');
-          ppBtn.innerHTML = iconHTML('M8 5v14l11-7z');
-        };
-        v.onloadedmetadata = () => {
-          tm.textContent = fmt(v.duration);
-        };
-        v.ontimeupdate = () => {
-          if (!v.duration) return;
-          const pct = (v.currentTime / v.duration) * 100;
-          sb.value = pct;
-          sb.style.background = `linear-gradient(to right, #fff ${pct}%, rgba(255,255,255,0.35) ${pct}%)`;
-          tm.textContent = fmt(v.duration - v.currentTime);
-        };
-        sb.oninput = e => {
-          e.stopPropagation();
-          if (v.duration) v.currentTime = (sb.value / 100) * v.duration;
-        };
-        mBtn.onclick = e => {
-          e.stopPropagation();
-          v.muted = !v.muted;
-          mBtn.innerHTML = v.muted ? svgMute : svgVol;
-        };
-        fBtn.onclick = async e => {
-          e.stopPropagation();
-          if (!document.fullscreenElement && !document.webkitFullscreenElement) {
-            await enterLandscapeFullscreen();
-          } else {
-            if (document.exitFullscreen) await document.exitFullscreen();
-            else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
-          }
-        };
-      });
+    video.addEventListener('play', () => {
+      wrapper.classList.add('is-playing', 'has-started');
+      iconPlay.style.display = 'none';
+      iconPause.style.display = 'block';
     });
-  </script>
-</body>
-</html>
+
+    video.addEventListener('pause', () => {
+      wrapper.classList.remove('is-playing');
+      iconPlay.style.display = 'block';
+      iconPause.style.display = 'none';
+    });
+
+    video.addEventListener('loadedmetadata', () => {
+      timeRemaining.textContent = formatRemaining(video.duration);
+    });
+
+    video.addEventListener('timeupdate', () => {
+      if (!video.duration) return;
+      const percent = (video.currentTime / video.duration) * 100;
+      progressFilled.style.width = `${percent}%`;
+      progressThumb.style.left = `${percent}%`;
+      timeRemaining.textContent = formatRemaining(video.duration - video.currentTime);
+    });
+
+    // シークバークリック移動
+    progressContainer.addEventListener('click', (e) => {
+      const rect = progressContainer.getBoundingClientRect();
+      const pos = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      video.currentTime = pos * video.duration;
+    });
+
+    // ミュート切り替え
+    muteBtn.addEventListener('click', () => {
+      video.muted = !video.muted;
+      iconVol.style.display = video.muted ? 'none' : 'block';
+      iconMute.style.display = video.muted ? 'block' : 'none';
+    });
+
+    // 全画面表示（PC & スマホ対応）
+    fullscreenBtn.addEventListener('click', () => {
+      if (wrapper.requestFullscreen) {
+        wrapper.requestFullscreen();
+      } else if (wrapper.webkitRequestFullscreen) {
+        wrapper.webkitRequestFullscreen();
+      } else if (video.webkitEnterFullscreen) {
+        // iPhone Safari向け
+        video.webkitEnterFullscreen();
+      }
+    });
+  });
+});
+</script>

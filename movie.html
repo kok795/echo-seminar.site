@@ -34,6 +34,28 @@ body.no-scroll { overflow: hidden !important; }
 .tgu-player video::-webkit-media-controls-panel,
 .tgu-player video::-webkit-media-controls-play-button,
 .tgu-player video::-webkit-media-controls-start-playback-button { display: none !important; -webkit-appearance: none !important; opacity: 0 !important; pointer-events: none !important; }
+  /* 外部style.css由来の古いバーやブラウザ標準コントロールを完全に消去 */
+.controls-bar,
+.custom-player .controls-bar,
+.tgu-player > div:not(.tgu-controls-bar),
+.tgu-player video::-webkit-media-controls,
+.tgu-player video::-webkit-media-controls-enclosure,
+.tgu-player video::-webkit-media-controls-panel,
+.tgu-player video::-webkit-media-controls-play-button,
+.tgu-player video::-webkit-media-controls-start-playback-button,
+.tgu-player video::-webkit-media-controls-timeline,
+.tgu-player video::-webkit-media-controls-current-time-display,
+.tgu-player video::-webkit-media-controls-time-remaining-display,
+.tgu-player video::-webkit-media-controls-mute-button,
+.tgu-player video::-webkit-media-controls-volume-slider,
+.tgu-player video::-webkit-media-controls-fullscreen-button {
+  display: none !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  height: 0 !important;
+  width: 0 !important;
+}
 </style>
 </head>
 <body>

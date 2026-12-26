@@ -323,26 +323,17 @@
     const fe = fb.querySelector('.icon-fs-enter');
     const fx = fb.querySelector('.icon-fs-exit');
 
-    let ht = null, sk = false;
+    let sk = false;
 
-    const hc = () => {
-      clearTimeout(ht);
-      p.classList.add('is-controls-hidden');
-    };
-
-    const sc = () => {
-      p.classList.remove('is-controls-hidden');
-      clearTimeout(ht);
-      if (!v.paused) ht = setTimeout(hc, 3000);
-    };
+    const hc = () => p.classList.add('is-controls-hidden');
+    const sc = () => p.classList.remove('is-controls-hidden');
 
     const up = () => {
       if (v.paused) {
         cb.style.display = 'flex';
         ip.style.display = 'block';
         ipa.style.display = 'none';
-        p.classList.remove('is-controls-hidden');
-        clearTimeout(ht);
+        sc();
       } else {
         cb.style.display = 'none';
         ip.style.display = 'none';
@@ -394,10 +385,10 @@
         if (o !== v && !o.paused) o.pause();
       });
       if (v.paused) {
+        hc();
         const playPromise = v.play();
         if (playPromise && playPromise.catch) playPromise.catch(() => {});
         if (!p.classList.contains('force-landscape')) el();
-        hc();
       } else {
         v.pause();
       }
@@ -405,14 +396,13 @@
 
     cb.onclick = e => { e.stopPropagation(); tp(); };
     pp.onclick = e => { e.stopPropagation(); tp(); };
-    v.onclick = () => p.classList.contains('is-controls-hidden') ? sc() : tp();
+    v.onclick = e => { e.stopPropagation(); tp(); };
 
     mb.onclick = e => {
       e.stopPropagation();
       v.muted = !v.muted;
       iv.style.display = v.muted ? 'none' : 'block';
       im.style.display = v.muted ? 'block' : 'none';
-      sc();
     };
 
     const ut = () => {
@@ -438,7 +428,6 @@
       ));
       v.currentTime = ratio * v.duration;
       ut();
-      sc();
     };
 
     sw.onpointerdown = e => {
@@ -462,7 +451,6 @@
       } else {
         el();
       }
-      if (v.paused) sc();
     };
 
     const onFsChange = () => {
@@ -477,11 +465,6 @@
     document.addEventListener('fullscreenchange', onFsChange);
     document.addEventListener('webkitfullscreenchange', onFsChange);
 
-    p.addEventListener('mousemove', sc);
-    p.addEventListener('touchstart', e => {
-      if (e.target === cb || cb.contains(e.target) || e.target === pp || pp.contains(e.target)) return;
-      sc();
-    }, { passive: true });
     v.onplay = up;
     v.onpause = up;
     v.onended = up;

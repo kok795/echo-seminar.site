@@ -7,205 +7,177 @@
   <link rel="icon" href="https://res.cloudinary.com/b1q6fpjt/image/upload/v1798165577/%E6%9D%BE%E4%BA%95%E8%8B%B1%E5%85%89%E3%82%BC%E3%83%9F.png" type="image/png">
   <link rel="apple-touch-icon" href="https://res.cloudinary.com/b1q6fpjt/image/upload/v1798165577/%E6%9D%BE%E4%BA%95%E8%8B%B1%E5%85%89%E3%82%BC%E3%83%9F.png">
   <link rel="stylesheet" href="style.css">
-  <style>
-    /* 動画セクション・プレイヤーのサイズとデザイン（style.cssの上書き防止） */
-    .movie-section {
-      max-width: 800px !important;
-      margin: 40px auto !important;
-      padding: 0 16px !important;
-    }
-
-    .movie-item {
-      margin-bottom: 48px !important;
-    }
-
-    .movie-item-title {
-      color: #000000 !important;
-      font-size: 1.25rem !important;
-      font-weight: bold !important;
-      text-align: center !important;
-      margin-bottom: 14px !important;
-    }
-
-    .custom-player {
-      position: relative !important;
-      width: 100% !important;
-      aspect-ratio: 16 / 9 !important;
-      background-color: #000000 !important;
-      overflow: hidden !important;
-      border-radius: 6px !important;
-    }
-
-    .custom-player video {
-      width: 100% !important;
-      height: 100% !important;
-      display: block !important;
-      object-fit: contain !important;
-    }
-
-    /* 中央の再生ボタン */
-    .center-play-btn {
-      position: absolute !important;
-      top: 50% !important;
-      left: 50% !important;
-      transform: translate(-50%, -50%) !important;
-      width: 68px !important;
-      height: 48px !important;
-      background-color: rgba(0, 0, 0, 0.7) !important;
-      border: none !important;
-      border-radius: 12px !important;
-      display: flex !important;
-      align-items: center !important;
-      justify-content: center !important;
-      cursor: pointer !important;
-      z-index: 20 !important;
-      padding: 0 !important;
-    }
-
-    .center-play-btn svg {
-      width: 32px !important;
-      height: 32px !important;
-      fill: #ffffff !important;
-      display: block !important;
-    }
-
-    /* 下部コントロールバー（通常時も全画面時も必ず表示） */
-    .controls-bar {
-      position: absolute !important;
-      bottom: 0 !important;
-      left: 0 !important;
-      right: 0 !important;
-      width: 100% !important;
-      height: 48px !important;
-      padding: 0 14px !important;
-      box-sizing: border-box !important;
-      background: rgba(0, 0, 0, 0.8) !important;
-      display: flex !important;
-      align-items: center !important;
-      gap: 10px !important;
-      opacity: 1 !important;
-      visibility: visible !important;
-      z-index: 999999 !important;
-    }
-
-    .ctrl-btn {
-      background: transparent !important;
-      border: none !important;
-      padding: 4px !important;
-      width: 32px !important;
-      height: 32px !important;
-      display: flex !important;
-      align-items: center !important;
-      justify-content: center !important;
-      cursor: pointer !important;
-      flex-shrink: 0 !important;
-      opacity: 1 !important;
-      visibility: visible !important;
-    }
-
-    .ctrl-btn svg {
-      width: 22px !important;
-      height: 22px !important;
-      fill: #ffffff !important;
-    }
-
-    /* シークバー */
-    .seek-wrapper {
-      position: relative !important;
-      flex: 1 !important;
-      height: 24px !important;
-      display: flex !important;
-      align-items: center !important;
-      cursor: pointer !important;
-    }
-
-    .seek-bg {
-      width: 100% !important;
-      height: 4px !important;
-      background-color: rgba(255, 255, 255, 0.4) !important;
-      border-radius: 2px !important;
-      overflow: hidden !important;
-    }
-
-    .seek-progress {
-      width: 0%;
-      height: 100% !important;
-      background-color: #ffffff !important;
-    }
-
-    .seek-thumb {
-      position: absolute !important;
-      left: 0%;
-      top: 50% !important;
-      transform: translate(-50%, -50%) !important;
-      width: 14px !important;
-      height: 14px !important;
-      background-color: #ffffff !important;
-      border-radius: 50% !important;
-    }
-
-    .time-remaining {
-      color: #ffffff !important;
-      font-size: 13px !important;
-      font-family: monospace !important;
-      flex-shrink: 0 !important;
-      white-space: nowrap !important;
-    }
-
-    /* 絶対横画面（擬似フルスクリーン）用CSS */
-    .custom-player.force-landscape {
-      position: fixed !important;
-      top: 50% !important;
-      left: 50% !important;
-      width: 100vh !important;
-      width: 100dvh !important;
-      height: 100vw !important;
-      height: 100dvw !important;
-      transform: translate(-50%, -50%) rotate(90deg) !important;
-      transform-origin: center center !important;
-      z-index: 99999 !important;
-      background-color: #000000 !important;
-      border-radius: 0 !important;
-      aspect-ratio: auto !important;
-    }
-
-    @media (orientation: landscape) {
-      .custom-player.force-landscape {
-        top: 0 !important;
-        left: 0 !important;
-        width: 100vw !important;
-        width: 100dvw !important;
-        height: 100vh !important;
-        height: 100dvh !important;
-        transform: none !important;
-      }
-    }
-
-    body.no-scroll {
-      overflow: hidden !important;
-    }
-    /* 下部操作バー（自動フェードアウト対応） */
-.cvp-controls {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 44px;
-  padding: 0 14px;
-  background: rgba(45, 45, 48, 0.85);
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  z-index: 4;
-  opacity: 1;
-  transition: opacity 0.4s ease;
-  pointer-events: auto;
+ <style>
+/* 動画セクション・プレイヤーのサイズとデザイン（style.cssの上書き防止） */
+.movie-section {
+  max-width: 800px !important;
+  margin: 40px auto !important;
+  padding: 0 16px !important;
 }
-.custom-video-player.is-controls-hidden .cvp-controls {
-  opacity: 0;
-  pointer-events: none;
+.movie-item {
+  margin-bottom: 48px !important;
 }
-  </style>
+.movie-item-title {
+  color: #000000 !important;
+  font-size: 1.25rem !important;
+  font-weight: bold !important;
+  text-align: center !important;
+  margin-bottom: 14px !important;
+}
+.custom-player {
+  position: relative !important;
+  width: 100% !important;
+  aspect-ratio: 16 / 9 !important;
+  background-color: #000000 !important;
+  overflow: hidden !important;
+  border-radius: 6px !important;
+  user-select: none !important;
+}
+.custom-player video {
+  width: 100% !important;
+  height: 100% !important;
+  display: block !important;
+  object-fit: contain !important;
+}
+
+/* 中央の再生ボタン */
+.center-play-btn {
+  position: absolute !important;
+  top: 50% !important;
+  left: 50% !important;
+  transform: translate(-50%, -50%) !important;
+  width: 68px !important;
+  height: 48px !important;
+  background-color: rgba(0, 0, 0, 0.7) !important;
+  border: none !important;
+  border-radius: 12px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  z-index: 20 !important;
+  padding: 0 !important;
+}
+.center-play-btn svg {
+  width: 32px !important;
+  height: 32px !important;
+  fill: #ffffff !important;
+  display: block !important;
+}
+
+/* 下部コントロールバー（通常時も全画面時も必ず表示） */
+.controls-bar {
+  position: absolute !important;
+  bottom: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  width: 100% !important;
+  height: 48px !important;
+  padding: 0 14px !important;
+  box-sizing: border-box !important;
+  background: rgba(0, 0, 0, 0.8) !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  transition: opacity 0.3s ease !important;
+  z-index: 999999 !important;
+}
+.custom-player.is-controls-hidden .controls-bar {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+.ctrl-btn {
+  background: transparent !important;
+  border: none !important;
+  padding: 4px !important;
+  width: 32px !important;
+  height: 32px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  flex-shrink: 0 !important;
+}
+.ctrl-btn svg {
+  width: 22px !important;
+  height: 22px !important;
+  fill: #ffffff !important;
+}
+
+/* シークバー */
+.seek-wrapper {
+  position: relative !important;
+  flex: 1 !important;
+  height: 28px !important;
+  display: flex !important;
+  align-items: center !important;
+  cursor: pointer !important;
+  touch-action: none !important;
+}
+.seek-bg {
+  width: 100% !important;
+  height: 4px !important;
+  background-color: rgba(255, 255, 255, 0.4) !important;
+  border-radius: 2px !important;
+  overflow: hidden !important;
+}
+.seek-progress {
+  width: 0%;
+  height: 100% !important;
+  background-color: #ffffff !important;
+}
+.seek-thumb {
+  position: absolute !important;
+  left: 0%;
+  top: 50% !important;
+  transform: translate(-50%, -50%) !important;
+  width: 14px !important;
+  height: 14px !important;
+  background-color: #ffffff !important;
+  border-radius: 50% !important;
+  pointer-events: none !important;
+}
+.time-remaining {
+  color: #ffffff !important;
+  font-size: 13px !important;
+  font-family: monospace !important;
+  flex-shrink: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* 絶対横画面（擬似フルスクリーン）用CSS */
+.custom-player.force-landscape {
+  position: fixed !important;
+  top: 50% !important;
+  left: 50% !important;
+  width: 100vh !important;
+  width: 100dvh !important;
+  height: 100vw !important;
+  height: 100dvw !important;
+  transform: translate(-50%, -50%) rotate(90deg) !important;
+  transform-origin: center center !important;
+  z-index: 99999 !important;
+  background-color: #000000 !important;
+  border-radius: 0 !important;
+  aspect-ratio: auto !important;
+}
+@media (orientation: landscape) {
+  .custom-player.force-landscape {
+    top: 0 !important;
+    left: 0 !important;
+    width: 100vw !important;
+    width: 100dvw !important;
+    height: 100vh !important;
+    height: 100dvh !important;
+    transform: none !important;
+  }
+}
+body.no-scroll {
+  overflow: hidden !important;
+}
+</style>
 </head>
 <body>
   <!-- ヘッダー -->
@@ -356,127 +328,132 @@
     </div>
     <p class="copyright">&copy; 2026 Echo Seminar All Rights Reserved.</p>
   </footer>
-   <script>
-    (() => {
-      const icons = {
-        play: '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>',
-        pause: '<svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>',
-        volOn: '<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>',
-        volOff: '<svg viewBox="0 0 24 24"><path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/></svg>',
-        fs: '<svg viewBox="0 0 24 24"><path d="M4 4h6v2.5H6.5V10H4V4zm10 0h6v6h-2.5V6.5H14V4zM4 14h2.5v3.5H10V20H4v-6zm13.5 3.5V14H20v6h-6v-2.5h3.5z"/></svg>'
-      };
-
-      const fmt = s => !Number.isFinite(s) || s < 0 ? '0:00' : `${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
-      const isPortrait = () => matchMedia('(max-width:768px)').matches && innerHeight > innerWidth;
-
-      document.querySelectorAll('.custom-video-player').forEach(p => {
-        const v = p.querySelector('video');
-        if (!v) return;
-        v.removeAttribute('controls');
-        v.setAttribute('controlsList', 'nodownload noplaybackrate');
-        v.disablePictureInPicture = true;
-
-        const cBtn = Object.assign(document.createElement('button'), { type:'button', className:'cvp-center-play', innerHTML: icons.play });
-        const bar = Object.assign(document.createElement('div'), { className:'cvp-controls' });
-        const pBtn = Object.assign(document.createElement('button'), { type:'button', className:'cvp-btn', innerHTML: icons.play });
-        const mBtn = Object.assign(document.createElement('button'), { type:'button', className:'cvp-btn', innerHTML: icons.volOn });
-        const seek = Object.assign(document.createElement('input'), { type:'range', className:'cvp-seek', min:0, max:100, step:0.1, value:0 });
-        const time = Object.assign(document.createElement('span'), { className:'cvp-time', textContent:'-0:00' });
-        const fBtn = Object.assign(document.createElement('button'), { type:'button', className:'cvp-btn', innerHTML: icons.fs });
-
-        bar.append(pBtn, mBtn, seek, time, fBtn);
-        p.append(cBtn, bar);
-
-        let hideTimer;
-        const showControls = () => {
-          p.classList.remove('is-controls-hidden');
-          clearTimeout(hideTimer);
-          if (!v.paused) {
-            hideTimer = setTimeout(() => p.classList.add('is-controls-hidden'), 2500);
           }
-        };
+      }
+    };
 
-        const updateSeekFill = () => {
-          const val = Number(seek.value);
-          seek.style.background = `linear-gradient(to right, #fff ${val}%, rgba(255,255,255,0.35) ${val}%)`;
-        };
+    const exitLandscape = async () => {
+      player.classList.remove('force-landscape');
+      document.body.classList.remove('no-scroll');
+      updateFullscreenUI(false);
+      if (screen.orientation && screen.orientation.unlock) {
+        try { screen.orientation.unlock(); } catch (e) {}
+      }
+      if (document.fullscreenElement) {
+        await document.exitFullscreen().catch(() => {});
+      }
+    };
 
-        const sync = () => {
-          pBtn.innerHTML = v.paused ? icons.play : icons.pause;
-          cBtn.style.display = v.paused ? 'flex' : 'none';
-          showControls();
-        };
-
-        const enterLandscapeFS = async () => {
-          if (isPortrait()) {
-            p.classList.add('is-forced-landscape');
-            document.body.style.overflow = 'hidden';
-          }
-          if (p.requestFullscreen && !document.fullscreenElement) {
-            await p.requestFullscreen().catch(() => {});
-            if (screen.orientation && screen.orientation.lock) {
-              await screen.orientation.lock('landscape').catch(() => {});
-            }
-          }
-        };
-
-        const exitLandscapeFS = async () => {
-          p.classList.remove('is-forced-landscape');
-          document.body.style.overflow = '';
-          if (screen.orientation && screen.orientation.unlock) {
-            try { screen.orientation.unlock(); } catch (e) {}
-          }
-          if (document.fullscreenElement) {
-            await document.exitFullscreen().catch(() => {});
-          }
-        };
-
-        const toggle = () => {
-          document.querySelectorAll('.custom-video-player video').forEach(o => o !== v && !o.paused && o.pause());
-          if (v.paused) {
-            if (isPortrait() && !p.classList.contains('is-forced-landscape')) {
-              enterLandscapeFS();
-            }
-            v.play().catch(() => {});
-          } else {
-            v.pause();
-          }
-        };
-
-        cBtn.onclick = pBtn.onclick = toggle;
-        v.onclick = () => {
-          if (p.classList.contains('is-controls-hidden')) showControls();
-          else toggle();
-        };
-        p.addEventListener('mousemove', showControls);
-        p.addEventListener('touchstart', showControls, { passive: true });
-
-        mBtn.onclick = () => { v.muted = !v.muted; mBtn.innerHTML = v.muted ? icons.volOff : icons.volOn; showControls(); };
-        v.onloadedmetadata = () => { if (v.duration) time.textContent = `-${fmt(v.duration)}`; };
-        v.ontimeupdate = () => {
-          if (!v.duration) return;
-          seek.value = (v.currentTime / v.duration) * 100;
-          updateSeekFill();
-          time.textContent = `-${fmt(v.duration - v.currentTime)}`;
-        };
-        seek.oninput = () => {
-          if (!v.duration) return;
-          showControls();
-          updateSeekFill();
-          v.currentTime = (seek.value / 100) * v.duration;
-        };
-        v.onplay = v.onpause = v.onended = sync;
-
-        fBtn.onclick = async () => {
-          showControls();
-          if (p.classList.contains('is-forced-landscape') || document.fullscreenElement) {
-            await exitLandscapeFS();
-          } else {
-            await enterLandscapeFS();
-          }
-        };
+    const togglePlay = () => {
+      document.querySelectorAll('[data-player] video').forEach((other) => {
+        if (other !== video && !other.paused) other.pause();
       });
-    })();
-  </script>
+
+      if (video.paused) {
+        if (isMobilePortrait() && !player.classList.contains('force-landscape')) {
+          enterLandscape();
+        }
+        video.play().catch(() => {});
+      } else {
+        video.pause();
+      }
+    };
+
+    centerBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      togglePlay();
+    });
+
+    playPauseBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      togglePlay();
+    });
+
+    video.addEventListener('click', () => {
+      if (player.classList.contains('is-controls-hidden')) {
+        showControls();
+      } else {
+        togglePlay();
+      }
+    });
+
+    muteBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      video.muted = !video.muted;
+      iconVol.style.display = video.muted ? 'none' : 'block';
+      iconMute.style.display = video.muted ? 'block' : 'none';
+      showControls();
+    });
+
+    const updateTimeDisplay = () => {
+      if (!video.duration) return;
+      const pct = Math.min(100, Math.max(0, (video.currentTime / video.duration) * 100));
+      seekProgress.style.width = `${pct}%`;
+      seekThumb.style.left = `${pct}%`;
+      timeRemaining.textContent = `-${fmt(video.duration - video.currentTime)}`;
+    };
+
+    video.addEventListener('loadedmetadata', () => {
+      if (video.duration) {
+        timeRemaining.textContent = `-${fmt(video.duration)}`;
+      }
+    });
+
+    video.addEventListener('timeupdate', updateTimeDisplay);
+
+    // シークバー操作（90度回転時にも対応）
+    let isSeeking = false;
+    const seekToClientPos = (clientX, clientY) => {
+      if (!video.duration) return;
+      const rect = seekWrapper.getBoundingClientRect();
+      let ratio = 0;
+      if (player.classList.contains('force-landscape') && isMobilePortrait()) {
+        ratio = (clientY - rect.top) / rect.height;
+      } else {
+        ratio = (clientX - rect.left) / rect.width;
+      }
+      ratio = Math.min(1, Math.max(0, ratio));
+      video.currentTime = ratio * video.duration;
+      updateTimeDisplay();
+      showControls();
+    };
+
+    seekWrapper.addEventListener('pointerdown', (e) => {
+      e.stopPropagation();
+      isSeeking = true;
+      seekWrapper.setPointerCapture(e.pointerId);
+      seekToClientPos(e.clientX, e.clientY);
+    });
+
+    seekWrapper.addEventListener('pointermove', (e) => {
+      if (!isSeeking) return;
+      seekToClientPos(e.clientX, e.clientY);
+    });
+
+    seekWrapper.addEventListener('pointerup', (e) => {
+      if (!isSeeking) return;
+      isSeeking = false;
+      seekWrapper.releasePointerCapture(e.pointerId);
+    });
+
+    fsBtn.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      showControls();
+      if (player.classList.contains('force-landscape') || document.fullscreenElement) {
+        await exitLandscape();
+      } else {
+        await enterLandscape();
+      }
+    });
+
+    player.addEventListener('mousemove', showControls);
+    player.addEventListener('touchstart', showControls, { passive: true });
+    video.addEventListener('play', updatePlayStateUI);
+    video.addEventListener('pause', updatePlayStateUI);
+    video.addEventListener('ended', updatePlayStateUI);
+  });
+})();
+</script>
+
 </body>
 </html>

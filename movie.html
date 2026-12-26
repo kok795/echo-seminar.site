@@ -7,6 +7,7 @@
   <link rel="icon" href="https://res.cloudinary.com/b1q6fpjt/image/upload/v1798165577/%E6%9D%BE%E4%BA%95%E8%8B%B1%E5%85%89%E3%82%BC%E3%83%9F.png" type="image/png">
   <link rel="apple-touch-icon" href="https://res.cloudinary.com/b1q6fpjt/image/upload/v1798165577/%E6%9D%BE%E4%BA%95%E8%8B%B1%E5%85%89%E3%82%BC%E3%83%9F.png">
   <link rel="stylesheet" href="style.css">
+  {
   <style>
     /* 動画セクション・プレーヤー（style.cssとの干渉を完全に遮断） */
     .tgu-movie-section {
@@ -41,7 +42,6 @@
       object-fit: contain !important;
       pointer-events: auto !important;
     }
-
     /* 中央の再生ボタン */
     .tgu-center-btn {
       position: absolute !important;
@@ -66,7 +66,6 @@
       fill: #ffffff !important;
       display: block !important;
     }
-
     /* 下部コントロールバー（独自クラス名で二重表示を防止） */
     .tgu-controls-bar {
       position: absolute !important;
@@ -107,7 +106,6 @@
       height: 22px !important;
       fill: #ffffff !important;
     }
-
     /* シークバー */
     .tgu-seek-wrapper {
       position: relative !important;
@@ -148,7 +146,6 @@
       flex-shrink: 0 !important;
       white-space: nowrap !important;
     }
-
     /* 絶対横画面（擬似フルスクリーン）用CSS */
     .tgu-player.force-landscape {
       position: fixed !important;
@@ -172,14 +169,13 @@
         width: 100vw !important;
         width: 100dvw !important;
         height: 100vh !important;
-        height: 100dvh !important;
+        height: 100dvw !important;
         transform: none !important;
       }
     }
     body.no-scroll {
       overflow: hidden !important;
     }
-
     /* Safari / Chrome 標準コントロールの完全非表示 */
     .tgu-player video::-webkit-media-controls,
     .tgu-player video::-webkit-media-controls-enclosure,
@@ -306,29 +302,33 @@
       const isMP = () => window.innerHeight > window.innerWidth;
 
       document.querySelectorAll('[data-tgu-player]').forEach(p => {
-        const v = p.querySelector('video'),
-              cb = p.querySelector('.tgu-center-btn'),
-              pp = p.querySelector('.btn-play-pause'),
-              ip = pp.querySelector('.icon-play'),
-              ipa = pp.querySelector('.icon-pause'),
-              mb = p.querySelector('.btn-mute'),
-              iv = mb.querySelector('.icon-vol'),
-              im = mb.querySelector('.icon-mute'),
-              sw = p.querySelector('.tgu-seek-wrapper'),
-              sp = p.querySelector('.tgu-seek-progress'),
-              st = p.querySelector('.tgu-seek-thumb'),
-              tr = p.querySelector('.tgu-time-remaining'),
-              fb = p.querySelector('.btn-fullscreen'),
-              fe = fb.querySelector('.icon-fs-enter'),
-              fx = fb.querySelector('.icon-fs-exit');
+        const v = p.querySelector('video');
+        const cb = p.querySelector('.tgu-center-btn');
+        const pp = p.querySelector('.btn-play-pause');
+        const ip = pp.querySelector('.icon-play');
+        const ipa = pp.querySelector('.icon-pause');
+        const mb = p.querySelector('.btn-mute');
+        const iv = mb.querySelector('.icon-vol');
+        const im = mb.querySelector('.icon-mute');
+        const sw = p.querySelector('.tgu-seek-wrapper');
+        const sp = p.querySelector('.tgu-seek-progress');
+        const st = p.querySelector('.tgu-seek-thumb');
+        const tr = p.querySelector('.tgu-time-remaining');
+        const fb = p.querySelector('.btn-fullscreen');
+        const fe = fb.querySelector('.icon-fs-enter');
+        const fx = fb.querySelector('.icon-fs-exit');
 
-        let ht = null, sk = false;
+        let ht = null;
+        let sk = false;
 
         const sc = () => {
           p.classList.remove('is-controls-hidden');
           clearTimeout(ht);
-          if (!v.paused) ht = setTimeout(() => p.classList.add('is-controls-hidden'), 3000);
+          if (!v.paused) {
+            ht = setTimeout(() => p.classList.add('is-controls-hidden'), 3000);
+          }
         };
+
         const up = () => {
           if (v.paused) {
             cb.style.display = 'flex';
@@ -343,24 +343,38 @@
             sc();
           }
         };
+
         const uf = f => {
           fe.style.display = f ? 'none' : 'block';
           fx.style.display = f ? 'block' : 'none';
         };
+
         const el = async () => {
           p.classList.add('force-landscape');
           document.body.classList.add('no-scroll');
           uf(true);
           sc();
-          if (screen.orientation?.lock) try { await screen.orientation.lock('landscape'); } catch (e) {}
+          if (screen.orientation?.lock) {
+            try {
+              await screen.orientation.lock('landscape');
+            } catch (e) {}
+          }
         };
+
         const xl = async () => {
           p.classList.remove('force-landscape');
           document.body.classList.remove('no-scroll');
           uf(false);
-          if (screen.orientation?.unlock) try { screen.orientation.unlock(); } catch (e) {}
-          if (document.fullscreenElement) await document.exitFullscreen().catch(() => {});
+          if (screen.orientation?.unlock) {
+            try {
+              screen.orientation.unlock();
+            } catch (e) {}
+          }
+          if (document.fullscreenElement) {
+            await document.exitFullscreen().catch(() => {});
+          }
         };
+
         const tp = () => {
           document.querySelectorAll('[data-tgu-player] video').forEach(o => {
             if (o !== v && !o.paused) o.pause();
@@ -373,9 +387,24 @@
           }
         };
 
-        cb.onclick = e => { e.stopPropagation(); tp(); };
-        pp.onclick = e => { e.stopPropagation(); tp(); };
-        v.onclick = () => p.classList.contains('is-controls-hidden') ? sc() : tp();
+        cb.onclick = e => {
+          e.stopPropagation();
+          tp();
+        };
+
+        pp.onclick = e => {
+          e.stopPropagation();
+          tp();
+        };
+
+        v.onclick = () => {
+          if (p.classList.contains('is-controls-hidden')) {
+            sc();
+          } else {
+            tp();
+          }
+        };
+
         mb.onclick = e => {
           e.stopPropagation();
           v.muted = !v.muted;
@@ -391,26 +420,56 @@
           st.style.left = `${pct}%`;
           tr.textContent = `-${fmt(v.duration - v.currentTime)}`;
         };
-        v.onloadedmetadata = () => { if (v.duration) tr.textContent = `-${fmt(v.duration)}`; };
+
+        v.onloadedmetadata = () => {
+          if (v.duration) tr.textContent = `-${fmt(v.duration)}`;
+        };
+
         v.ontimeupdate = ut;
 
         const spc = (x, y) => {
           if (!v.duration) return;
           const r = sw.getBoundingClientRect();
-          const ratio = Math.min(1, Math.max(0, (p.classList.contains('force-landscape') && isMP()) ? (y - r.top) / r.height : (x - r.left) / r.width));
+          const ratio = Math.min(
+            1,
+            Math.max(
+              0,
+              p.classList.contains('force-landscape') && isMP()
+                ? (y - r.top) / r.height
+                : (x - r.left) / r.width
+            )
+          );
           v.currentTime = ratio * v.duration;
           ut();
           sc();
         };
 
-        sw.onpointerdown = e => { e.stopPropagation(); sk = true; sw.setPointerCapture(e.pointerId); spc(e.clientX, e.clientY); };
-        sw.onpointermove = e => { if (sk) spc(e.clientX, e.clientY); };
-        sw.onpointerup = e => { if (sk) { sk = false; sw.releasePointerCapture(e.pointerId); } };
+        sw.onpointerdown = e => {
+          e.stopPropagation();
+          sk = true;
+          sw.setPointerCapture(e.pointerId);
+          spc(e.clientX, e.clientY);
+        };
+
+        sw.onpointermove = e => {
+          if (sk) spc(e.clientX, e.clientY);
+        };
+
+        sw.onpointerup = e => {
+          if (sk) {
+            sk = false;
+            sw.releasePointerCapture(e.pointerId);
+          }
+        };
 
         fb.onclick = async e => {
           e.stopPropagation();
           sc();
-          (p.classList.contains('force-landscape') || document.fullscreenElement) ? await xl() : await el();
+          if (p.classList.contains('force-landscape') || document.fullscreenElement) {
+            await xl();
+          } else {
+            await el();
+          }
         };
 
         p.addEventListener('mousemove', sc);

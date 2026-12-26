@@ -328,132 +328,36 @@ body.no-scroll {
     </div>
     <p class="copyright">&copy; 2026 Echo Seminar All Rights Reserved.</p>
   </footer>
-          }
-      }
-    };
-
-    const exitLandscape = async () => {
-      player.classList.remove('force-landscape');
-      document.body.classList.remove('no-scroll');
-      updateFullscreenUI(false);
-      if (screen.orientation && screen.orientation.unlock) {
-        try { screen.orientation.unlock(); } catch (e) {}
-      }
-      if (document.fullscreenElement) {
-        await document.exitFullscreen().catch(() => {});
-      }
-    };
-
-    const togglePlay = () => {
-      document.querySelectorAll('[data-player] video').forEach((other) => {
-        if (other !== video && !other.paused) other.pause();
-      });
-
-      if (video.paused) {
-        if (isMobilePortrait() && !player.classList.contains('force-landscape')) {
-          enterLandscape();
-        }
-        video.play().catch(() => {});
-      } else {
-        video.pause();
-      }
-    };
-
-    centerBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      togglePlay();
-    });
-
-    playPauseBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      togglePlay();
-    });
-
-    video.addEventListener('click', () => {
-      if (player.classList.contains('is-controls-hidden')) {
-        showControls();
-      } else {
-        togglePlay();
-      }
-    });
-
-    muteBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      video.muted = !video.muted;
-      iconVol.style.display = video.muted ? 'none' : 'block';
-      iconMute.style.display = video.muted ? 'block' : 'none';
-      showControls();
-    });
-
-    const updateTimeDisplay = () => {
-      if (!video.duration) return;
-      const pct = Math.min(100, Math.max(0, (video.currentTime / video.duration) * 100));
-      seekProgress.style.width = `${pct}%`;
-      seekThumb.style.left = `${pct}%`;
-      timeRemaining.textContent = `-${fmt(video.duration - video.currentTime)}`;
-    };
-
-    video.addEventListener('loadedmetadata', () => {
-      if (video.duration) {
-        timeRemaining.textContent = `-${fmt(video.duration)}`;
-      }
-    });
-
-    video.addEventListener('timeupdate', updateTimeDisplay);
-
-    // シークバー操作（90度回転時にも対応）
-    let isSeeking = false;
-    const seekToClientPos = (clientX, clientY) => {
-      if (!video.duration) return;
-      const rect = seekWrapper.getBoundingClientRect();
-      let ratio = 0;
-      if (player.classList.contains('force-landscape') && isMobilePortrait()) {
-        ratio = (clientY - rect.top) / rect.height;
-      } else {
-        ratio = (clientX - rect.left) / rect.width;
-      }
-      ratio = Math.min(1, Math.max(0, ratio));
-      video.currentTime = ratio * video.duration;
-      updateTimeDisplay();
-      showControls();
-    };
-
-    seekWrapper.addEventListener('pointerdown', (e) => {
-      e.stopPropagation();
-      isSeeking = true;
-      seekWrapper.setPointerCapture(e.pointerId);
-      seekToClientPos(e.clientX, e.clientY);
-    });
-
-    seekWrapper.addEventListener('pointermove', (e) => {
-      if (!isSeeking) return;
-      seekToClientPos(e.clientX, e.clientY);
-    });
-
-    seekWrapper.addEventListener('pointerup', (e) => {
-      if (!isSeeking) return;
-      isSeeking = false;
-      seekWrapper.releasePointerCapture(e.pointerId);
-    });
-
-    fsBtn.addEventListener('click', async (e) => {
-      e.stopPropagation();
-      showControls();
-      if (player.classList.contains('force-landscape') || document.fullscreenElement) {
-        await exitLandscape();
-      } else {
-        await enterLandscape();
-      }
-    });
-
-    player.addEventListener('mousemove', showControls);
-    player.addEventListener('touchstart', showControls, { passive: true });
-    video.addEventListener('play', updatePlayStateUI);
-    video.addEventListener('pause', updatePlayStateUI);
-    video.addEventListener('ended', updatePlayStateUI);
-  });
+  <script>
+(()=>{
+const fmt=s=>{if(!Number.isFinite(s)||s<0)s=0;return`${String(Math.floor(s/60)).padStart(2,'0')}:${String(Math.floor(s%60)).padStart(2,'0')}`};
+const isMP=()=>window.innerHeight>window.innerWidth&&window.innerWidth<=900;
+document.querySelectorAll('[data-player]').forEach(p=>{
+const v=p.querySelector('video'),cb=p.querySelector('.center-play-btn'),pp=p.querySelector('.btn-play-pause'),ip=pp.querySelector('.icon-play'),ipa=pp.querySelector('.icon-pause'),mb=p.querySelector('.btn-mute'),iv=mb.querySelector('.icon-vol'),im=mb.querySelector('.icon-mute'),sw=p.querySelector('.seek-wrapper'),sp=p.querySelector('.seek-progress'),st=p.querySelector('.seek-thumb'),tr=p.querySelector('.time-remaining'),fb=p.querySelector('.btn-fullscreen'),fe=fb.querySelector('.icon-fs-enter'),fx=fb.querySelector('.icon-fs-exit');
+let ht=null,sk=false;
+const sc=()=>{p.classList.remove('is-controls-hidden');clearTimeout(ht);if(!v.paused)ht=setTimeout(()=>p.classList.add('is-controls-hidden'),3000)};
+const up=()=>{if(v.paused){cb.style.display='flex';ip.style.display='block';ipa.style.display='none';p.classList.remove('is-controls-hidden');clearTimeout(ht)}else{cb.style.display='none';ip.style.display='none';ipa.style.display='block';sc()}};
+const uf=f=>{fe.style.display=f?'none':'block';fx.style.display=f?'block':'none'};
+const el=async()=>{p.classList.add('force-landscape');document.body.classList.add('no-scroll');uf(true);sc();if(screen.orientation?.lock)try{await screen.orientation.lock('landscape')}catch(e){}};
+const xl=async()=>{p.classList.remove('force-landscape');document.body.classList.remove('no-scroll');uf(false);if(screen.orientation?.unlock)try{screen.orientation.unlock()}catch(e){}if(document.fullscreenElement)await document.exitFullscreen().catch(()=>{})};
+const tp=()=>{document.querySelectorAll('[data-player] video').forEach(o=>{if(o!==v&&!o.paused)o.pause()});if(v.paused){if(isMP()&&!p.classList.contains('force-landscape'))el();v.play().catch(()=>{})}else v.pause()};
+cb.onclick=e=>{e.stopPropagation();tp()};
+pp.onclick=e=>{e.stopPropagation();tp()};
+v.onclick=()=>p.classList.contains('is-controls-hidden')?sc():tp();
+mb.onclick=e=>{e.stopPropagation();v.muted=!v.muted;iv.style.display=v.muted?'none':'block';im.style.display=v.muted?'block':'none';sc()};
+const ut=()=>{if(!v.duration)return;const pct=Math.min(100,Math.max(0,(v.currentTime/v.duration)*100));sp.style.width=`${pct}%`;st.style.left=`${pct}%`;tr.textContent=`-${fmt(v.duration-v.currentTime)}`};
+v.onloadedmetadata=()=>{if(v.duration)tr.textContent=`-${fmt(v.duration)}`};
+v.ontimeupdate=ut;
+const spc=(x,y)=>{if(!v.duration)return;const r=sw.getBoundingClientRect();const ratio=Math.min(1,Math.max(0,(p.classList.contains('force-landscape')&&isMP())?(y-r.top)/r.height:(x-r.left)/r.width));v.currentTime=ratio*v.duration;ut();sc()};
+sw.onpointerdown=e=>{e.stopPropagation();sk=true;sw.setPointerCapture(e.pointerId);spc(e.clientX,e.clientY)};
+sw.onpointermove=e=>{if(sk)spc(e.clientX,e.clientY)};
+sw.onpointerup=e=>{if(sk){sk=false;sw.releasePointerCapture(e.pointerId)}};
+fb.onclick=async e=>{e.stopPropagation();sc();(p.classList.contains('force-landscape')||document.fullscreenElement)?await xl():await el()};
+p.addEventListener('mousemove',sc);
+p.addEventListener('touchstart',sc,{passive:true});
+v.onplay=up;v.onpause=up;v.onended=up;
+});
 })();
 </script>
-
 </body>
 </html>

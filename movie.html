@@ -6,7 +6,7 @@
   <title>MOVIE | 松井英光ゼミ</title>
   <link rel="icon" href="https://res.cloudinary.com/b1q6fpjt/image/upload/v1798165577/%E6%9D%BE%E4%BA%95%E8%8B%B1%E5%85%89%E3%82%BC%E3%83%9F.png">
   <link rel="apple-touch-icon" href="https://res.cloudinary.com/b1q6fpjt/image/upload/v1798165577/%E6%9D%BE%E4%BA%95%E8%8B%B1%E5%85%89%E3%82%BC%E3%83%9F.png">
-  <link rel="stylesheet" href="style.css?v=14">
+  <link rel="stylesheet" href="style.css?v=15">
   </head>
   <body>
     <header class="site-header">
@@ -47,7 +47,7 @@
     .movie-hashtags span { color: #38bdf8; font-weight: 600; font-size: 0.85rem; }
   </style>
 </head>
- <script>
+<script>
 document.addEventListener('DOMContentLoaded', () => {
   const wrappers = document.querySelectorAll('.custom-video-wrapper');
 
@@ -75,7 +75,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const iconFsEnter = wrapper.querySelector('.icon-fs-enter');
     const iconFsExit = wrapper.querySelector('.icon-fs-exit');
 
-    const togglePlay = () => {
+    if (!video || !fullscreenBtn) return;
+
+    const togglePlay = (e) => {
+      if (e) e.stopPropagation();
       if (video.paused) {
         document.querySelectorAll('.custom-video').forEach(v => {
           if (v !== video && !v.paused) v.pause();
@@ -86,126 +89,122 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     };
 
-    centerPlayBtn.addEventListener('click', togglePlay);
-    playPauseBtn.addEventListener('click', togglePlay);
+    if (centerPlayBtn) centerPlayBtn.addEventListener('click', togglePlay);
+    if (playPauseBtn) playPauseBtn.addEventListener('click', togglePlay);
     video.addEventListener('click', togglePlay);
 
     video.addEventListener('play', () => {
       wrapper.classList.add('is-playing', 'has-started');
-      iconPlay.style.display = 'none';
-      iconPause.style.display = 'block';
+      if (iconPlay) iconPlay.style.display = 'none';
+      if (iconPause) iconPause.style.display = 'block';
     });
 
     video.addEventListener('pause', () => {
       wrapper.classList.remove('is-playing');
-      iconPlay.style.display = 'block';
-      iconPause.style.display = 'none';
+      if (iconPlay) iconPlay.style.display = 'block';
+      if (iconPause) iconPause.style.display = 'none';
     });
 
     video.addEventListener('loadedmetadata', () => {
-      timeRemaining.textContent = formatRemaining(video.duration);
+      if (timeRemaining) timeRemaining.textContent = formatRemaining(video.duration);
     });
 
     video.addEventListener('timeupdate', () => {
       if (!video.duration) return;
       const percent = (video.currentTime / video.duration) * 100;
-      progressFilled.style.width = `${percent}%`;
-      progressThumb.style.left = `${percent}%`;
-      timeRemaining.textContent = formatRemaining(video.duration - video.currentTime);
+      if (progressFilled) progressFilled.style.width = `${percent}%`;
+      if (progressThumb) progressThumb.style.left = `${percent}%`;
+      if (timeRemaining) timeRemaining.textContent = formatRemaining(video.duration - video.currentTime);
     });
 
-    // シークバー操作（縦画面から90度回転している場合も正確に座標計算）
-    const seek = (clientX, clientY) => {
-      const rect = progressContainer.getBoundingClientRect();
-      const isRotated = wrapper.classList.contains('is-landscape-fs') && window.innerHeight > window.innerWidth;
-      let pos = 0;
+    // シークバー操作
+    if (progressContainer) {
+      const seek = (clientX, clientY) => {
+        if (!video.duration) return;
+        const rect = progressContainer.getBoundingClientRect();
+        const isRotated = wrapper.classList.contains('is-landscape-fs') && window.innerHeight > window.innerWidth;
+        let pos = isRotated
+          ? (clientY - rect.top) / rect.height
+          : (clientX - rect.left) / rect.width;
+        pos = Math.max(0, Math.min(1, pos));
+        video.currentTime = pos * video.duration;
+      };
 
-      if (isRotated) {
-        pos = (clientY - rect.top) / rect.height;
-      } else {
-        pos = (clientX - rect.left) / rect.width;
-      }
-
-      pos = Math.max(0, Math.min(1, pos));
-      video.currentTime = pos * video.duration;
-    };
-
-    progressContainer.addEventListener('click', (e) => seek(e.clientX, e.clientY));
-    progressContainer.addEventListener('touchstart', (e) => {
-      if (e.touches.length > 0) {
-        seek(e.touches[0].clientX, e.touches[0].clientY);
-      }
-    }, { passive: true });
+      progressContainer.addEventListener('click', (e) => {
+        e.stopPropagation();
+        seek(e.clientX, e.clientY);
+      });
+      progressContainer.addEventListener('touchstart', (e) => {
+        e.stopPropagation();
+        if (e.touches.length > 0) {
+          seek(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: true });
+    }
 
     // ミュート切り替え
-    muteBtn.addEventListener('click', () => {
-      video.muted = !video.muted;
-      iconVol.style.display = video.muted ? 'none' : 'block';
-      iconMute.style.display = video.muted ? 'block' : 'none';
-    });
+    if (muteBtn) {
+      muteBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        video.muted = !video.muted;
+        if (iconVol) iconVol.style.display = video.muted ? 'none' : 'block';
+        if (iconMute) iconMute.style.display = video.muted ? 'block' : 'none';
+      });
+    }
 
-    // 下バー右端のボタンで全画面（横表示）と元画面を切り替え
-    const enterCustomFullscreen = async () => {
-      wrapper.classList.add('is-landscape-fs');
-      document.body.classList.add('no-scroll');
-      iconFsEnter.style.display = 'none';
-      iconFsExit.style.display = 'block';
-
-      try {
-        if (wrapper.requestFullscreen) {
-          await wrapper.requestFullscreen();
-        } else if (wrapper.webkitRequestFullscreen) {
-          wrapper.webkitRequestFullscreen();
-        }
-        if (screen.orientation && screen.orientation.lock) {
-          await screen.orientation.lock('landscape');
-        }
-      } catch (e) {
-        // iPhone SafariなどAPI非対応環境はCSSの90度回転レイアウトのまま動作
-      }
-    };
-
-    const exitCustomFullscreen = async () => {
-      wrapper.classList.remove('is-landscape-fs');
-      document.body.classList.remove('no-scroll');
-      iconFsEnter.style.display = 'block';
-      iconFsExit.style.display = 'none';
-
-      try {
-        if (document.fullscreenElement || document.webkitFullscreenElement) {
-          if (document.exitFullscreen) {
-            await document.exitFullscreen();
-          } else if (document.webkitExitFullscreen) {
-            document.webkitExitFullscreen();
-          }
-        }
-        if (screen.orientation && screen.orientation.unlock) {
-          screen.orientation.unlock();
-        }
-      } catch (e) {}
-    };
-
-    fullscreenBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      if (!wrapper.classList.contains('is-landscape-fs')) {
-        enterCustomFullscreen();
+    // 全画面（横表示）と元画面の切り替え
+    const setFullscreenState = (isFs) => {
+      if (isFs) {
+        wrapper.classList.add('is-landscape-fs');
+        document.documentElement.classList.add('no-scroll');
+        document.body.classList.add('no-scroll');
+        if (iconFsEnter) iconFsEnter.style.display = 'none';
+        if (iconFsExit) iconFsExit.style.display = 'block';
       } else {
-        exitCustomFullscreen();
-      }
-    });
-
-    // PCでESCキーを押して全画面解除されたときの同期
-    const syncNativeExit = () => {
-      if (!document.fullscreenElement && !document.webkitFullscreenElement && wrapper.classList.contains('is-landscape-fs')) {
-        // ネイティブ全画面が閉じられた場合もCSSクラスを解除
-        if (window.innerWidth >= 768) {
-          exitCustomFullscreen();
-        }
+        wrapper.classList.remove('is-landscape-fs');
+        document.documentElement.classList.remove('no-scroll');
+        document.body.classList.remove('no-scroll');
+        if (iconFsEnter) iconFsEnter.style.display = 'block';
+        if (iconFsExit) iconFsExit.style.display = 'none';
       }
     };
 
-    document.addEventListener('fullscreenchange', syncNativeExit);
-    document.addEventListener('webkitfullscreenchange', syncNativeExit);
+    fullscreenBtn.addEventListener('click', async (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+
+      const willEnterFs = !wrapper.classList.contains('is-landscape-fs');
+      setFullscreenState(willEnterFs);
+
+      // PCやAndroid Chromeなど、ブラウザの全画面APIが使える場合は併用
+      if (willEnterFs) {
+        try {
+          if (wrapper.requestFullscreen) {
+            await wrapper.requestFullscreen();
+          } else if (wrapper.webkitRequestFullscreen) {
+            wrapper.webkitRequestFullscreen();
+          }
+          if (screen.orientation && screen.orientation.lock) {
+            await screen.orientation.lock('landscape');
+          }
+        } catch (err) {
+          // iPhone Safariなどで失敗してもCSSの90度回転全画面がそのまま維持される
+        }
+      } else {
+        try {
+          if (document.fullscreenElement || document.webkitFullscreenElement) {
+            if (document.exitFullscreen) {
+              await document.exitFullscreen();
+            } else if (document.webkitExitFullscreen) {
+              document.webkitExitFullscreen();
+            }
+          }
+          if (screen.orientation && screen.orientation.unlock) {
+            screen.orientation.unlock();
+          }
+        } catch (err) {}
+      }
+    });
   });
 });
 </script>

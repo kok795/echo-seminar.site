@@ -93,6 +93,14 @@ body.no-scroll { overflow: hidden !important; }
         transform: none !important;
       }
     }
+  /* 再生開始後は中央の再生ボタンを確実に消去 */
+.tgu-player.is-playing .tgu-center-btn,
+.tgu-player.is-playing .center-play-btn {
+  display: none !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
 </style>
 </head>
 <body>

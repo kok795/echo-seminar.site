@@ -28,6 +28,100 @@
     .movie-hashtags span { color: #38bdf8; font-weight: 600; font-size: 0.85rem; }
   </style>
 </head>
+  <script>
+document.addEventListener('DOMContentLoaded', () => {
+  const wrappers = document.querySelectorAll('.custom-video-wrapper');
+
+  function formatRemaining(seconds) {
+    if (isNaN(seconds) || seconds < 0) return '-00:00';
+    const mins = Math.floor(seconds / 60);
+    const secs = Math.floor(seconds % 60);
+    return `-${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+  }
+
+  wrappers.forEach(wrapper => {
+    const video = wrapper.querySelector('.custom-video');
+    const centerPlayBtn = wrapper.querySelector('.center-play-btn');
+    const playPauseBtn = wrapper.querySelector('.play-pause-btn');
+    const iconPlay = wrapper.querySelector('.icon-play');
+    const iconPause = wrapper.querySelector('.icon-pause');
+    const muteBtn = wrapper.querySelector('.mute-btn');
+    const iconVol = wrapper.querySelector('.icon-vol');
+    const iconMute = wrapper.querySelector('.icon-mute');
+    const progressContainer = wrapper.querySelector('.progress-container');
+    const progressFilled = wrapper.querySelector('.progress-filled');
+    const progressThumb = wrapper.querySelector('.progress-thumb');
+    const timeRemaining = wrapper.querySelector('.time-remaining');
+    const fullscreenBtn = wrapper.querySelector('.fullscreen-btn');
+
+    const togglePlay = () => {
+      if (video.paused) {
+        // 他の動画が再生中なら止める
+        document.querySelectorAll('.custom-video').forEach(v => {
+          if (v !== video && !v.paused) v.pause();
+        });
+        video.play();
+      } else {
+        video.pause();
+      }
+    };
+
+    centerPlayBtn.addEventListener('click', togglePlay);
+    playPauseBtn.addEventListener('click', togglePlay);
+    video.addEventListener('click', togglePlay);
+
+    video.addEventListener('play', () => {
+      wrapper.classList.add('is-playing', 'has-started');
+      iconPlay.style.display = 'none';
+      iconPause.style.display = 'block';
+    });
+
+    video.addEventListener('pause', () => {
+      wrapper.classList.remove('is-playing');
+      iconPlay.style.display = 'block';
+      iconPause.style.display = 'none';
+    });
+
+    video.addEventListener('loadedmetadata', () => {
+      timeRemaining.textContent = formatRemaining(video.duration);
+    });
+
+    video.addEventListener('timeupdate', () => {
+      if (!video.duration) return;
+      const percent = (video.currentTime / video.duration) * 100;
+      progressFilled.style.width = `${percent}%`;
+      progressThumb.style.left = `${percent}%`;
+      timeRemaining.textContent = formatRemaining(video.duration - video.currentTime);
+    });
+
+    // シークバークリック移動
+    progressContainer.addEventListener('click', (e) => {
+      const rect = progressContainer.getBoundingClientRect();
+      const pos = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      video.currentTime = pos * video.duration;
+    });
+
+    // ミュート切り替え
+    muteBtn.addEventListener('click', () => {
+      video.muted = !video.muted;
+      iconVol.style.display = video.muted ? 'none' : 'block';
+      iconMute.style.display = video.muted ? 'block' : 'none';
+    });
+
+    // 全画面表示（PC & スマホ対応）
+    fullscreenBtn.addEventListener('click', () => {
+      if (wrapper.requestFullscreen) {
+        wrapper.requestFullscreen();
+      } else if (wrapper.webkitRequestFullscreen) {
+        wrapper.webkitRequestFullscreen();
+      } else if (video.webkitEnterFullscreen) {
+        // iPhone Safari向け
+        video.webkitEnterFullscreen();
+      }
+    });
+  });
+});
+</script>
 <body>
 <body oncontextmenu="return false;" oncopy="return false;">
   <header>
@@ -164,97 +258,3 @@
     </div>
   </div>
 </section>
-  <script>
-document.addEventListener('DOMContentLoaded', () => {
-  const wrappers = document.querySelectorAll('.custom-video-wrapper');
-
-  function formatRemaining(seconds) {
-    if (isNaN(seconds) || seconds < 0) return '-00:00';
-    const mins = Math.floor(seconds / 60);
-    const secs = Math.floor(seconds % 60);
-    return `-${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
-  }
-
-  wrappers.forEach(wrapper => {
-    const video = wrapper.querySelector('.custom-video');
-    const centerPlayBtn = wrapper.querySelector('.center-play-btn');
-    const playPauseBtn = wrapper.querySelector('.play-pause-btn');
-    const iconPlay = wrapper.querySelector('.icon-play');
-    const iconPause = wrapper.querySelector('.icon-pause');
-    const muteBtn = wrapper.querySelector('.mute-btn');
-    const iconVol = wrapper.querySelector('.icon-vol');
-    const iconMute = wrapper.querySelector('.icon-mute');
-    const progressContainer = wrapper.querySelector('.progress-container');
-    const progressFilled = wrapper.querySelector('.progress-filled');
-    const progressThumb = wrapper.querySelector('.progress-thumb');
-    const timeRemaining = wrapper.querySelector('.time-remaining');
-    const fullscreenBtn = wrapper.querySelector('.fullscreen-btn');
-
-    const togglePlay = () => {
-      if (video.paused) {
-        // 他の動画が再生中なら止める
-        document.querySelectorAll('.custom-video').forEach(v => {
-          if (v !== video && !v.paused) v.pause();
-        });
-        video.play();
-      } else {
-        video.pause();
-      }
-    };
-
-    centerPlayBtn.addEventListener('click', togglePlay);
-    playPauseBtn.addEventListener('click', togglePlay);
-    video.addEventListener('click', togglePlay);
-
-    video.addEventListener('play', () => {
-      wrapper.classList.add('is-playing', 'has-started');
-      iconPlay.style.display = 'none';
-      iconPause.style.display = 'block';
-    });
-
-    video.addEventListener('pause', () => {
-      wrapper.classList.remove('is-playing');
-      iconPlay.style.display = 'block';
-      iconPause.style.display = 'none';
-    });
-
-    video.addEventListener('loadedmetadata', () => {
-      timeRemaining.textContent = formatRemaining(video.duration);
-    });
-
-    video.addEventListener('timeupdate', () => {
-      if (!video.duration) return;
-      const percent = (video.currentTime / video.duration) * 100;
-      progressFilled.style.width = `${percent}%`;
-      progressThumb.style.left = `${percent}%`;
-      timeRemaining.textContent = formatRemaining(video.duration - video.currentTime);
-    });
-
-    // シークバークリック移動
-    progressContainer.addEventListener('click', (e) => {
-      const rect = progressContainer.getBoundingClientRect();
-      const pos = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-      video.currentTime = pos * video.duration;
-    });
-
-    // ミュート切り替え
-    muteBtn.addEventListener('click', () => {
-      video.muted = !video.muted;
-      iconVol.style.display = video.muted ? 'none' : 'block';
-      iconMute.style.display = video.muted ? 'block' : 'none';
-    });
-
-    // 全画面表示（PC & スマホ対応）
-    fullscreenBtn.addEventListener('click', () => {
-      if (wrapper.requestFullscreen) {
-        wrapper.requestFullscreen();
-      } else if (wrapper.webkitRequestFullscreen) {
-        wrapper.webkitRequestFullscreen();
-      } else if (video.webkitEnterFullscreen) {
-        // iPhone Safari向け
-        video.webkitEnterFullscreen();
-      }
-    });
-  });
-});
-</script>

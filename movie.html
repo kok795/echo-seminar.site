@@ -212,19 +212,15 @@ document.addEventListener('DOMContentLoaded', () => {
   <!-- 動画1つ目のブロック -->
   <div class="seminar-movie-item">
     <h2 class="seminar-movie-title">東洋学園ナビ</h2>
-    
-    <div class="custom-video-wrapper">
-      <video class="custom-video" playsinline preload="metadata" poster="https://res.cloudinary.com/b1q6fpjt/image/upload/v1798156533/Number_i_1.jpg">
-        <source src="https://res.cloudinary.com/b1q6fpjt/video/upload/v1798156831/%E5%90%8D%E7%A7%B0%E6%9C%AA%E8%A8%AD%E5%AE%9A%E3%81%AE%E3%83%87%E3%82%B6%E3%82%A4%E3%83%B3.mp4" type="video/mp4">
-      </video>
-
-      <!-- 中央の角丸半透明再生ボタン（2枚目の画像デザイン） -->
-      <button type="button" class="center-play-btn" aria-label="再生">
-        <svg viewBox="0 0 24 24" fill="currentColor">
-          <path d="M8 5v14l11-7z"/>
-        </svg>
-      </button>
-
+            <!-- 全画面表示・解除ボタン -->
+        <button type="button" class="ctrl-btn fullscreen-btn" aria-label="全画面切り替え">
+          <svg class="icon-fs-enter" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/>
+          </svg>
+          <svg class="icon-fs-exit" viewBox="0 0 24 24" fill="currentColor" style="display:none;">
+            <path d="M5 16h3v3h2v-5H5v2zm3-8H5v2h5V5H8v3zm6 11h2v-3h3v-2h-5v5zm2-11V5h-2v5h5V8h-3z"/>
+          </svg>
+        </button>
       <!-- 下部のカスタムコントロールバー（1枚目の画像デザイン） -->
       <div class="custom-controls">
         <!-- 再生 / 一時停止ボタン -->

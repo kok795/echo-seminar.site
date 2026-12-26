@@ -1,330 +1,291 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MOVIE | 東洋学園大学 松井英光ゼミ</title>
-  <link rel="icon" href="https://res.cloudinary.com/b1q6fpjt/image/upload/v1798165577/%E6%9D%BE%E4%BA%95%E8%8B%B1%E5%85%89%E3%82%BC%E3%83%9F.png" type="image/png">
-  <link rel="apple-touch-icon" href="https://res.cloudinary.com/b1q6fpjt/image/upload/v1798165577/%E6%9D%BE%E4%BA%95%E8%8B%B1%E5%85%89%E3%82%BC%E3%83%9F.png">
-  <link rel="stylesheet" href="style.css">
-  <style>
-    /* 動画セクション・プレーヤー（style.cssとの干渉を完全に遮断） */
-    .tgu-movie-section { max-width: 800px !important; margin: 40px auto !important; padding: 0 16px !important; }
-    .tgu-movie-item { margin-bottom: 48px !important; }
-    .tgu-movie-title { color: #000000 !important; font-size: 1.25rem !important; font-weight: bold !important; text-align: center !important; margin-bottom: 14px !important; }
-
-    /* 通常時：常に16:9を維持 */
-    .tgu-player { position: relative !important; width: 100% !important; aspect-ratio: 16 / 9 !important; background-color: #000000 !important; overflow: hidden !important; border-radius: 6px !important; user-select: none !important; -webkit-user-select: none !important; }
-    .tgu-player video { position: absolute !important; top: 0 !important; left: 0 !important; width: 100% !important; height: 100% !important; display: block !important; object-fit: contain !important; pointer-events: auto !important; }
-
-    /* 中央の再生ボタン */
-    .tgu-center-btn { position: absolute !important; top: 50% !important; left: 50% !important; transform: translate(-50%, -50%) !important; width: 68px !important; height: 48px !important; background-color: rgba(0, 0, 0, 0.7) !important; border: none !important; border-radius: 12px !important; display: flex !important; align-items: center !important; justify-content: center !important; cursor: pointer !important; z-index: 20 !important; padding: 0 !important; }
-    .tgu-center-btn svg { width: 32px !important; height: 32px !important; fill: #ffffff !important; display: block !important; }
-
-    /* 下部コントロールバー */
-    .tgu-controls-bar { position: absolute !important; bottom: 0 !important; left: 0 !important; right: 0 !important; width: 100% !important; height: 48px !important; padding: 0 14px !important; box-sizing: border-box !important; background: rgba(0, 0, 0, 0.82) !important; display: flex !important; align-items: center !important; gap: 10px !important; opacity: 1 !important; visibility: visible !important; transition: opacity 0.3s ease !important; z-index: 999999 !important; }
-    .tgu-player.is-controls-hidden .tgu-controls-bar { opacity: 0 !important; pointer-events: none !important; }
-    .tgu-ctrl-btn { background: transparent !important; border: none !important; padding: 4px !important; width: 32px !important; height: 32px !important; display: flex !important; align-items: center !important; justify-content: center !important; cursor: pointer !important; flex-shrink: 0 !important; }
-    .tgu-ctrl-btn svg { width: 22px !important; height: 22px !important; fill: #ffffff !important; }
-
-    /* シークバー */
-    .tgu-seek-wrapper { position: relative !important; flex: 1 !important; height: 28px !important; display: flex !important; align-items: center !important; cursor: pointer !important; touch-action: none !important; }
-    .tgu-seek-bg { width: 100% !important; height: 4px !important; background-color: rgba(255, 255, 255, 0.4) !important; border-radius: 2px !important; overflow: hidden !important; }
-    .tgu-seek-progress { width: 0%; height: 100% !important; background-color: #ffffff !important; }
-    .tgu-seek-thumb { position: absolute !important; left: 0%; top: 50% !important; transform: translate(-50%, -50%) !important; width: 14px !important; height: 14px !important; background-color: #ffffff !important; border-radius: 50% !important; pointer-events: none !important; }
-    .tgu-time-remaining { color: #ffffff !important; font-size: 13px !important; font-family: monospace !important; flex-shrink: 0 !important; white-space: nowrap !important; }
-
-    /* 強制横画面・全画面時も16:9の枠を維持（スマホ縦持ち回転時） */
-    .tgu-player.force-landscape { position: fixed !important; top: 50% !important; left: 50% !important; width: min(100dvh, calc(100dvw * 16 / 9)) !important; height: min(100dvw, calc(100dvh * 9 / 16)) !important; aspect-ratio: 16 / 9 !important; transform: translate(-50%, -50%) rotate(90deg) !important; transform-origin: center center !important; z-index: 99999 !important; background-color: #000000 !important; border-radius: 0 !important; box-shadow: 0 0 0 100vmax #000000 !important; }
-
-    /* 強制横画面・全画面時も16:9の枠を維持（PC・スマホ横持ち時） */
-    @media (orientation: landscape) {
-      .tgu-player.force-landscape { width: min(100dvw, calc(100dvh * 16 / 9)) !important; height: min(100dvh, calc(100dvw * 9 / 16)) !important; transform: translate(-50%, -50%) !important; }
-    }
-
-    body.no-scroll { overflow: hidden !important; }
-
-    /* Safari / Chrome 標準コントロールの完全非表示 */
-    .tgu-player video::-webkit-media-controls,
-    .tgu-player video::-webkit-media-controls-enclosure,
-    .tgu-player video::-webkit-media-controls-panel,
-    .tgu-player video::-webkit-media-controls-play-button,
-    .tgu-player video::-webkit-media-controls-start-playback-button { display: none !important; -webkit-appearance: none !important; opacity: 0 !important; pointer-events: none !important; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MOVIE | 東洋学園大学 松井英光ゼミ</title>
+<link rel="icon" href="https://res.cloudinary.com/b1q6fpjt/image/upload/v1798165577/%E6%9D%BE%E4%BA%95%E8%8B%B1%E5%85%89%E3%82%BC%E3%83%9F.png" type="image/png">
+<link rel="apple-touch-icon" href="https://res.cloudinary.com/b1q6fpjt/image/upload/v1798165577/%E6%9D%BE%E4%BA%95%E8%8B%B1%E5%85%89%E3%82%BC%E3%83%9F.png">
+<link rel="stylesheet" href="style.css">
+<style>
+.tgu-movie-section { max-width: 800px !important; margin: 40px auto !important; padding: 0 16px !important; }
+.tgu-movie-item { margin-bottom: 48px !important; }
+.tgu-movie-title { color: #000 !important; font-size: 1.25rem !important; font-weight: 700 !important; text-align: center !important; margin-bottom: 14px !important; }
+.tgu-player { position: relative !important; width: 100% !important; aspect-ratio: 16 / 9 !important; background: #000 !important; overflow: hidden !important; border-radius: 6px !important; user-select: none !important; -webkit-user-select: none !important; }
+.tgu-player video { position: absolute !important; top: 0 !important; left: 0 !important; width: 100% !important; height: 100% !important; display: block !important; object-fit: contain !important; pointer-events: auto !important; }
+.tgu-center-btn { position: absolute !important; top: 50% !important; left: 50% !important; transform: translate(-50%, -50%) !important; width: 68px !important; height: 48px !important; background: rgba(0,0,0,.7) !important; border: none !important; border-radius: 12px !important; display: flex !important; align-items: center !important; justify-content: center !important; cursor: pointer !important; z-index: 20 !important; padding: 0 !important; }
+.tgu-center-btn svg { width: 32px !important; height: 32px !important; fill: #fff !important; display: block !important; }
+.tgu-controls-bar { position: absolute !important; bottom: 0 !important; left: 0 !important; right: 0 !important; width: 100% !important; height: 48px !important; padding: 0 14px !important; box-sizing: border-box !important; background: rgba(0,0,0,.82) !important; display: flex !important; align-items: center !important; gap: 10px !important; opacity: 1 !important; visibility: visible !important; transition: opacity .3s ease !important; z-index: 999999 !important; }
+.tgu-player.is-controls-hidden .tgu-controls-bar { opacity: 0 !important; pointer-events: none !important; }
+.tgu-ctrl-btn { background: transparent !important; border: none !important; padding: 4px !important; width: 32px !important; height: 32px !important; display: flex !important; align-items: center !important; justify-content: center !important; cursor: pointer !important; flex-shrink: 0 !important; }
+.tgu-ctrl-btn svg { width: 22px !important; height: 22px !important; fill: #fff !important; }
+.tgu-seek-wrapper { position: relative !important; flex: 1 !important; height: 28px !important; display: flex !important; align-items: center !important; cursor: pointer !important; touch-action: none !important; }
+.tgu-seek-bg { width: 100% !important; height: 4px !important; background: rgba(255,255,255,.4) !important; border-radius: 2px !important; overflow: hidden !important; }
+.tgu-seek-progress { width: 0%; height: 100% !important; background: #fff !important; }
+.tgu-seek-thumb { position: absolute !important; left: 0%; top: 50% !important; transform: translate(-50%, -50%) !important; width: 14px !important; height: 14px !important; background: #fff !important; border-radius: 50% !important; pointer-events: none !important; }
+.tgu-time-remaining { color: #fff !important; font-size: 13px !important; font-family: monospace !important; flex-shrink: 0 !important; white-space: nowrap !important; }
+.tgu-player.force-landscape { position: fixed !important; top: 50% !important; left: 50% !important; width: min(100dvh, calc(100dvw * 16 / 9)) !important; height: min(100dvw, calc(100dvh * 9 / 16)) !important; aspect-ratio: 16 / 9 !important; transform: translate(-50%, -50%) rotate(90deg) !important; transform-origin: center center !important; z-index: 99999 !important; background: #000 !important; border-radius: 0 !important; box-shadow: 0 0 0 100vmax #000 !important; }
+@media (orientation: landscape) {
+  .tgu-player.force-landscape { width: min(100dvw, calc(100dvh * 16 / 9)) !important; height: min(100dvh, calc(100dvw * 9 / 16)) !important; transform: translate(-50%, -50%) !important; }
+}
+body.no-scroll { overflow: hidden !important; }
+.tgu-player video::-webkit-media-controls,
+.tgu-player video::-webkit-media-controls-enclosure,
+.tgu-player video::-webkit-media-controls-panel,
+.tgu-player video::-webkit-media-controls-play-button,
+.tgu-player video::-webkit-media-controls-start-playback-button { display: none !important; -webkit-appearance: none !important; opacity: 0 !important; pointer-events: none !important; }
+</style>
 </head>
 <body>
-  <!-- ヘッダー -->
-  <header class="site-header">
-    <div class="header-inner">
-      <a href="index.html" class="site-logo">
-        <img src="https://res.cloudinary.com/b1q6fpjt/image/upload/v1798165577/%E6%9D%BE%E4%BA%95%E8%8B%B1%E5%85%89%E3%82%BC%E3%83%9F.png" alt="東洋学園大学 松井英光ゼミ">
-      </a>
-      <nav class="main-nav">
-        <ul>
-          <li>
-            <a href="index.html">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="vertical-align: -2px; margin-right: 4px;"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>HOME
-            </a>
-          </li>
-          <li>
-            <a href="news">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="vertical-align: -2px; margin-right: 4px;"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>NEWS
-            </a>
-          </li>
-          <li>
-            <a href="movie" class="active">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="vertical-align: -2px; margin-right: 4px;"><path d="M18 4l2 4h-3l-2-4h-2l2 4h-3l-2-4H8l2 4H7L5 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V4h-4z"/></svg>MOVIE
-            </a>
-          </li>
-        </ul>
-      </nav>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a href="index.html" class="site-logo">
+      <img src="https://cloudinary.com" alt="東洋学園大学 松井英光ゼミ">
+    </a>
+    <nav class="main-nav">
+      <ul>
+        <li><a href="index.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:-2px;margin-right:4px"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>HOME</a></li>
+        <li><a href="news"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:-2px;margin-right:4px"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>NEWS</a></li>
+        <li><a href="movie" class="active"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:-2px;margin-right:4px"><path d="M18 4l2 4h-3l-2-4h-2l2 4h-3l-2-4H8l2 4H7L5 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V4h-4z"/></svg>MOVIE</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<div class="page-banner">
+  <h1 class="page-title">MOVIE</h1>
+</div>
+<main class="tgu-movie-section">
+
+  <!-- 動画1：東洋学園ナビ -->
+  <div class="tgu-movie-item">
+    <h2 class="tgu-movie-title">東洋学園ナビ</h2>
+    <div class="tgu-player" data-tgu-player>
+      <video playsinline webkit-playsinline preload="metadata" poster="https://res.cloudinary.com/b1q6fpjt/image/upload/v1798156533/Number_i_1.jpg">
+        <source src="https://res.cloudinary.com/b1q6fpjt/video/upload/v1798156831/%E5%90%8D%E7%A7%B0%E6%9C%AA%E8%A8%AD%E5%AE%9A%E3%81%AE%E3%83%87%E3%82%B6%E3%82%A4%E3%83%B3.mp4" type="video/mp4">
+      </video>
+      <button type="button" class="tgu-center-btn" aria-label="再生">
+        <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+      </button>
+      <div class="tgu-controls-bar">
+        <button type="button" class="tgu-ctrl-btn btn-play-pause" aria-label="再生/一時停止">
+          <svg class="icon-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          <svg class="icon-pause" viewBox="0 0 24 24" style="display:none"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+        </button>
+        <button type="button" class="tgu-ctrl-btn btn-mute" aria-label="ミュート切替">
+          <svg class="icon-vol" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+          <svg class="icon-mute" viewBox="0 0 24 24" style="display:none"><path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/></svg>
+        </button>
+        <div class="tgu-seek-wrapper">
+          <div class="tgu-seek-bg"><div class="tgu-seek-progress"></div></div>
+          <div class="tgu-seek-thumb"></div>
+        </div>
+        <span class="tgu-time-remaining">-00:00</span>
+        <button type="button" class="tgu-ctrl-btn btn-fullscreen" aria-label="全画面切替">
+          <svg class="icon-fs-enter" viewBox="0 0 24 24"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>
+          <svg class="icon-fs-exit" viewBox="0 0 24 24" style="display:none"><path d="M5 16h3v3h2v-5H5v2zm3-8H5v2h5V5H8v3zm6 11h2v-3h3v-2h-5v5zm2-11V5h-2v5h5V8h-3z"/></svg>
+        </button>
+      </div>
     </div>
-  </header>
-  <!-- ページ上部バナー -->
-  <div class="page-banner">
-    <h1 class="page-title">MOVIE</h1>
   </div>
 
-  <!-- 動画一覧セクション -->
-  <main class="movie-section">
-     <!-- 動画1：東洋学園ナビ -->
-    <div class="movie-item">
-      <h2 class="movie-item-title">東洋学園ナビ</h2>
-      <div class="custom-player" data-player>
-        <video playsinline webkit-playsinline preload="metadata" poster="https://res.cloudinary.com/b1q6fpjt/image/upload/v1798156533/Number_i_1.jpg">
-          <source src="https://res.cloudinary.com/b1q6fpjt/video/upload/v1798156831/%E5%90%8D%E7%A7%B0%E6%9C%AA%E8%A8%AD%E5%AE%9A%E3%81%AE%E3%83%87%E3%82%B6%E3%82%A4%E3%83%B3.mp4" type="video/mp4">
-        </video>
-        <button type="button" class="center-play-btn" aria-label="再生">
-          <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+  <!-- 動画2：本郷一丁目グルメ -->
+  <div class="tgu-movie-item">
+    <h2 class="tgu-movie-title">本郷一丁目グルメ</h2>
+    <div class="tgu-player" data-tgu-player>
+      <video playsinline webkit-playsinline preload="metadata" poster="https://res.cloudinary.com/b1q6fpjt/image/upload/v1798156533/Number_i.jpg">
+        <source src="https://res.cloudinary.com/b1q6fpjt/video/upload/v1798157234/%E6%9C%AC%E9%83%B7%E4%B8%80%E4%B8%81%E7%9B%AE%E3%82%B0%E3%83%AB%E3%83%A1.mp4" type="video/mp4">
+      </video>
+      <button type="button" class="tgu-center-btn" aria-label="再生">
+        <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+      </button>
+      <div class="tgu-controls-bar">
+        <button type="button" class="tgu-ctrl-btn btn-play-pause" aria-label="再生/一時停止">
+          <svg class="icon-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          <svg class="icon-pause" viewBox="0 0 24 24" style="display:none"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
         </button>
-        <div class="controls-bar">
-          <button type="button" class="ctrl-btn btn-play-pause" aria-label="再生/一時停止">
-            <svg class="icon-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-            <svg class="icon-pause" viewBox="0 0 24 24" style="display:none;"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
-          </button>
-          <button type="button" class="ctrl-btn btn-mute" aria-label="ミュート切替">
-            <svg class="icon-vol" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
-            <svg class="icon-mute" viewBox="0 0 24 24" style="display:none;"><path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/></svg>
-          </button>
-          <div class="seek-wrapper">
-            <div class="seek-bg"><div class="seek-progress"></div></div>
-            <div class="seek-thumb"></div>
-          </div>
-          <span class="time-remaining">-00:00</span>
-          <button type="button" class="ctrl-btn btn-fullscreen" aria-label="全画面切替">
-            <svg class="icon-fs-enter" viewBox="0 0 24 24"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>
-            <svg class="icon-fs-exit" viewBox="0 0 24 24" style="display:none;"><path d="M5 16h3v3h2v-5H5v2zm3-8H5v2h5V5H8v3zm6 11h2v-3h3v-2h-5v5zm2-11V5h-2v5h5V8h-3z"/></svg>
-          </button>
+        <button type="button" class="tgu-ctrl-btn btn-mute" aria-label="ミュート切替">
+          <svg class="icon-vol" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+          <svg class="icon-mute" viewBox="0 0 24 24" style="display:none"><path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/></svg>
+        </button>
+        <div class="tgu-seek-wrapper">
+          <div class="tgu-seek-bg"><div class="tgu-seek-progress"></div></div>
+          <div class="tgu-seek-thumb"></div>
         </div>
+        <span class="tgu-time-remaining">-00:00</span>
+        <button type="button" class="tgu-ctrl-btn btn-fullscreen" aria-label="全画面切替">
+          <svg class="icon-fs-enter" viewBox="0 0 24 24"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>
+          <svg class="icon-fs-exit" viewBox="0 0 24 24" style="display:none"><path d="M5 16h3v3h2v-5H5v2zm3-8H5v2h5V5H8v3zm6 11h2v-3h3v-2h-5v5zm2-11V5h-2v5h5V8h-3z"/></svg>
+        </button>
       </div>
     </div>
-    <!-- 動画2：本郷一丁目グルメ -->
-    <div class="movie-item">
-      <h2 class="movie-item-title">本郷一丁目グルメ</h2>
-      <div class="custom-player" data-player>
-        <video playsinline webkit-playsinline preload="metadata" poster="https://res.cloudinary.com/b1q6fpjt/image/upload/v1798156533/Number_i.jpg">
-          <source src="https://res.cloudinary.com/b1q6fpjt/video/upload/v1798157234/%E6%9C%AC%E9%83%B7%E4%B8%80%E4%B8%81%E7%9B%AE%E3%82%B0%E3%83%AB%E3%83%A1.mp4" type="video/mp4">
-        </video>
-        <button type="button" class="center-play-btn" aria-label="再生">
-          <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-        </button>
-        <div class="controls-bar">
-          <button type="button" class="ctrl-btn btn-play-pause" aria-label="再生/一時停止">
-            <svg class="icon-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-            <svg class="icon-pause" viewBox="0 0 24 24" style="display:none;"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
-          </button>
-          <button type="button" class="ctrl-btn btn-mute" aria-label="ミュート切替">
-            <svg class="icon-vol" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
-            <svg class="icon-mute" viewBox="0 0 24 24" style="display:none;"><path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/></svg>
-          </button>
-          <div class="seek-wrapper">
-            <div class="seek-bg"><div class="seek-progress"></div></div>
-            <div class="seek-thumb"></div>
-          </div>
-          <span class="time-remaining">-00:00</span>
-          <button type="button" class="ctrl-btn btn-fullscreen" aria-label="全画面切替">
-            <svg class="icon-fs-enter" viewBox="0 0 24 24"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>
-            <svg class="icon-fs-exit" viewBox="0 0 24 24" style="display:none;"><path d="M5 16h3v3h2v-5H5v2zm3-8H5v2h5V5H8v3zm6 11h2v-3h3v-2h-5v5zm2-11V5h-2v5h5V8h-3z"/></svg>
-          </button>
-        </div>
-      </div>
-    </div>
-  </main>
-  <footer class="site-footer">
+  </div>
+
+</main>
+<footer class="site-footer">
   <div class="footer-banner">
     <p>東洋学園大学 松井英光ゼミ</p>
   </div>
   <p class="copyright">&copy; 2026 Echo Seminar All Rights Reserved.</p>
 </footer>
-  <script>
-    (() => {
-      const fmt = s => {
-        if (!Number.isFinite(s) || s < 0) s = 0;
-        return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
-      };
-      const isMP = () => window.innerHeight > window.innerWidth;
 
-      document.querySelectorAll('[data-tgu-player]').forEach(p => {
-        const v = p.querySelector('video');
-        const cb = p.querySelector('.tgu-center-btn');
-        const pp = p.querySelector('.btn-play-pause');
-        const ip = pp.querySelector('.icon-play');
-        const ipa = pp.querySelector('.icon-pause');
-        const mb = p.querySelector('.btn-mute');
-        const iv = mb.querySelector('.icon-vol');
-        const im = mb.querySelector('.icon-mute');
-        const sw = p.querySelector('.tgu-seek-wrapper');
-        const sp = p.querySelector('.tgu-seek-progress');
-        const st = p.querySelector('.tgu-seek-thumb');
-        const tr = p.querySelector('.tgu-time-remaining');
-        const fb = p.querySelector('.btn-fullscreen');
-        const fe = fb.querySelector('.icon-fs-enter');
-        const fx = fb.querySelector('.icon-fs-exit');
+<script>
+(() => {
+  const fmt = s => {
+    if (!Number.isFinite(s) || s < 0) s = 0;
+    return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+  };
+  const isMP = () => window.innerHeight > window.innerWidth;
 
-        let ht = null;
-        let sk = false;
+  document.querySelectorAll('[data-tgu-player]').forEach(p => {
+    const v = p.querySelector('video');
+    const cb = p.querySelector('.tgu-center-btn');
+    const pp = p.querySelector('.btn-play-pause');
+    const ip = pp.querySelector('.icon-play');
+    const ipa = pp.querySelector('.icon-pause');
+    const mb = p.querySelector('.btn-mute');
+    const iv = mb.querySelector('.icon-vol');
+    const im = mb.querySelector('.icon-mute');
+    const sw = p.querySelector('.tgu-seek-wrapper');
+    const sp = p.querySelector('.tgu-seek-progress');
+    const st = p.querySelector('.tgu-seek-thumb');
+    const tr = p.querySelector('.tgu-time-remaining');
+    const fb = p.querySelector('.btn-fullscreen');
+    const fe = fb.querySelector('.icon-fs-enter');
+    const fx = fb.querySelector('.icon-fs-exit');
 
-        const sc = () => {
-          p.classList.remove('is-controls-hidden');
-          clearTimeout(ht);
-          if (!v.paused) {
-            ht = setTimeout(() => p.classList.add('is-controls-hidden'), 3000);
-          }
-        };
+    let ht = null, sk = false;
 
-        const up = () => {
-          if (v.paused) {
-            cb.style.display = 'flex';
-            ip.style.display = 'block';
-            ipa.style.display = 'none';
-            p.classList.remove('is-controls-hidden');
-            clearTimeout(ht);
-          } else {
-            cb.style.display = 'none';
-            ip.style.display = 'none';
-            ipa.style.display = 'block';
-            sc();
-          }
-        };
+    const sc = () => {
+      p.classList.remove('is-controls-hidden');
+      clearTimeout(ht);
+      if (!v.paused) ht = setTimeout(() => p.classList.add('is-controls-hidden'), 3000);
+    };
 
-        const uf = f => {
-          fe.style.display = f ? 'none' : 'block';
-          fx.style.display = f ? 'block' : 'none';
-        };
+    const up = () => {
+      if (v.paused) {
+        cb.style.display = 'flex';
+        ip.style.display = 'block';
+        ipa.style.display = 'none';
+        p.classList.remove('is-controls-hidden');
+        clearTimeout(ht);
+      } else {
+        cb.style.display = 'none';
+        ip.style.display = 'none';
+        ipa.style.display = 'block';
+        sc();
+      }
+    };
 
-        const el = async () => {
-          p.classList.add('force-landscape');
-          document.body.classList.add('no-scroll');
-          uf(true);
-          sc();
-          if (screen.orientation?.lock) {
-            try { await screen.orientation.lock('landscape'); } catch (e) {}
-          }
-        };
+    const uf = f => {
+      fe.style.display = f ? 'none' : 'block';
+      fx.style.display = f ? 'block' : 'none';
+    };
 
-        const xl = async () => {
-          p.classList.remove('force-landscape');
-          document.body.classList.remove('no-scroll');
-          uf(false);
-          if (screen.orientation?.unlock) {
-            try { screen.orientation.unlock(); } catch (e) {}
-          }
-          if (document.fullscreenElement) {
-            await document.exitFullscreen().catch(() => {});
-          }
-        };
+    const el = async () => {
+      p.classList.add('force-landscape');
+      document.body.classList.add('no-scroll');
+      uf(true);
+      sc();
+      if (screen.orientation?.lock) {
+        try { await screen.orientation.lock('landscape'); } catch (e) {}
+      }
+    };
 
-        const tp = () => {
-          document.querySelectorAll('[data-tgu-player] video').forEach(o => {
-            if (o !== v && !o.paused) o.pause();
-          });
-          if (v.paused) {
-            if (!p.classList.contains('force-landscape')) el();
-            v.play().catch(() => {});
-          } else {
-            v.pause();
-          }
-        };
+    const xl = async () => {
+      p.classList.remove('force-landscape');
+      document.body.classList.remove('no-scroll');
+      uf(false);
+      if (screen.orientation?.unlock) {
+        try { screen.orientation.unlock(); } catch (e) {}
+      }
+      if (document.fullscreenElement) {
+        await document.exitFullscreen().catch(() => {});
+      }
+    };
 
-        cb.onclick = e => { e.stopPropagation(); tp(); };
-        pp.onclick = e => { e.stopPropagation(); tp(); };
-        v.onclick = () => {
-          if (p.classList.contains('is-controls-hidden')) {
-            sc();
-          } else {
-            tp();
-          }
-        };
-
-        mb.onclick = e => {
-          e.stopPropagation();
-          v.muted = !v.muted;
-          iv.style.display = v.muted ? 'none' : 'block';
-          im.style.display = v.muted ? 'block' : 'none';
-          sc();
-        };
-
-        const ut = () => {
-          if (!v.duration) return;
-          const pct = Math.min(100, Math.max(0, (v.currentTime / v.duration) * 100));
-          sp.style.width = `${pct}%`;
-          st.style.left = `${pct}%`;
-          tr.textContent = `-${fmt(v.duration - v.currentTime)}`;
-        };
-
-        v.onloadedmetadata = () => {
-          if (v.duration) tr.textContent = `-${fmt(v.duration)}`;
-        };
-        v.ontimeupdate = ut;
-
-        const spc = (x, y) => {
-          if (!v.duration) return;
-          const r = sw.getBoundingClientRect();
-          const ratio = Math.min(
-            1,
-            Math.max(
-              0,
-              p.classList.contains('force-landscape') && isMP()
-                ? (y - r.top) / r.height
-                : (x - r.left) / r.width
-            )
-          );
-          v.currentTime = ratio * v.duration;
-          ut();
-          sc();
-        };
-
-        sw.onpointerdown = e => {
-          e.stopPropagation();
-          sk = true;
-          sw.setPointerCapture(e.pointerId);
-          spc(e.clientX, e.clientY);
-        };
-        sw.onpointermove = e => { if (sk) spc(e.clientX, e.clientY); };
-        sw.onpointerup = e => {
-          if (sk) {
-            sk = false;
-            sw.releasePointerCapture(e.pointerId);
-          }
-        };
-
-        fb.onclick = async e => {
-          e.stopPropagation();
-          sc();
-          if (p.classList.contains('force-landscape') || document.fullscreenElement) {
-            await xl();
-          } else {
-            await el();
-          }
-        };
-
-        p.addEventListener('mousemove', sc);
-        p.addEventListener('touchstart', sc, { passive: true });
-        v.onplay = up;
-        v.onpause = up;
-        v.onended = up;
+    const tp = () => {
+      document.querySelectorAll('[data-tgu-player] video').forEach(o => {
+        if (o !== v && !o.paused) o.pause();
       });
-    })();
-  </script>
+      if (v.paused) {
+        if (!p.classList.contains('force-landscape')) el();
+        v.play().catch(() => {});
+      } else {
+        v.pause();
+      }
+    };
+
+    cb.onclick = e => { e.stopPropagation(); tp(); };
+    pp.onclick = e => { e.stopPropagation(); tp(); };
+    v.onclick = () => p.classList.contains('is-controls-hidden') ? sc() : tp();
+
+    mb.onclick = e => {
+      e.stopPropagation();
+      v.muted = !v.muted;
+      iv.style.display = v.muted ? 'none' : 'block';
+      im.style.display = v.muted ? 'block' : 'none';
+      sc();
+    };
+
+    const ut = () => {
+      if (!v.duration) return;
+      const pct = Math.min(100, Math.max(0, (v.currentTime / v.duration) * 100));
+      sp.style.width = `${pct}%`;
+      st.style.left = `${pct}%`;
+      tr.textContent = `-${fmt(v.duration - v.currentTime)}`;
+    };
+
+    v.onloadedmetadata = () => {
+      if (v.duration) tr.textContent = `-${fmt(v.duration)}`;
+    };
+    v.ontimeupdate = ut;
+
+    const spc = (x, y) => {
+      if (!v.duration) return;
+      const r = sw.getBoundingClientRect();
+      const ratio = Math.min(1, Math.max(0,
+        p.classList.contains('force-landscape') && isMP()
+          ? (y - r.top) / r.height
+          : (x - r.left) / r.width
+      ));
+      v.currentTime = ratio * v.duration;
+      ut();
+      sc();
+    };
+
+    sw.onpointerdown = e => {
+      e.stopPropagation();
+      sk = true;
+      sw.setPointerCapture(e.pointerId);
+      spc(e.clientX, e.clientY);
+    };
+    sw.onpointermove = e => { if (sk) spc(e.clientX, e.clientY); };
+    sw.onpointerup = e => {
+      if (sk) {
+        sk = false;
+        sw.releasePointerCapture(e.pointerId);
+      }
+    };
+
+    fb.onclick = async e => {
+      e.stopPropagation();
+      sc();
+      if (p.classList.contains('force-landscape') || document.fullscreenElement) {
+        await xl();
+      } else {
+        await el();
+      }
+    };
+
+    p.addEventListener('mousemove', sc);
+    p.addEventListener('touchstart', sc, { passive: true });
+    v.onplay = up;
+    v.onpause = up;
+    v.onended = up;
+  });
+})();
+</script>
 </body>
 </html>

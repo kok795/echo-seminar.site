@@ -167,10 +167,9 @@
     <div class="footer-banner">
       <p>東洋学園大学 松井英光ゼミ</p>
     </div>
-    <p class="copyright">&copy; 2026 Matsui Hidemitsu Seminar, Toyo Gakuen University.</p>
+    <p class="copyright">&copy; 2026 Echo Seminar, Toyo Gakuen University.</p>
   </footer>
-
-  <script>
+   <script>
     document.addEventListener('DOMContentLoaded', () => {
       const players = document.querySelectorAll('[data-player]');
 
@@ -216,7 +215,7 @@
             iconPlay.style.display = 'none';
           }
         }
-        function togglePlay(e) {
+                function togglePlay(e) {
           if (e) e.stopPropagation();
           if (video.paused) {
             players.forEach(otherPlayer => {

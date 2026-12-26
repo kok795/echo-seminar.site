@@ -763,3 +763,44 @@ main {
     height: 20px;
   }
 }
+/* =========================================
+   強制横向き全画面モード（自作バー維持）
+========================================= */
+.custom-video-wrapper.is-landscape-fs {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  max-width: none !important;
+  background-color: #000 !important;
+  z-index: 99999 !important;
+  margin: 0 !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.custom-video-wrapper.is-landscape-fs .custom-video {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+}
+
+/* スマホが縦持ちのときに全画面ボタンを押したら強制的に横向き（90度回転）にする */
+@media screen and (orientation: portrait) {
+  .custom-video-wrapper.is-landscape-fs {
+    width: 100vh !important;
+    width: 100dvh !important;
+    height: 100vw !important;
+    top: 50% !important;
+    left: 50% !important;
+    transform: translate(-50%, -50%) rotate(90deg) !important;
+  }
+}
+
+/* 全画面中は背景のスクロールを止める */
+body.no-scroll {
+  overflow: hidden !important;
+}

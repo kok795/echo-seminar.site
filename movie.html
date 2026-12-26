@@ -8,47 +8,190 @@
   <link rel="apple-touch-icon" href="https://res.cloudinary.com/b1q6fpjt/image/upload/v1798165577/%E6%9D%BE%E4%BA%95%E8%8B%B1%E5%85%89%E3%82%BC%E3%83%9F.png">
   <link rel="stylesheet" href="style.css">
   <style>
-    /* 動画セクション・プレイヤーのサイズとデザイン（style.cssの上書き防止） */
-    .movie-section { max-width: 800px !important; margin: 40px auto !important; padding: 0 16px !important; }
-    .movie-item { margin-bottom: 48px !important; }
-    .movie-item-title { color: #000000 !important; font-size: 1.25rem !important; font-weight: bold !important; text-align: center !important; margin-bottom: 14px !important; }
-    .custom-player { position: relative !important; width: 100% !important; aspect-ratio: 16 / 9 !important; background-color: #000000 !important; overflow: hidden !important; border-radius: 6px !important; user-select: none !important; }
-    .custom-player video { width: 100% !important; height: 100% !important; display: block !important; object-fit: contain !important; }
-    
-    /* 中央の再生ボタン */
-    .center-play-btn { position: absolute !important; top: 50% !important; left: 50% !important; transform: translate(-50%, -50%) !important; width: 68px !important; height: 48px !important; background-color: rgba(0, 0, 0, 0.7) !important; border: none !important; border-radius: 12px !important; display: flex !important; align-items: center !important; justify-content: center !important; cursor: pointer !important; z-index: 20 !important; padding: 0 !important; }
-    .center-play-btn svg { width: 32px !important; height: 32px !important; fill: #ffffff !important; display: block !important; }
-    
-    /* 下部コントロールバー（通常時も全画面時も必ず表示） */
-    .controls-bar { position: absolute !important; bottom: 0 !important; left: 0 !important; right: 0 !important; width: 100% !important; height: 48px !important; padding: 0 14px !important; box-sizing: border-box !important; background: rgba(0, 0, 0, 0.8) !important; display: flex !important; align-items: center !important; gap: 10px !important; opacity: 1 !important; visibility: visible !important; transition: opacity 0.3s ease !important; z-index: 999999 !important; }
-    .custom-player.is-controls-hidden .controls-bar { opacity: 0 !important; pointer-events: none !important; }
-    .ctrl-btn { background: transparent !important; border: none !important; padding: 4px !important; width: 32px !important; height: 32px !important; display: flex !important; align-items: center !important; justify-content: center !important; cursor: pointer !important; flex-shrink: 0 !important; }
-    .ctrl-btn svg { width: 22px !important; height: 22px !important; fill: #ffffff !important; }
-    
-    /* シークバー */
-    .seek-wrapper { position: relative !important; flex: 1 !important; height: 28px !important; display: flex !important; align-items: center !important; cursor: pointer !important; touch-action: none !important; }
-    .seek-bg { width: 100% !important; height: 4px !important; background-color: rgba(255, 255, 255, 0.4) !important; border-radius: 2px !important; overflow: hidden !important; }
-    .seek-progress { width: 0%; height: 100% !important; background-color: #ffffff !important; }
-    .seek-thumb { position: absolute !important; left: 0%; top: 50% !important; transform: translate(-50%, -50%) !important; width: 14px !important; height: 14px !important; background-color: #ffffff !important; border-radius: 50% !important; pointer-events: none !important; }
-    .time-remaining { color: #ffffff !important; font-size: 13px !important; font-family: monospace !important; flex-shrink: 0 !important; white-space: nowrap !important; }
-    
-    /* 絶対横画面（擬似フルスクリーン）用CSS */
-    .custom-player.force-landscape { position: fixed !important; top: 50% !important; left: 50% !important; width: 100vh !important; width: 100dvh !important; height: 100vw !important; height: 100dvw !important; transform: translate(-50%, -50%) rotate(90deg) !important; transform-origin: center center !important; z-index: 99999 !important; background-color: #000000 !important; border-radius: 0 !important; aspect-ratio: auto !important; }
-    @media (orientation: landscape) {
-      .custom-player.force-landscape { top: 0 !important; left: 0 !important; width: 100vw !important; width: 100dvw !important; height: 100vh !important; height: 100dvh !important; transform: none !important; }
+    /* 動画セクション・プレーヤー（style.cssとの干渉を完全に遮断） */
+    .tgu-movie-section {
+      max-width: 800px !important;
+      margin: 40px auto !important;
+      padding: 0 16px !important;
     }
-    body.no-scroll { overflow: hidden !important; }
-    /* ブラウザ標準コントロールの強制非表示と重複防止 */
-.custom-player video::-webkit-media-controls,
-.custom-player video::-webkit-media-controls-enclosure {
-  display: none !important;
-}
-.controls-bar::before,
-.controls-bar::after {
-  content: none !important;
-  display: none !important;
-}
-  </style>
+    .tgu-movie-item {
+      margin-bottom: 48px !important;
+    }
+    .tgu-movie-title {
+      color: #000000 !important;
+      font-size: 1.25rem !important;
+      font-weight: bold !important;
+      text-align: center !important;
+      margin-bottom: 14px !important;
+    }
+    .tgu-player {
+      position: relative !important;
+      width: 100% !important;
+      aspect-ratio: 16 / 9 !important;
+      background-color: #000000 !important;
+      overflow: hidden !important;
+      border-radius: 6px !important;
+      user-select: none !important;
+      -webkit-user-select: none !important;
+    }
+    .tgu-player video {
+      width: 100% !important;
+      height: 100% !important;
+      display: block !important;
+      object-fit: contain !important;
+      pointer-events: auto !important;
+    }
+
+    /* 中央の再生ボタン */
+    .tgu-center-btn {
+      position: absolute !important;
+      top: 50% !important;
+      left: 50% !important;
+      transform: translate(-50%, -50%) !important;
+      width: 68px !important;
+      height: 48px !important;
+      background-color: rgba(0, 0, 0, 0.7) !important;
+      border: none !important;
+      border-radius: 12px !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      cursor: pointer !important;
+      z-index: 20 !important;
+      padding: 0 !important;
+    }
+    .tgu-center-btn svg {
+      width: 32px !important;
+      height: 32px !important;
+      fill: #ffffff !important;
+      display: block !important;
+    }
+
+    /* 下部コントロールバー（独自クラス名で二重表示を防止） */
+    .tgu-controls-bar {
+      position: absolute !important;
+      bottom: 0 !important;
+      left: 0 !important;
+      right: 0 !important;
+      width: 100% !important;
+      height: 48px !important;
+      padding: 0 14px !important;
+      box-sizing: border-box !important;
+      background: rgba(0, 0, 0, 0.82) !important;
+      display: flex !important;
+      align-items: center !important;
+      gap: 10px !important;
+      opacity: 1 !important;
+      visibility: visible !important;
+      transition: opacity 0.3s ease !important;
+      z-index: 999999 !important;
+    }
+    .tgu-player.is-controls-hidden .tgu-controls-bar {
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+    .tgu-ctrl-btn {
+      background: transparent !important;
+      border: none !important;
+      padding: 4px !important;
+      width: 32px !important;
+      height: 32px !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      cursor: pointer !important;
+      flex-shrink: 0 !important;
+    }
+    .tgu-ctrl-btn svg {
+      width: 22px !important;
+      height: 22px !important;
+      fill: #ffffff !important;
+    }
+
+    /* シークバー */
+    .tgu-seek-wrapper {
+      position: relative !important;
+      flex: 1 !important;
+      height: 28px !important;
+      display: flex !important;
+      align-items: center !important;
+      cursor: pointer !important;
+      touch-action: none !important;
+    }
+    .tgu-seek-bg {
+      width: 100% !important;
+      height: 4px !important;
+      background-color: rgba(255, 255, 255, 0.4) !important;
+      border-radius: 2px !important;
+      overflow: hidden !important;
+    }
+    .tgu-seek-progress {
+      width: 0%;
+      height: 100% !important;
+      background-color: #ffffff !important;
+    }
+    .tgu-seek-thumb {
+      position: absolute !important;
+      left: 0%;
+      top: 50% !important;
+      transform: translate(-50%, -50%) !important;
+      width: 14px !important;
+      height: 14px !important;
+      background-color: #ffffff !important;
+      border-radius: 50% !important;
+      pointer-events: none !important;
+    }
+    .tgu-time-remaining {
+      color: #ffffff !important;
+      font-size: 13px !important;
+      font-family: monospace !important;
+      flex-shrink: 0 !important;
+      white-space: nowrap !important;
+    }
+
+    /* 絶対横画面（擬似フルスクリーン）用CSS */
+    .tgu-player.force-landscape {
+      position: fixed !important;
+      top: 50% !important;
+      left: 50% !important;
+      width: 100vh !important;
+      width: 100dvh !important;
+      height: 100vw !important;
+      height: 100dvw !important;
+      transform: translate(-50%, -50%) rotate(90deg) !important;
+      transform-origin: center center !important;
+      z-index: 99999 !important;
+      background-color: #000000 !important;
+      border-radius: 0 !important;
+      aspect-ratio: auto !important;
+    }
+    @media (orientation: landscape) {
+      .tgu-player.force-landscape {
+        top: 0 !important;
+        left: 0 !important;
+        width: 100vw !important;
+        width: 100dvw !important;
+        height: 100vh !important;
+        height: 100dvh !important;
+        transform: none !important;
+      }
+    }
+    body.no-scroll {
+      overflow: hidden !important;
+    }
+
+    /* Safari / Chrome 標準コントロールの完全非表示 */
+    .tgu-player video::-webkit-media-controls,
+    .tgu-player video::-webkit-media-controls-enclosure,
+    .tgu-player video::-webkit-media-controls-panel,
+    .tgu-player video::-webkit-media-controls-play-button,
+    .tgu-player video::-webkit-media-controls-start-playback-button {
+      display: none !important;
+      -webkit-appearance: none !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+      </style>
 </head>
 <body>
   <!-- ヘッダー -->

@@ -6,29 +6,23 @@
   <title>MOVIE | 松井英光ゼミ</title>
   <link rel="icon" href="https://res.cloudinary.com/b1q6fpjt/image/upload/v1798165577/%E6%9D%BE%E4%BA%95%E8%8B%B1%E5%85%89%E3%82%BC%E3%83%9F.png">
   <link rel="apple-touch-icon" href="https://res.cloudinary.com/b1q6fpjt/image/upload/v1798165577/%E6%9D%BE%E4%BA%95%E8%8B%B1%E5%85%89%E3%82%BC%E3%83%9F.png">
-  <link rel="stylesheet" href="style.css?v=15">
-  </head>
-  <body>
-    <header class="site-header">
-  <div class="header-inner">
-    <!-- 左側：ゼミのロゴ（またはテキストタイトル） -->
-    <a href="index.html" class="site-logo">
-      <img src="https://res.cloudinary.com/b1q6fpjt/image/upload/v1798165577/%E6%9D%BE%E4%BA%95%E8%8B%B1%E5%85%89%E3%82%BC%E3%83%9F.png" alt="東洋学園大学 松井英光ゼミ">
-    </a>
-
-    <!-- 右側：メニュー（HOME / NEWS / MOVIE） -->
-    <nav class="main-nav">
-      <ul>
-        <li><a href="index.html">HOME</a></li>
-        <li><a href="news">NEWS</a></li>
-        <li><a href="movie" class="active">MOVIE</a></li>
-      </ul>
-    </nav>
-  </div>
-</header>
-   <style>
+  <link rel="stylesheet" href="style.css?v=16">
+  <style>
     /* セクション・カード・テキスト装飾 */
-    .movie-section { margin-bottom: 64px; }
+    .movie-section {
+      max-width: 900px;
+      margin: 40px auto 64px;
+      padding: 0 16px;
+    }
+    .seminar-movie-item {
+      margin-bottom: 48px;
+    }
+    .seminar-movie-title {
+      text-align: center;
+      font-size: 1.3rem;
+      margin-bottom: 16px;
+      color: #fff;
+    }
     .movie-card {
       background: rgba(15, 25, 50, 0.85);
       border: 1px solid rgba(212, 175, 55, 0.35);
@@ -38,290 +32,350 @@
       flex-direction: column;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
     }
-    .movie-info { padding: 18px 20px; display: flex; flex-direction: column; gap: 8px; word-break: break-all; }
-    .movie-info .category { color: #d4af37; font-size: 0.78rem; font-weight: bold; letter-spacing: 0.12em; }
-    .movie-info h3 { font-size: 1.05rem; color: #fff; margin: 0; line-height: 1.4; }
-    .movie-info p { font-size: 0.88rem; line-height: 1.6; color: #cfd6e6; margin: 0; }
-    .movie-info a { color: #4da6ff; text-decoration: underline; }
-    .movie-hashtags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
-    .movie-hashtags span { color: #38bdf8; font-weight: 600; font-size: 0.85rem; }
+    .movie-info {
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      word-break: break-all;
+    }
+    .movie-info .category {
+      color: #d4af37;
+      font-size: 0.78rem;
+      font-weight: bold;
+      letter-spacing: 0.12em;
+    }
+    .movie-info h3 {
+      font-size: 1.05rem;
+      color: #fff;
+      margin: 0;
+      line-height: 1.4;
+    }
+    .movie-info p {
+      font-size: 0.88rem;
+      line-height: 1.6;
+      color: #cfd6e6;
+      margin: 0;
+    }
+    .movie-info a {
+      color: #4da6ff;
+      text-decoration: underline;
+    }
+    .movie-hashtags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .movie-hashtags span {
+      color: #38bdf8;
+      font-weight: 600;
+      font-size: 0.85rem;
+    }
   </style>
 </head>
-<script>
-document.addEventListener('DOMContentLoaded', () => {
-  const wrappers = document.querySelectorAll('.custom-video-wrapper');
+<body>
 
-  function formatRemaining(seconds) {
-    if (isNaN(seconds) || seconds < 0) return '-00:00';
-    const mins = Math.floor(seconds / 60);
-    const secs = Math.floor(seconds % 60);
-    return `-${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
-  }
-
-  wrappers.forEach(wrapper => {
-    const video = wrapper.querySelector('.custom-video');
-    const centerPlayBtn = wrapper.querySelector('.center-play-btn');
-    const playPauseBtn = wrapper.querySelector('.play-pause-btn');
-    const iconPlay = wrapper.querySelector('.icon-play');
-    const iconPause = wrapper.querySelector('.icon-pause');
-    const muteBtn = wrapper.querySelector('.mute-btn');
-    const iconVol = wrapper.querySelector('.icon-vol');
-    const iconMute = wrapper.querySelector('.icon-mute');
-    const progressContainer = wrapper.querySelector('.progress-container');
-    const progressFilled = wrapper.querySelector('.progress-filled');
-    const progressThumb = wrapper.querySelector('.progress-thumb');
-    const timeRemaining = wrapper.querySelector('.time-remaining');
-    const fullscreenBtn = wrapper.querySelector('.fullscreen-btn');
-    const iconFsEnter = wrapper.querySelector('.icon-fs-enter');
-    const iconFsExit = wrapper.querySelector('.icon-fs-exit');
-
-    if (!video || !fullscreenBtn) return;
-
-    const togglePlay = (e) => {
-      if (e) e.stopPropagation();
-      if (video.paused) {
-        document.querySelectorAll('.custom-video').forEach(v => {
-          if (v !== video && !v.paused) v.pause();
-        });
-        video.play();
-      } else {
-        video.pause();
-      }
-    };
-
-    if (centerPlayBtn) centerPlayBtn.addEventListener('click', togglePlay);
-    if (playPauseBtn) playPauseBtn.addEventListener('click', togglePlay);
-    video.addEventListener('click', togglePlay);
-
-    video.addEventListener('play', () => {
-      wrapper.classList.add('is-playing', 'has-started');
-      if (iconPlay) iconPlay.style.display = 'none';
-      if (iconPause) iconPause.style.display = 'block';
-    });
-
-    video.addEventListener('pause', () => {
-      wrapper.classList.remove('is-playing');
-      if (iconPlay) iconPlay.style.display = 'block';
-      if (iconPause) iconPause.style.display = 'none';
-    });
-
-    video.addEventListener('loadedmetadata', () => {
-      if (timeRemaining) timeRemaining.textContent = formatRemaining(video.duration);
-    });
-
-    video.addEventListener('timeupdate', () => {
-      if (!video.duration) return;
-      const percent = (video.currentTime / video.duration) * 100;
-      if (progressFilled) progressFilled.style.width = `${percent}%`;
-      if (progressThumb) progressThumb.style.left = `${percent}%`;
-      if (timeRemaining) timeRemaining.textContent = formatRemaining(video.duration - video.currentTime);
-    });
-
-    // シークバー操作
-    if (progressContainer) {
-      const seek = (clientX, clientY) => {
-        if (!video.duration) return;
-        const rect = progressContainer.getBoundingClientRect();
-        const isRotated = wrapper.classList.contains('is-landscape-fs') && window.innerHeight > window.innerWidth;
-        let pos = isRotated
-          ? (clientY - rect.top) / rect.height
-          : (clientX - rect.left) / rect.width;
-        pos = Math.max(0, Math.min(1, pos));
-        video.currentTime = pos * video.duration;
-      };
-
-      progressContainer.addEventListener('click', (e) => {
-        e.stopPropagation();
-        seek(e.clientX, e.clientY);
-      });
-      progressContainer.addEventListener('touchstart', (e) => {
-        e.stopPropagation();
-        if (e.touches.length > 0) {
-          seek(e.touches[0].clientX, e.touches[0].clientY);
-        }
-      }, { passive: true });
-    }
-
-    // ミュート切り替え
-    if (muteBtn) {
-      muteBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        video.muted = !video.muted;
-        if (iconVol) iconVol.style.display = video.muted ? 'none' : 'block';
-        if (iconMute) iconMute.style.display = video.muted ? 'block' : 'none';
-      });
-    }
-
-    // 全画面（横表示）と元画面の切り替え
-    const setFullscreenState = (isFs) => {
-      if (isFs) {
-        wrapper.classList.add('is-landscape-fs');
-        document.documentElement.classList.add('no-scroll');
-        document.body.classList.add('no-scroll');
-        if (iconFsEnter) iconFsEnter.style.display = 'none';
-        if (iconFsExit) iconFsExit.style.display = 'block';
-      } else {
-        wrapper.classList.remove('is-landscape-fs');
-        document.documentElement.classList.remove('no-scroll');
-        document.body.classList.remove('no-scroll');
-        if (iconFsEnter) iconFsEnter.style.display = 'block';
-        if (iconFsExit) iconFsExit.style.display = 'none';
-      }
-    };
-
-    fullscreenBtn.addEventListener('click', async (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-
-      const willEnterFs = !wrapper.classList.contains('is-landscape-fs');
-      setFullscreenState(willEnterFs);
-
-      // PCやAndroid Chromeなど、ブラウザの全画面APIが使える場合は併用
-      if (willEnterFs) {
-        try {
-          if (wrapper.requestFullscreen) {
-            await wrapper.requestFullscreen();
-          } else if (wrapper.webkitRequestFullscreen) {
-            wrapper.webkitRequestFullscreen();
-          }
-          if (screen.orientation && screen.orientation.lock) {
-            await screen.orientation.lock('landscape');
-          }
-        } catch (err) {
-          // iPhone Safariなどで失敗してもCSSの90度回転全画面がそのまま維持される
-        }
-      } else {
-        try {
-          if (document.fullscreenElement || document.webkitFullscreenElement) {
-            if (document.exitFullscreen) {
-              await document.exitFullscreen();
-            } else if (document.webkitExitFullscreen) {
-              document.webkitExitFullscreen();
-            }
-          }
-          if (screen.orientation && screen.orientation.unlock) {
-            screen.orientation.unlock();
-          }
-        } catch (err) {}
-      }
-    });
-  });
-});
-</script>
-  <!-- 動画1つ目のブロック -->
-  <div class="seminar-movie-item">
-    <h2 class="seminar-movie-title">東洋学園ナビ</h2>
-    <div class="custom-video-wrapper">
-      <video class="custom-video" playsinline preload="metadata" poster="https://res.cloudinary.com/b1q6fpjt/image/upload/v1798156533/Number_i_1.jpg">
-        <source src="https://res.cloudinary.com/b1q6fpjt/video/upload/v1798156831/%E5%90%8D%E7%A7%B0%E6%9C%AA%E8%A8%AD%E5%AE%9A%E3%81%AE%E3%83%87%E3%82%B6%E3%82%A4%E3%83%B3.mp4" type="video/mp4">
-      </video>
-            <!-- 全画面表示・解除ボタン -->
-        <button type="button" class="ctrl-btn fullscreen-btn" aria-label="全画面切り替え">
-          <svg class="icon-fs-enter" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/>
-          </svg>
-          <svg class="icon-fs-exit" viewBox="0 0 24 24" fill="currentColor" style="display:none;">
-            <path d="M5 16h3v3h2v-5H5v2zm3-8H5v2h5V5H8v3zm6 11h2v-3h3v-2h-5v5zm2-11V5h-2v5h5V8h-3z"/>
-          </svg>
-        </button>
-      <!-- 下部のカスタムコントロールバー（1枚目の画像デザイン） -->
-      <div class="custom-controls">
-        <!-- 再生 / 一時停止ボタン -->
-        <button type="button" class="ctrl-btn play-pause-btn" aria-label="再生・一時停止">
-          <svg class="icon-play" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M8 5v14l11-7z"/>
-          </svg>
-          <svg class="icon-pause" viewBox="0 0 24 24" fill="currentColor" style="display:none;">
-            <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
-          </svg>
-        </button>
-
-        <!-- ミュート切り替えボタン -->
-        <button type="button" class="ctrl-btn mute-btn" aria-label="ミュート">
-          <svg class="icon-vol" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
-          </svg>
-          <svg class="icon-mute" viewBox="0 0 24 24" fill="currentColor" style="display:none;">
-            <path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/>
-          </svg>
-        </button>
-
-        <!-- シークバー（白い丸つまみ付き） -->
-        <div class="progress-container">
-          <div class="progress-bar">
-            <div class="progress-filled"></div>
-            <div class="progress-thumb"></div>
-          </div>
-        </div>
-
-        <!-- 残り時間表示（-14:33 の形式） -->
-        <span class="time-remaining">-00:00</span>
-
-         <!-- 全画面表示ボタン -->
-        <button type="button" class="ctrl-btn fullscreen-btn" aria-label="全画面表示">
-          <svg viewBox="0 0 24 24" fill="currentColor">
-            <path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/>
-          </svg>
-        </button>
-      </div>
-      </section>
-    </script>
- <!-- 動画2つ目のブロック -->
-  <div class="seminar-movie-item">
-    <h2 class="seminar-movie-title">本郷一丁目グルメ</h2>
-    
-    <div class="custom-video-wrapper">
-      <video class="custom-video" playsinline preload="metadata" poster="https://res.cloudinary.com/b1q6fpjt/image/upload/v1798156533/Number_i.jpg">
-        <source src="https://res.cloudinary.com/b1q6fpjt/video/upload/v1798157234/%E6%9C%AC%E9%83%B7%E4%B8%80%E4%B8%81%E7%9B%AE%E3%82%B0%E3%83%AB%E3%83%A1.mp4" type="video/mp4">
-      </video>
-
-      <!-- 中央の角丸半透明再生ボタン（2枚目の画像デザイン） -->
-      <button type="button" class="center-play-btn" aria-label="再生">
-        <svg viewBox="0 0 24 24" fill="currentColor">
-          <path d="M8 5v14l11-7z"/>
-        </svg>
-      </button>
-
-      <!-- 下部のカスタムコントロールバー（1枚目の画像デザイン） -->
-      <div class="custom-controls">
-        <!-- 再生 / 一時停止ボタン -->
-        <button type="button" class="ctrl-btn play-pause-btn" aria-label="再生・一時停止">
-          <svg class="icon-play" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M8 5v14l11-7z"/>
-          </svg>
-          <svg class="icon-pause" viewBox="0 0 24 24" fill="currentColor" style="display:none;">
-            <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
-          </svg>
-        </button>
-
-        <!-- ミュート切り替えボタン -->
-        <button type="button" class="ctrl-btn mute-btn" aria-label="ミュート">
-          <svg class="icon-vol" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
-          </svg>
-          <svg class="icon-mute" viewBox="0 0 24 24" fill="currentColor" style="display:none;">
-            <path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/>
-          </svg>
-        </button>
-
-        <!-- シークバー（白い丸つまみ付き） -->
-        <div class="progress-container">
-          <div class="progress-bar">
-            <div class="progress-filled"></div>
-            <div class="progress-thumb"></div>
-          </div>
-        </div>
-
-        <!-- 残り時間表示（-14:33 の形式） -->
-        <span class="time-remaining">-00:00</span>
-
-        <!-- 全画面表示ボタン -->
-        <button type="button" class="ctrl-btn fullscreen-btn" aria-label="全画面表示">
-          <svg viewBox="0 0 24 24" fill="currentColor">
-            <path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/>
-          </svg>
-        </button>
-      </div>
+  <header class="site-header">
+    <div class="header-inner">
+      <!-- 左側：ゼミのロゴ -->
+      <a href="index.html" class="site-logo">
+        <img src="https://res.cloudinary.com/b1q6fpjt/image/upload/v1798165577/%E6%9D%BE%E4%BA%95%E8%8B%B1%E5%85%89%E3%82%BC%E3%83%9F.png" alt="東洋学園大学 松井英光ゼミ">
+      </a>
+      <!-- 右側：メニュー（HOME / NEWS / MOVIE） -->
+      <nav class="main-nav">
+        <ul>
+          <li><a href="index.html">HOME</a></li>
+          <li><a href="news">NEWS</a></li>
+          <li><a href="movie" class="active">MOVIE</a></li>
+        </ul>
+      </nav>
     </div>
-</section>
- </script>
+  </header>
+
+  <main>
+    <section class="movie-section">
+
+      <!-- 動画1つ目のブロック -->
+      <div class="seminar-movie-item">
+        <h2 class="seminar-movie-title">東洋学園ナビ</h2>
+        <div class="custom-video-wrapper">
+          <video class="custom-video" playsinline preload="metadata" poster="https://res.cloudinary.com/b1q6fpjt/image/upload/v1798156533/Number_i_1.jpg">
+            <source src="https://res.cloudinary.com/b1q6fpjt/video/upload/v1798156831/%E5%90%8D%E7%A7%B0%E6%9C%AA%E8%A8%AD%E5%AE%9A%E3%81%AE%E3%83%87%E3%82%B6%E3%82%A4%E3%83%B3.mp4" type="video/mp4">
+          </video>
+
+          <!-- 中央の角丸半透明再生ボタン -->
+          <button type="button" class="center-play-btn" aria-label="再生">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M8 5v14l11-7z"/>
+            </svg>
+          </button>
+
+          <!-- 下部のカスタムコントロールバー -->
+          <div class="custom-controls">
+            <!-- 再生 / 一時停止ボタン -->
+            <button type="button" class="ctrl-btn play-pause-btn" aria-label="再生・一時停止">
+              <svg class="icon-play" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M8 5v14l11-7z"/>
+              </svg>
+              <svg class="icon-pause" viewBox="0 0 24 24" fill="currentColor" style="display:none;">
+                <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+              </svg>
+            </button>
+
+            <!-- ミュート切り替えボタン -->
+            <button type="button" class="ctrl-btn mute-btn" aria-label="ミュート">
+              <svg class="icon-vol" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+              </svg>
+              <svg class="icon-mute" viewBox="0 0 24 24" fill="currentColor" style="display:none;">
+                <path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/>
+              </svg>
+            </button>
+
+            <!-- シークバー -->
+            <div class="progress-container">
+              <div class="progress-bar">
+                <div class="progress-filled"></div>
+                <div class="progress-thumb"></div>
+              </div>
+            </div>
+
+            <!-- 残り時間表示 -->
+            <span class="time-remaining">-00:00</span>
+
+            <!-- 全画面表示・解除ボタン -->
+            <button type="button" class="ctrl-btn fullscreen-btn" aria-label="全画面切り替え">
+              <svg class="icon-fs-enter" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/>
+              </svg>
+              <svg class="icon-fs-exit" viewBox="0 0 24 24" fill="currentColor" style="display:none;">
+                <path d="M5 16h3v3h2v-5H5v2zm3-8H5v2h5V5H8v3zm6 11h2v-3h3v-2h-5v5zm2-11V5h-2v5h5V8h-3z"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+      <!-- 動画2つ目のブロック -->
+      <div class="seminar-movie-item">
+        <h2 class="seminar-movie-title">本郷一丁目グルメ</h2>
+        <div class="custom-video-wrapper">
+          <video class="custom-video" playsinline preload="metadata" poster="https://res.cloudinary.com/b1q6fpjt/image/upload/v1798156533/Number_i.jpg">
+            <source src="https://res.cloudinary.com/b1q6fpjt/video/upload/v1798157234/%E6%9C%AC%E9%83%B7%E4%B8%80%E4%B8%81%E7%9B%AE%E3%82%B0%E3%83%AB%E3%83%A1.mp4" type="video/mp4">
+          </video>
+
+          <!-- 中央の角丸半透明再生ボタン -->
+          <button type="button" class="center-play-btn" aria-label="再生">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M8 5v14l11-7z"/>
+            </svg>
+          </button>
+
+          <!-- 下部のカスタムコントロールバー -->
+          <div class="custom-controls">
+            <!-- 再生 / 一時停止ボタン -->
+            <button type="button" class="ctrl-btn play-pause-btn" aria-label="再生・一時停止">
+              <svg class="icon-play" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M8 5v14l11-7z"/>
+              </svg>
+              <svg class="icon-pause" viewBox="0 0 24 24" fill="currentColor" style="display:none;">
+                <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+              </svg>
+            </button>
+
+            <!-- ミュート切り替えボタン -->
+            <button type="button" class="ctrl-btn mute-btn" aria-label="ミュート">
+              <svg class="icon-vol" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+              </svg>
+              <svg class="icon-mute" viewBox="0 0 24 24" fill="currentColor" style="display:none;">
+                <path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/>
+              </svg>
+            </button>
+
+            <!-- シークバー -->
+            <div class="progress-container">
+              <div class="progress-bar">
+                <div class="progress-filled"></div>
+                <div class="progress-thumb"></div>
+              </div>
+            </div>
+
+            <!-- 残り時間表示 -->
+            <span class="time-remaining">-00:00</span>
+
+            <!-- 全画面表示・解除ボタン -->
+            <button type="button" class="ctrl-btn fullscreen-btn" aria-label="全画面切り替え">
+              <svg class="icon-fs-enter" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/>
+              </svg>
+              <svg class="icon-fs-exit" viewBox="0 0 24 24" fill="currentColor" style="display:none;">
+                <path d="M5 16h3v3h2v-5H5v2zm3-8H5v2h5V5H8v3zm6 11h2v-3h3v-2h-5v5zm2-11V5h-2v5h5V8h-3z"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const wrappers = document.querySelectorAll('.custom-video-wrapper');
+
+      function formatRemaining(seconds) {
+        if (isNaN(seconds) || seconds < 0) return '-00:00';
+        const mins = Math.floor(seconds / 60);
+        const secs = Math.floor(seconds % 60);
+        return `-${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      }
+
+      wrappers.forEach(wrapper => {
+        const video = wrapper.querySelector('.custom-video');
+        const centerPlayBtn = wrapper.querySelector('.center-play-btn');
+        const playPauseBtn = wrapper.querySelector('.play-pause-btn');
+        const iconPlay = wrapper.querySelector('.icon-play');
+        const iconPause = wrapper.querySelector('.icon-pause');
+        const muteBtn = wrapper.querySelector('.mute-btn');
+        const iconVol = wrapper.querySelector('.icon-vol');
+        const iconMute = wrapper.querySelector('.icon-mute');
+        const progressContainer = wrapper.querySelector('.progress-container');
+        const progressFilled = wrapper.querySelector('.progress-filled');
+        const progressThumb = wrapper.querySelector('.progress-thumb');
+        const timeRemaining = wrapper.querySelector('.time-remaining');
+        const fullscreenBtn = wrapper.querySelector('.fullscreen-btn');
+        const iconFsEnter = wrapper.querySelector('.icon-fs-enter');
+        const iconFsExit = wrapper.querySelector('.icon-fs-exit');
+
+        if (!video || !fullscreenBtn) return;
+
+        const togglePlay = (e) => {
+          if (e) e.stopPropagation();
+          if (video.paused) {
+            document.querySelectorAll('.custom-video').forEach(v => {
+              if (v !== video && !v.paused) v.pause();
+            });
+            video.play();
+          } else {
+            video.pause();
+          }
+        };
+
+        if (centerPlayBtn) centerPlayBtn.addEventListener('click', togglePlay);
+        if (playPauseBtn) playPauseBtn.addEventListener('click', togglePlay);
+        video.addEventListener('click', togglePlay);
+        video.addEventListener('play', () => {
+          wrapper.classList.add('is-playing', 'has-started');
+          if (iconPlay) iconPlay.style.display = 'none';
+          if (iconPause) iconPause.style.display = 'block';
+        });
+
+        video.addEventListener('pause', () => {
+          wrapper.classList.remove('is-playing');
+          if (iconPlay) iconPlay.style.display = 'block';
+          if (iconPause) iconPause.style.display = 'none';
+        });
+
+        video.addEventListener('loadedmetadata', () => {
+          if (timeRemaining) timeRemaining.textContent = formatRemaining(video.duration);
+        });
+
+        video.addEventListener('timeupdate', () => {
+          if (!video.duration) return;
+          const percent = (video.currentTime / video.duration) * 100;
+          if (progressFilled) progressFilled.style.width = `${percent}%`;
+          if (progressThumb) progressThumb.style.left = `${percent}%`;
+          if (timeRemaining) timeRemaining.textContent = formatRemaining(video.duration - video.currentTime);
+        });
+
+        // シークバー操作
+        if (progressContainer) {
+          const seek = (clientX, clientY) => {
+            if (!video.duration) return;
+            const rect = progressContainer.getBoundingClientRect();
+            const isRotated = wrapper.classList.contains('is-landscape-fs') && window.innerHeight > window.innerWidth;
+            let pos = isRotated
+              ? (clientY - rect.top) / rect.height
+              : (clientX - rect.left) / rect.width;
+            pos = Math.max(0, Math.min(1, pos));
+            video.currentTime = pos * video.duration;
+          };
+
+          progressContainer.addEventListener('click', (e) => {
+            e.stopPropagation();
+            seek(e.clientX, e.clientY);
+          });
+
+          progressContainer.addEventListener('touchstart', (e) => {
+            e.stopPropagation();
+            if (e.touches.length > 0) {
+              seek(e.touches[0].clientX, e.touches[0].clientY);
+            }
+          }, { passive: true });
+        }
+
+        // ミュート切り替え
+        if (muteBtn) {
+          muteBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            video.muted = !video.muted;
+            if (iconVol) iconVol.style.display = video.muted ? 'none' : 'block';
+            if (iconMute) iconMute.style.display = video.muted ? 'block' : 'none';
+          });
+        }
+
+        // 全画面（横表示）と元画面の切り替え
+        const setFullscreenState = (isFs) => {
+          if (isFs) {
+            wrapper.classList.add('is-landscape-fs');
+            document.documentElement.classList.add('no-scroll');
+            document.body.classList.add('no-scroll');
+            if (iconFsEnter) iconFsEnter.style.display = 'none';
+            if (iconFsExit) iconFsExit.style.display = 'block';
+          } else {
+            wrapper.classList.remove('is-landscape-fs');
+            document.documentElement.classList.remove('no-scroll');
+            document.body.classList.remove('no-scroll');
+            if (iconFsEnter) iconFsEnter.style.display = 'block';
+            if (iconFsExit) iconFsExit.style.display = 'none';
+          }
+        };
+
+        fullscreenBtn.addEventListener('click', async (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const willEnterFs = !wrapper.classList.contains('is-landscape-fs');
+          setFullscreenState(willEnterFs);
+
+          if (willEnterFs) {
+            try {
+              if (wrapper.requestFullscreen) {
+                await wrapper.requestFullscreen();
+              } else if (wrapper.webkitRequestFullscreen) {
+                wrapper.webkitRequestFullscreen();
+              }
+              if (screen.orientation && screen.orientation.lock) {
+                await screen.orientation.lock('landscape');
+              }
+            } catch (err) {}
+          } else {
+            try {
+              if (document.fullscreenElement || document.webkitFullscreenElement) {
+                if (document.exitFullscreen) {
+                  await document.exitFullscreen();
+                } else if (document.webkitExitFullscreen) {
+                  document.webkitExitFullscreen();
+                }
+              }
+              if (screen.orientation && screen.orientation.unlock) {
+                screen.orientation.unlock();
+              }
+            } catch (err) {}
+          }
+        });
+      });
+    });
+  </script>
+</body>
+</html>

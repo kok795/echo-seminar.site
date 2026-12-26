@@ -305,33 +305,17 @@ body.no-scroll {
 
   </main>
 
-  <!-- ページトップへ戻る・フッター -->
-  <div class="page-top-area">
-    <a href="#" class="page-top-btn">PAGE TOP</a>
-  </div>
-
   <footer class="site-footer">
     <div class="footer-banner">
       <p>東洋学園大学 松井英光ゼミ</p>
     </div>
     <p class="copyright">&copy; 2026 Echo Seminar All Rights Reserved.</p>
-  </footer>
-            <source src="https://cloudinary.com" type="video/mp4">
-        </video>
-        </div>
-      </div>
-    </div>
   </main>
-  <footer class="site-footer">
-    <div class="footer-banner">
-      <p>東洋学園大学 松井英光ゼミ</p>
-    </div>
-    <p class="copyright">&copy; 2026 Echo Seminar All Rights Reserved.</p>
   </footer>
-  <script>
+<script>
 (()=>{
 const fmt=s=>{if(!Number.isFinite(s)||s<0)s=0;return`${String(Math.floor(s/60)).padStart(2,'0')}:${String(Math.floor(s%60)).padStart(2,'0')}`};
-const isMP=()=>window.innerHeight>window.innerWidth&&window.innerWidth<=900;
+const isMP=()=>window.innerHeight>window.innerWidth;
 document.querySelectorAll('[data-player]').forEach(p=>{
 const v=p.querySelector('video'),cb=p.querySelector('.center-play-btn'),pp=p.querySelector('.btn-play-pause'),ip=pp.querySelector('.icon-play'),ipa=pp.querySelector('.icon-pause'),mb=p.querySelector('.btn-mute'),iv=mb.querySelector('.icon-vol'),im=mb.querySelector('.icon-mute'),sw=p.querySelector('.seek-wrapper'),sp=p.querySelector('.seek-progress'),st=p.querySelector('.seek-thumb'),tr=p.querySelector('.time-remaining'),fb=p.querySelector('.btn-fullscreen'),fe=fb.querySelector('.icon-fs-enter'),fx=fb.querySelector('.icon-fs-exit');
 let ht=null,sk=false;
@@ -340,7 +324,7 @@ const up=()=>{if(v.paused){cb.style.display='flex';ip.style.display='block';ipa.
 const uf=f=>{fe.style.display=f?'none':'block';fx.style.display=f?'block':'none'};
 const el=async()=>{p.classList.add('force-landscape');document.body.classList.add('no-scroll');uf(true);sc();if(screen.orientation?.lock)try{await screen.orientation.lock('landscape')}catch(e){}};
 const xl=async()=>{p.classList.remove('force-landscape');document.body.classList.remove('no-scroll');uf(false);if(screen.orientation?.unlock)try{screen.orientation.unlock()}catch(e){}if(document.fullscreenElement)await document.exitFullscreen().catch(()=>{})};
-const tp=()=>{document.querySelectorAll('[data-player] video').forEach(o=>{if(o!==v&&!o.paused)o.pause()});if(v.paused){if(isMP()&&!p.classList.contains('force-landscape'))el();v.play().catch(()=>{})}else v.pause()};
+const tp=()=>{document.querySelectorAll('[data-player] video').forEach(o=>{if(o!==v&&!o.paused)o.pause()});if(v.paused){if(!p.classList.contains('force-landscape'))el();v.play().catch(()=>{})}else v.pause()};
 cb.onclick=e=>{e.stopPropagation();tp()};
 pp.onclick=e=>{e.stopPropagation();tp()};
 v.onclick=()=>p.classList.contains('is-controls-hidden')?sc():tp();

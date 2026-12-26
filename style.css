@@ -942,3 +942,44 @@ body.no-scroll {
   overflow: hidden !important;
   touch-action: none !important;
 }
+/* =========================================
+   MOVIE タイトル黒文字 ＆ 強制横向き全画面表示
+   ========================================= */
+
+/* ページタイトル・動画タイトルを黒文字に統一 */
+.movie-page-title,
+.video-title,
+.movie-section h1,
+.movie-section h2,
+.movie-card h3 {
+  color: #111111 !important;
+}
+
+/* 疑似全画面（強制横表示モード）のスタイル */
+.video-container.force-landscape {
+  position: fixed !important;
+  top: 50% !important;
+  left: 50% !important;
+  width: 100vh !important;
+  height: 100vw !important;
+  max-width: none !important;
+  max-height: none !important;
+  transform: translate(-50%, -50%) rotate(90deg) !important;
+  z-index: 99999 !important;
+  background-color: #000000 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+}
+
+/* 強制横表示中の動画本体（16:9を維持して中央配置） */
+.video-container.force-landscape video {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+}
+
+/* 強制横表示中は背景のスクロールを禁止 */
+body.no-scroll {
+  overflow: hidden !important;
+}

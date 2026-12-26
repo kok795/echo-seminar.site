@@ -325,10 +325,15 @@
 
     let ht = null, sk = false;
 
+    const hc = () => {
+      clearTimeout(ht);
+      p.classList.add('is-controls-hidden');
+    };
+
     const sc = () => {
       p.classList.remove('is-controls-hidden');
       clearTimeout(ht);
-      if (!v.paused) ht = setTimeout(() => p.classList.add('is-controls-hidden'), 3000);
+      if (!v.paused) ht = setTimeout(hc, 3000);
     };
 
     const up = () => {
@@ -342,7 +347,7 @@
         cb.style.display = 'none';
         ip.style.display = 'none';
         ipa.style.display = 'block';
-        sc();
+        hc();
       }
     };
 
@@ -351,30 +356,36 @@
       fx.style.display = f ? 'block' : 'none';
     };
 
-    const el = async () => {
+    const el = () => {
       p.classList.add('force-landscape');
       document.body.classList.add('no-scroll');
       uf(true);
-      sc();
+      if (!v.paused) hc();
       const reqFs = p.requestFullscreen || p.webkitRequestFullscreen;
       if (reqFs && !document.fullscreenElement && !document.webkitFullscreenElement) {
-        try { await reqFs.call(p); } catch (e) {}
+        try {
+          const pr = reqFs.call(p);
+          if (pr && pr.catch) pr.catch(() => {});
+        } catch (e) {}
       }
-      if (screen.orientation?.lock) {
-        try { await screen.orientation.lock('landscape'); } catch (e) {}
+      if (screen.orientation && screen.orientation.lock) {
+        try { screen.orientation.lock('landscape').catch(() => {}); } catch (e) {}
       }
     };
 
-    const xl = async () => {
+    const xl = () => {
       p.classList.remove('force-landscape');
       document.body.classList.remove('no-scroll');
       uf(false);
-      if (screen.orientation?.unlock) {
+      if (screen.orientation && screen.orientation.unlock) {
         try { screen.orientation.unlock(); } catch (e) {}
       }
       const exitFs = document.exitFullscreen || document.webkitExitFullscreen;
       if (exitFs && (document.fullscreenElement || document.webkitFullscreenElement)) {
-        try { await exitFs.call(document); } catch (e) {}
+        try {
+          const pr = exitFs.call(document);
+          if (pr && pr.catch) pr.catch(() => {});
+        } catch (e) {}
       }
     };
 
@@ -383,8 +394,10 @@
         if (o !== v && !o.paused) o.pause();
       });
       if (v.paused) {
+        const playPromise = v.play();
+        if (playPromise && playPromise.catch) playPromise.catch(() => {});
         if (!p.classList.contains('force-landscape')) el();
-        v.play().catch(() => {});
+        hc();
       } else {
         v.pause();
       }
@@ -442,14 +455,14 @@
       }
     };
 
-    fb.onclick = async e => {
+    fb.onclick = e => {
       e.stopPropagation();
-      sc();
       if (p.classList.contains('force-landscape') || document.fullscreenElement || document.webkitFullscreenElement) {
-        await xl();
+        xl();
       } else {
-        await el();
+        el();
       }
+      if (v.paused) sc();
     };
 
     const onFsChange = () => {
@@ -465,7 +478,10 @@
     document.addEventListener('webkitfullscreenchange', onFsChange);
 
     p.addEventListener('mousemove', sc);
-    p.addEventListener('touchstart', sc, { passive: true });
+    p.addEventListener('touchstart', e => {
+      if (e.target === cb || cb.contains(e.target) || e.target === pp || pp.contains(e.target)) return;
+      sc();
+    }, { passive: true });
     v.onplay = up;
     v.onpause = up;
     v.onended = up;

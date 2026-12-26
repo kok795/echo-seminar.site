@@ -1,14 +1,14 @@
 @charset "UTF-8";
 
 :root {
-  --bg-page: #f4f5f7;         /* 大学サイトらしい清潔感のあるライトグレー */
-  --bg-surface: #ffffff;      /* カード・ヘッダーの白 */
-  --bg-studio: #0f172a;       /* 映像モニター風のダークネイビー */
+  --bg-page: #f4f5f7;
+  --bg-surface: #ffffff;
+  --bg-studio: #0f172a;
   --text-main: #1e293b;
   --text-muted: #64748b;
-  --uni-red: #b91c1c;         /* 大学ロゴに合わせたクリムゾンレッド */
-  --uni-gold: #d97706;        /* 100周年ロゴに合わせたゴールドアクセント */
-  --media-cyan: #0284c7;      /* メディア・デジタル要素のブルー */
+  --uni-red: #b91c1c;
+  --uni-gold: #d97706;
+  --media-cyan: #0284c7;
   --border-color: #e2e8f0;
 }
 
@@ -16,7 +16,6 @@
   box-sizing: border-box;
   margin: 0;
   padding: 0;
-  /* テキスト選択・長押しコピー禁止 */
   -webkit-user-select: none;
   -moz-user-select: none;
   -ms-user-select: none;
@@ -25,7 +24,6 @@
 }
 
 img, video {
-  /* 画像・動画のドラッグ＆長押し保存防止 */
   -webkit-user-drag: none;
   pointer-events: auto;
 }
@@ -33,7 +31,6 @@ img, video {
 body {
   font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
   background-color: var(--bg-page);
-  /* 方眼ノート・映像タイムラインを思わせる極薄グリッド */
   background-image: 
     linear-gradient(rgba(15, 23, 42, 0.03) 1px, transparent 1px),
     linear-gradient(90deg, rgba(15, 23, 42, 0.03) 1px, transparent 1px);
@@ -43,15 +40,19 @@ body {
   letter-spacing: 0.03em;
 }
 
-/* ヘッダー（大学公式らしい上部のレッドライン＋白ベースでロゴが映える設計） */
-header {
+/* =========================================
+   ヘッダー（共通：header / .site-header 両対応）
+   ========================================= */
+header,
+.site-header {
+  width: 100%;
   background-color: rgba(255, 255, 255, 0.96);
   backdrop-filter: blur(8px);
   border-top: 4px solid var(--uni-red);
   border-bottom: 1px solid var(--border-color);
   position: sticky;
   top: 0;
-  z-index: 100;
+  z-index: 1000;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
 }
 
@@ -64,26 +65,33 @@ header {
   align-items: center;
 }
 
-.logo {
+.logo,
+.site-logo {
   display: flex;
   align-items: center;
   text-decoration: none;
 }
 
-.logo img {
+.logo img,
+.site-logo img {
   height: 48px;
   width: auto;
   display: block;
   border-radius: 4px;
 }
 
-nav ul {
+nav ul,
+.main-nav ul {
   display: flex;
   list-style: none;
+  align-items: center;
   gap: 2.2rem;
+  margin: 0;
+  padding: 0;
 }
 
-nav a {
+nav a,
+.main-nav a {
   color: var(--text-main);
   text-decoration: none;
   font-weight: 700;
@@ -94,12 +102,36 @@ nav a {
   transition: all 0.25s;
 }
 
-nav a:hover, nav a.active {
+nav a:hover,
+nav a.active,
+.main-nav a:hover,
+.main-nav a.active {
   color: var(--uni-red);
   border-bottom: 2px solid var(--uni-red);
 }
 
-/* メインコンテンツ */
+@media (max-width: 600px) {
+  .header-inner {
+    padding: 10px 14px;
+  }
+  .logo img,
+  .site-logo img {
+    height: 36px;
+  }
+  nav ul,
+  .main-nav ul {
+    gap: 16px;
+  }
+  nav a,
+  .main-nav a {
+    font-size: 0.85rem;
+    letter-spacing: 0.05em;
+  }
+}
+
+/* =========================================
+   メインコンテンツ・見出し
+   ========================================= */
 main {
   max-width: 1100px;
   margin: 0 auto;
@@ -107,12 +139,11 @@ main {
   min-height: 82vh;
 }
 
-/* 大学の研究室らしい明朝体＋レッドライン見出し */
 .page-title {
   font-family: "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif JP", serif;
   font-size: 1.7rem;
   font-weight: 700;
-  color: var(--bg-studio);
+  color: #111111;
   margin-bottom: 2rem;
   padding-bottom: 0.6rem;
   border-bottom: 1px solid #cbd5e1;
@@ -130,7 +161,9 @@ main {
   background: linear-gradient(180deg, var(--uni-red) 0%, var(--uni-gold) 100%);
 }
 
-/* ヒーローエリア（カメラのファインダー枠＋スタジオモニター風） */
+/* =========================================
+   ヒーローエリア（HOME用）
+   ========================================= */
 .hero {
   position: relative;
   text-align: center;
@@ -143,7 +176,6 @@ main {
   overflow: hidden;
 }
 
-/* カメラのファインダー四隅（L字フレーム）の仕掛け */
 .hero::before {
   content: "● REC  [00:01:26:00]  MEDIA & FILM LAB";
   display: inline-block;
@@ -164,7 +196,6 @@ main {
   inset: 16px;
   border: 1px solid rgba(255, 255, 255, 0.12);
   pointer-events: none;
-  /* 四隅だけを強調するマスク */
   background:
     linear-gradient(to right, #38bdf8 2px, transparent 2px) 0 0,
     linear-gradient(to bottom, #38bdf8 2px, transparent 2px) 0 0,
@@ -193,7 +224,38 @@ main {
   font-size: 0.98rem;
 }
 
-/* 研究・制作テーマカード（大学シラバス×メディア制作風） */
+.sns-links {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 2.2rem;
+  flex-wrap: wrap;
+  position: relative;
+  z-index: 2;
+}
+
+.sns-btn {
+  display: inline-block;
+  padding: 0.6rem 1.6rem;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background-color: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  text-decoration: none;
+  border-radius: 4px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  transition: all 0.2s;
+}
+
+.sns-btn:hover {
+  background-color: var(--uni-red);
+  border-color: var(--uni-red);
+  color: #ffffff;
+}
+/* =========================================
+   研究・制作テーマカード
+   ========================================= */
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
@@ -227,20 +289,16 @@ main {
   color: var(--text-muted);
   font-size: 0.92rem;
 }
-/* セクション全体の余白 */
-.prof-section {
-  padding: 60px 20px;
-  max-width: 1200px;
-  margin: 0 auto;
-}
-/* セクション全体 */
+
+/* =========================================
+   教授プロフィール
+   ========================================= */
 .prof-section {
   padding: 40px 16px;
   max-width: 1240px;
   margin: 0 auto;
 }
 
-/* 横長カード本体（PC） */
 .prof-card-wide {
   display: flex;
   align-items: center;
@@ -251,10 +309,8 @@ main {
   border: 1px solid #dce2e8;
   border-radius: 10px;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
-  box-sizing: border-box;
 }
 
-/* 左側：写真＋名前ブロック */
 .prof-profile-side {
   flex: 0 0 260px;
   display: flex;
@@ -309,7 +365,6 @@ main {
   margin: 4px 0 0;
 }
 
-/* 右側：経歴リスト（高さを抑えて横長に見せる） */
 .prof-bio-side {
   flex: 1;
   border-left: 1px solid #e6ebf0;
@@ -345,7 +400,6 @@ main {
   color: #333;
 }
 
-/* 最後のWPメッセージ */
 .prof-highlight {
   background-color: #f4f7fa;
   padding: 10px 14px;
@@ -356,15 +410,12 @@ main {
   margin: 0;
 }
 
-/* ▼ スマホ表示（768px以下）でも縦に長くなりすぎない調整 */
 @media (max-width: 768px) {
   .prof-card-wide {
     flex-direction: column;
     padding: 20px 16px;
     gap: 16px;
   }
-
-  /* スマホでは写真と名前を横並びにして高さを節約 */
   .prof-profile-side {
     flex: none;
     width: 100%;
@@ -374,76 +425,41 @@ main {
     padding-bottom: 14px;
     border-bottom: 1px solid #e6ebf0;
   }
-
   .prof-image-area {
     width: 84px;
     height: 84px;
     margin-bottom: 0;
     flex-shrink: 0;
   }
-
   .prof-name {
     font-size: 1.25rem;
   }
-
   .prof-en {
     display: inline;
     margin-left: 6px;
     font-size: 0.8rem;
   }
-
   .prof-bio-side {
     border-left: none;
     padding-left: 0;
     width: 100%;
   }
-
   .history-row {
     font-size: 0.82rem;
     line-height: 1.5;
   }
-
   .history-row dt {
     flex: 0 0 54px;
   }
-
   .prof-highlight {
     font-size: 0.82rem;
     padding: 10px 12px;
   }
 }
-/* SNSリンクボタン */
-.sns-links {
-  display: flex;
-  justify-content: center;
-  gap: 1rem;
-  margin-top: 2.2rem;
-  flex-wrap: wrap;
-  position: relative;
-  z-index: 2;
-}
 
-.sns-btn {
-  display: inline-block;
-  padding: 0.6rem 1.6rem;
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  background-color: rgba(255, 255, 255, 0.08);
-  color: #ffffff;
-  text-decoration: none;
-  border-radius: 4px;
-  font-size: 0.85rem;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  transition: all 0.2s;
-}
-
-.sns-btn:hover {
-  background-color: var(--uni-red);
-  border-color: var(--uni-red);
-  color: #ffffff;
-}
-
-/* NEWSリスト（大学の公式インフォメーション風） */
+/* =========================================
+   NEWSリスト
+   ========================================= */
 .news-list {
   list-style: none;
   background-color: var(--bg-surface);
@@ -486,43 +502,246 @@ main {
   padding: 0.2rem 0.7rem;
   border-radius: 3px;
 }
-/* 全画面時はカードの浮き上がり(transform)を完全に解除して画面全体へ広げる */
-.card:has(.force-landscape),
-.card:has(:fullscreen) {
-  transform: none !important;
-  transition: none !important;
+/* =========================================
+   MOVIE カスタムプレイヤー＆タイトル黒文字
+   ========================================= */
+.seminar-movie-section {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 20px 16px 60px;
 }
 
-.custom-player.force-landscape {
+.seminar-movie-item {
+  margin-bottom: 56px;
+}
+
+.seminar-movie-title,
+.movie-page-title,
+.video-title {
+  text-align: center;
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: #111111 !important;
+  letter-spacing: 0.04em;
+  margin-bottom: 20px;
+}
+
+.custom-video-wrapper {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background-color: #000000;
+  overflow: hidden;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  user-select: none;
+}
+
+.custom-video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.center-play-btn {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 96px;
+  height: 60px;
+  background: rgba(55, 55, 55, 0.65);
+  border: 1.5px solid rgba(255, 255, 255, 0.7);
+  border-radius: 12px;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 5;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.center-play-btn svg {
+  width: 34px;
+  height: 34px;
+  margin-left: 3px;
+}
+
+.center-play-btn:hover {
+  background: rgba(30, 30, 30, 0.85);
+  transform: translate(-50%, -50%) scale(1.04);
+}
+
+.custom-video-wrapper.is-playing .center-play-btn {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.custom-controls {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 48px;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.78) 0%, rgba(0, 0, 0, 0.45) 75%, transparent 100%);
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  gap: 14px;
+  z-index: 6;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.custom-video-wrapper.has-started .custom-controls,
+.custom-video-wrapper:hover .custom-controls {
+  opacity: 1;
+}
+
+.custom-video-wrapper:not(.has-started) .custom-controls {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ctrl-btn {
+  background: none;
+  border: none;
+  color: #ffffff;
+  cursor: pointer;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ctrl-btn svg {
+  width: 22px;
+  height: 22px;
+}
+
+.progress-container {
+  flex: 1;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.progress-bar {
+  position: relative;
+  width: 100%;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.35);
+  border-radius: 2px;
+}
+
+.progress-filled {
+  height: 100%;
+  width: 0%;
+  background: #ffffff;
+  border-radius: 2px;
+}
+
+.progress-thumb {
+  position: absolute;
+  top: 50%;
+  left: 0%;
+  transform: translate(-50%, -50%);
+  width: 12px;
+  height: 12px;
+  background: #ffffff;
+  border-radius: 50%;
+  box-shadow: 0 0 4px rgba(0, 0, 0, 0.5);
+}
+
+.time-remaining {
+  color: #ffffff;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+@media (max-width: 600px) {
+  .seminar-movie-title {
+    font-size: 1.15rem;
+    margin-bottom: 14px;
+  }
+  .center-play-btn {
+    width: 76px;
+    height: 48px;
+  }
+  .center-play-btn svg {
+    width: 28px;
+    height: 28px;
+  }
+  .custom-controls {
+    height: 42px;
+    padding: 0 10px;
+    gap: 10px;
+  }
+  .ctrl-btn svg {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+/* =========================================
+   強制横向き全画面モード
+   ========================================= */
+.custom-video-wrapper.is-landscape-fs {
   position: fixed !important;
-  top: 50% !important;
-  left: 50% !important;
-  width: 100dvh !important;
-  height: 100dvw !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  height: 100dvh !important;
   max-width: none !important;
   max-height: none !important;
-  transform: translate(-50%, -50%) rotate(90deg) !important;
-  transform-origin: center center !important;
-  z-index: 2147483647 !important;
   background-color: #000000 !important;
-  border: none !important;
-  border-radius: 0 !important;
+  z-index: 2147483647 !important;
   margin: 0 !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
 }
 
-.custom-player.force-landscape video {
+.custom-video-wrapper.is-landscape-fs .custom-video {
   width: 100% !important;
   height: 100% !important;
-  aspect-ratio: 16 / 9 !important;
   object-fit: contain !important;
 }
 
-/* 横向き全画面中は操作バーを常に押しやすく表示 */
-.custom-player.force-landscape .player-controls {
+.custom-video-wrapper.is-landscape-fs .custom-controls {
   opacity: 1 !important;
-  padding-bottom: 1rem;
+  pointer-events: auto !important;
 }
-/* フッター・コピーライト */
+
+@media screen and (orientation: portrait) {
+  .custom-video-wrapper.is-landscape-fs {
+    width: 100vh !important;
+    width: 100dvh !important;
+    height: 100vw !important;
+    top: 50% !important;
+    left: 50% !important;
+    right: auto !important;
+    bottom: auto !important;
+    transform: translate(-50%, -50%) rotate(90deg) !important;
+  }
+}
+
+html.no-scroll,
+body.no-scroll {
+  overflow: hidden !important;
+  touch-action: none !important;
+}
+
+/* =========================================
+   フッター・コピーライト
+   ========================================= */
 .site-footer {
   background-color: #1a365d;
   color: #ffffff;
@@ -550,436 +769,15 @@ main {
   letter-spacing: 0.03em;
 }
 
-/* スマホ表示の微調整 */
 @media (max-width: 768px) {
   .site-footer {
     padding: 22px 12px;
     margin-top: 40px;
   }
-
   .footer-seminar-name {
     font-size: 0.8rem;
   }
-
   .copyright {
     font-size: 0.72rem;
   }
-}
-}
-/* =========================================
-   Movie Custom Player Design
-========================================= */
-.seminar-movie-section {
-  max-width: 900px;
-  margin: 0 auto;
-  padding: 20px 16px 60px;
-}
-
-.seminar-movie-item {
-  margin-bottom: 56px;
-}
-
-/* 中央揃えのすっきりした動画タイトル */
-.seminar-movie-title {
-  text-align: center;
-  font-size: 1.45rem;
-  font-weight: 500;
-  color: #222;
-  letter-spacing: 0.04em;
-  margin-bottom: 20px;
-}
-
-/* 16:9 動画コンテナ */
-.custom-video-wrapper {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  background-color: #000;
-  overflow: hidden;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
-  user-select: none;
-}
-
-.custom-video {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  display: block;
-}
-
-/* 中央の角丸・半透明再生ボタン（2枚目の画像再現） */
-.center-play-btn {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: 96px;
-  height: 60px;
-  background: rgba(55, 55, 55, 0.65);
-  border: 1.5px solid rgba(255, 255, 255, 0.7);
-  border-radius: 12px;
-  color: #fff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  z-index: 5;
-  transition: background 0.2s, transform 0.2s;
-}
-
-.center-play-btn svg {
-  width: 34px;
-  height: 34px;
-  margin-left: 3px;
-}
-
-.center-play-btn:hover {
-  background: rgba(30, 30, 30, 0.85);
-  transform: translate(-50%, -50%) scale(1.04);
-}
-
-/* 再生中は中央ボタンを隠す */
-.custom-video-wrapper.is-playing .center-play-btn {
-  opacity: 0;
-  pointer-events: none;
-}
-
-/* 下部コントロールバー（1枚目の画像再現） */
-.custom-controls {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 48px;
-  background: linear-gradient(to top, rgba(0, 0, 0, 0.78) 0%, rgba(0, 0, 0, 0.45) 75%, transparent 100%);
-  display: flex;
-  align-items: center;
-  padding: 0 16px;
-  gap: 14px;
-  z-index: 6;
-  opacity: 0;
-  transition: opacity 0.25s ease;
-}
-
-/* 再生開始後またはホバー時にコントロールバーを表示 */
-.custom-video-wrapper.has-started .custom-controls,
-.custom-video-wrapper:hover .custom-controls {
-  opacity: 1;
-}
-
-/* 再生前は中央ボタンのみ目立たせる */
-.custom-video-wrapper:not(.has-started) .custom-controls {
-  opacity: 0;
-  pointer-events: none;
-}
-
-.ctrl-btn {
-  background: none;
-  border: none;
-  color: #fff;
-  cursor: pointer;
-  padding: 4px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.ctrl-btn svg {
-  width: 22px;
-  height: 22px;
-}
-
-/* シークバー */
-.progress-container {
-  flex: 1;
-  height: 20px;
-  display: flex;
-  align-items: center;
-  cursor: pointer;
-}
-
-.progress-bar {
-  position: relative;
-  width: 100%;
-  height: 4px;
-  background: rgba(255, 255, 255, 0.35);
-  border-radius: 2px;
-}
-
-.progress-filled {
-  height: 100%;
-  width: 0%;
-  background: #fff;
-  border-radius: 2px;
-}
-
-.progress-thumb {
-  position: absolute;
-  top: 50%;
-  left: 0%;
-  transform: translate(-50%, -50%);
-  width: 12px;
-  height: 12px;
-  background: #fff;
-  border-radius: 50%;
-  box-shadow: 0 0 4px rgba(0, 0, 0, 0.5);
-}
-
-/* 残り時間 */
-.time-remaining {
-  color: #fff;
-  font-size: 0.85rem;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-
-/* スマホ向け調整 */
-@media (max-width: 600px) {
-  .seminar-movie-title {
-    font-size: 1.15rem;
-    margin-bottom: 14px;
-  }
-
-  .center-play-btn {
-    width: 76px;
-    height: 48px;
-  }
-
-  .center-play-btn svg {
-    width: 28px;
-    height: 28px;
-  }
-
-  .custom-controls {
-    height: 42px;
-    padding: 0 10px;
-    gap: 10px;
-  }
-
-  .ctrl-btn svg {
-    width: 20px;
-    height: 20px;
-  }
-}
-/* =========================================
-   強制横向き全画面モード（自作バー維持）
-========================================= */
-.custom-video-wrapper.is-landscape-fs {
-  position: fixed !important;
-  top: 0 !important;
-  left: 0 !important;
-  width: 100vw !important;
-  height: 100vh !important;
-  height: 100dvh !important;
-  max-width: none !important;
-  background-color: #000 !important;
-  z-index: 99999 !important;
-  margin: 0 !important;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.custom-video-wrapper.is-landscape-fs .custom-video {
-  width: 100% !important;
-  height: 100% !important;
-  object-fit: contain !important;
-}
-
-/* スマホが縦持ちのときに全画面ボタンを押したら強制的に横向き（90度回転）にする */
-@media screen and (orientation: portrait) {
-  .custom-video-wrapper.is-landscape-fs {
-    width: 100vh !important;
-    width: 100dvh !important;
-    height: 100vw !important;
-    top: 50% !important;
-    left: 50% !important;
-    transform: translate(-50%, -50%) rotate(90deg) !important;
-  }
-}
-
-/* 全画面中は背景のスクロールを止める */
-body.no-scroll {
-  overflow: hidden !important;
-}
-/* =========================================
-   ヘッダー＆メニュー（HOME / NEWS / MOVIE）
-========================================= */
-.site-header {
-  width: 100%;
-  background-color: #ffffff;
-  border-bottom: 1px solid #eaeaea;
-  position: sticky;
-  top: 0;
-  z-index: 1000;
-}
-
-.header-inner {
-  max-width: 1100px;
-  margin: 0 auto;
-  padding: 12px 20px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.site-logo {
-  display: flex;
-  align-items: center;
-  text-decoration: none;
-}
-
-.site-logo img {
-  height: 44px;
-  width: auto;
-  display: block;
-}
-
-.main-nav ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  align-items: center;
-  gap: 28px;
-}
-
-.main-nav a {
-  text-decoration: none;
-  color: #333333;
-  font-size: 0.95rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  padding: 6px 2px;
-  position: relative;
-  transition: color 0.2s;
-}
-
-.main-nav a:hover {
-  color: #1b2a4a;
-}
-
-/* 現在のページ（MOVIE）の下線アクセント */
-.main-nav a.active {
-  color: #1b2a4a;
-}
-
-.main-nav a.active::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  width: 100%;
-  height: 2px;
-  background-color: #1b2a4a;
-}
-
-/* スマホ向け調整 */
-@media (max-width: 600px) {
-  .header-inner {
-    padding: 10px 14px;
-  }
-
-  .site-logo img {
-    height: 36px;
-  }
-
-  .main-nav ul {
-    gap: 16px;
-  }
-
-  .main-nav a {
-    font-size: 0.85rem;
-    letter-spacing: 0.05em;
-  }
-}
-/* =========================================
-   強制横向き全画面モード（決定版）
-========================================= */
-.custom-video-wrapper.is-landscape-fs {
-  position: fixed !important;
-  inset: 0 !important;
-  width: 100vw !important;
-  height: 100vh !important;
-  height: 100dvh !important;
-  max-width: none !important;
-  max-height: none !important;
-  background-color: #000000 !important;
-  z-index: 2147483647 !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  border-radius: 0 !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-}
-
-.custom-video-wrapper.is-landscape-fs .custom-video {
-  width: 100% !important;
-  height: 100% !important;
-  object-fit: contain !important;
-}
-
-/* 縦画面（スマホ縦持ち）のときは強制的に90度回転して横画面にする */
-@media screen and (orientation: portrait) {
-  .custom-video-wrapper.is-landscape-fs {
-    width: 100vh !important;
-    width: 100dvh !important;
-    height: 100vw !important;
-    top: 50% !important;
-    left: 50% !important;
-    right: auto !important;
-    bottom: auto !important;
-    transform: translate(-50%, -50%) rotate(90deg) !important;
-  }
-}
-
-/* 全画面中は後ろのページをスクロールさせない */
-html.no-scroll,
-body.no-scroll {
-  overflow: hidden !important;
-  touch-action: none !important;
-}
-/* =========================================
-   MOVIE タイトル黒文字 ＆ 強制横向き全画面表示
-   ========================================= */
-
-/* ページタイトル・動画タイトルを黒文字に統一 */
-.movie-page-title,
-.video-title,
-.movie-section h1,
-.movie-section h2,
-.movie-card h3 {
-  color: #111111 !important;
-}
-
-/* 疑似全画面（強制横表示モード）のスタイル */
-.video-container.force-landscape {
-  position: fixed !important;
-  top: 50% !important;
-  left: 50% !important;
-  width: 100vh !important;
-  height: 100vw !important;
-  max-width: none !important;
-  max-height: none !important;
-  transform: translate(-50%, -50%) rotate(90deg) !important;
-  z-index: 99999 !important;
-  background-color: #000000 !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  border-radius: 0 !important;
-}
-
-/* 強制横表示中の動画本体（16:9を維持して中央配置） */
-.video-container.force-landscape video {
-  width: 100% !important;
-  height: 100% !important;
-  object-fit: contain !important;
-}
-
-/* 強制横表示中は背景のスクロールを禁止 */
-body.no-scroll {
-  overflow: hidden !important;
 }

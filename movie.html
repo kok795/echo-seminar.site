@@ -264,175 +264,169 @@
       padding: 1rem 1.2rem 0.9rem;
     }
   </style>
+　<script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const iconHTML = (d, w = 22) =>
+        `<svg viewBox="0 0 24 24" fill="#ffffff" width="${w}" height="${w}" style="display:block;pointer-events:none;"><path d="${d}"></path></svg>`;
 
-  <script>
-    const PLAY_ICON = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
-    const PAUSE_ICON = '<svg viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>';
-    const VOL_ICON = '<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg>';
-    const MUTE_ICON = '<svg viewBox="0 0 24 24"><path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/></svg>';
-    // カッコみたいな四隅の全画面アイコン（拡大 / 縮小）
-    const FS_EXPAND_ICON = '<svg viewBox="0 0 24 24"><path d="M5 9V5h4v2H7v2H5zm10-4h4v4h-2V7h-2V5zM5 15h2v2h2v2H5v-4zm12 2v-2h2v4h-4v-2h2z"/></svg>';
-    const FS_COMPRESS_ICON = '<svg viewBox="0 0 24 24"><path d="M7 5h2v4H5V7h2V5zm8 0h2v2h2v2h-4V5zM5 15h4v4H7v-2H5v-2zm10 0h4v2h-2v2h-2v-4z"/></svg>';
+      const players = document.querySelectorAll('.custom-video-player');
+      const fmt = s => isNaN(s) || !isFinite(s)
+        ? '-0:00'
+        : `-${Math.floor(Math.max(0, s) / 60)}:${String(Math.floor(Math.max(0, s) % 60)).padStart(2, '0')}`;
 
-    function formatTime(sec) {
-      if (isNaN(sec) || !isFinite(sec)) return "0:00";
-      const m = Math.floor(sec / 60);
-      const s = Math.floor(sec % 60).toString().padStart(2, "0");
-      return `${m}:${s}`;
-    }
-
-    document.querySelectorAll("[data-player]").forEach((player) => {
-      const video = player.querySelector("video");
-      const controls = player.querySelector(".player-controls");
-      const centerPlayBtn = player.querySelector("[data-center-play]");
-      const playBtn = player.querySelector("[data-play]");
-      const seekBar = player.querySelector("[data-seek]");
-      const timeDisplay = player.querySelector("[data-time]");
-      const muteBtn = player.querySelector("[data-mute]");
-      const fsBtn = player.querySelector("[data-fs]");
-
-      // ▼ コントロールバーの並び順を「左：一時停止・音声 ／ 中央：シークバー・時間 ／ 右：カッコアイコン」に再配置 ▼
-      fsBtn.innerHTML = FS_EXPAND_ICON;
-      controls.innerHTML = "";
-      controls.appendChild(playBtn);
-      controls.appendChild(muteBtn);
-      controls.appendChild(seekBar);
-      controls.appendChild(timeDisplay);
-      controls.appendChild(fsBtn);
-
-      // 横向き全画面時の「× 閉じる」ボタン
-      const closeBtn = document.createElement("button");
-      closeBtn.type = "button";
-      closeBtn.className = "close-fs-btn";
-      closeBtn.textContent = "× 閉じる";
-      player.appendChild(closeBtn);
-
-      // 元のカード位置を記憶
-      const placeholder = document.createElement("div");
-      placeholder.style.display = "none";
-      player.parentNode.insertBefore(placeholder, player);
-
-      function enterForceLandscape() {
-        if (player.classList.contains("force-landscape")) return;
-        document.body.appendChild(player);
-        player.classList.add("force-landscape");
-        document.body.style.overflow = "hidden";
-        fsBtn.innerHTML = FS_COMPRESS_ICON;
-      }
-
-      function exitForceLandscape() {
-        player.classList.remove("force-landscape");
-        document.body.style.overflow = "";
-        fsBtn.innerHTML = FS_EXPAND_ICON;
-        if (placeholder.parentNode) {
-          placeholder.parentNode.insertBefore(player, placeholder);
-        }
-      }
-
-      async function togglePlay(e) {
-        if (e) e.stopPropagation();
-        document.querySelectorAll("video").forEach((v) => {
-          if (v !== video && !v.paused) v.pause();
-        });
-        if (video.paused) {
-          if (video.readyState === 0) video.load();
-          // スマホ縦画面のときは再生と同時に自動で横画面にする
-          if (window.innerWidth < window.innerHeight) {
-            enterForceLandscape();
+      // 全画面解除時に画面の向きロックを元に戻す
+      const handleFullscreenChange = () => {
+        if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+          if (screen.orientation && screen.orientation.unlock) {
+            try {
+              screen.orientation.unlock();
+            } catch (e) {}
           }
-          await video.play().catch(() => {});
-        } else {
-          video.pause();
         }
-      }
+      };
+      document.addEventListener('fullscreenchange', handleFullscreenChange);
+      document.addEventListener('webkitfullscreenchange', handleFullscreenChange);
 
-      centerPlayBtn.addEventListener("click", togglePlay);
-      playBtn.addEventListener("click", togglePlay);
-      video.addEventListener("click", togglePlay);
+      players.forEach(p => {
+        if (p.querySelector('.center-play-btn')) return;
 
-      video.addEventListener("play", () => {
-        player.classList.remove("paused");
-        playBtn.innerHTML = PAUSE_ICON;
-      });
+        const cBtn = document.createElement('button');
+        cBtn.type = 'button';
+        cBtn.className = 'center-play-btn';
+        cBtn.innerHTML = iconHTML('M8 5.5v13l10.5-6.5z', 34);
 
-      video.addEventListener("pause", () => {
-        player.classList.add("paused");
-        playBtn.innerHTML = PLAY_ICON;
-      });
+        const bar = document.createElement('div');
+        bar.className = 'custom-controls';
 
-      video.addEventListener("loadedmetadata", () => {
-        timeDisplay.textContent = `0:00 / ${formatTime(video.duration)}`;
-      });
+        const ppBtn = document.createElement('button');
+        ppBtn.type = 'button';
+        ppBtn.className = 'ctrl-btn';
+        ppBtn.innerHTML = iconHTML('M8 5v14l11-7z');
 
-      video.addEventListener("timeupdate", () => {
-        if (video.duration) {
-          seekBar.value = (video.currentTime / video.duration) * 100;
-          timeDisplay.textContent = `${formatTime(video.currentTime)} / ${formatTime(video.duration)}`;
-        }
-      });
+        const mBtn = document.createElement('button');
+        mBtn.type = 'button';
+        mBtn.className = 'ctrl-btn';
+        const svgVol = iconHTML('M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z');
+        const svgMute = iconHTML('M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z');
+        mBtn.innerHTML = svgVol;
 
-      seekBar.addEventListener("input", (e) => {
-        e.stopPropagation();
-        if (video.duration) {
-          video.currentTime = (seekBar.value / 100) * video.duration;
-        }
-      });
+        const sb = document.createElement('input');
+        sb.type = 'range';
+        sb.className = 'seek-bar';
+        sb.value = 0;
+        sb.min = 0;
+        sb.max = 100;
+        sb.step = 0.1;
 
-      muteBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        video.muted = !video.muted;
-        muteBtn.innerHTML = video.muted ? MUTE_ICON : VOL_ICON;
-      });
+        const tm = document.createElement('span');
+        tm.className = 'time-remaining';
+        tm.textContent = '-0:00';
 
-      closeBtn.addEventListener("click", (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        video.pause();
-        exitForceLandscape();
-      });
+        const fBtn = document.createElement('button');
+        fBtn.type = 'button';
+        fBtn.className = 'ctrl-btn';
+        fBtn.innerHTML = iconHTML('M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z');
 
-      fsBtn.addEventListener("click", async (e) => {
-        e.preventDefault();
-        e.stopPropagation();
+        bar.append(ppBtn, mBtn, sb, tm, fBtn);
+        p.append(cBtn, bar);
 
-        // 1. すでに横向き全画面中なら解除
-        if (player.classList.contains("force-landscape")) {
-          exitForceLandscape();
-          return;
-        }
+        const v = p.querySelector('video');
+        const srcEl = v.querySelector('source');
 
-        // 2. すでにPCフルスクリーン中なら解除
-        if (document.fullscreenElement || document.webkitFullscreenElement) {
-          fsBtn.innerHTML = FS_EXPAND_ICON;
-          if (document.exitFullscreen) {
-            await document.exitFullscreen().catch(() => {});
-          } else if (document.webkitExitFullscreen) {
-            document.webkitExitFullscreen();
+        // 横向き全画面を開く共通関数
+        const enterLandscapeFullscreen = async () => {
+          try {
+            // Android / Chrome 等：カスタムプレイヤーごと全画面＋横画面ロック
+            if (p.requestFullscreen) {
+              await p.requestFullscreen();
+              if (screen.orientation && screen.orientation.lock) {
+                await screen.orientation.lock('landscape').catch(() => {});
+              }
+            } else if (p.webkitRequestFullscreen) {
+              await p.webkitRequestFullscreen();
+              if (screen.orientation && screen.orientation.lock) {
+                await screen.orientation.lock('landscape').catch(() => {});
+              }
+            } else if (v.webkitEnterFullscreen) {
+              // iPhone Safari：標準プレイヤーを全画面表示（16:9動画は自動で横向き）
+              v.webkitEnterFullscreen();
+            }
+          } catch (err) {
+            console.error('全画面エラー:', err);
           }
-          return;
-        }
+        };
 
-        // 3. スマホ縦画面なら90度回転全画面にする
-        if (window.innerWidth < window.innerHeight) {
-          enterForceLandscape();
-          return;
-        }
+        const tog = async e => {
+          e.preventDefault();
+          e.stopPropagation();
+          const srcUrl = srcEl ? srcEl.getAttribute('src') : v.currentSrc;
+          if (!srcUrl || !srcUrl.includes('.mp4')) {
+            alert('動画ファイルのURLが正しく設定されていません');
+            return;
+          }
+          if (v.paused) {
+            players.forEach(o => {
+              const ov = o.querySelector('video');
+              if (ov !== v) ov.pause();
+            });
+            try {
+              if (!v.src) {
+                v.src = srcUrl;
+                v.load();
+              }
+              await v.play();
+              // スマホ（画面幅768px以下）で再生開始したら自動で横向き全画面にする
+              if (window.innerWidth <= 768 && !document.fullscreenElement && !document.webkitFullscreenElement) {
+                await enterLandscapeFullscreen();
+              }
+            } catch (err) {
+              alert('再生できませんでした: ' + err.message);
+            }
+          } else {
+            v.pause();
+          }
+        };
 
-        // 4. PC・横画面タブレットの場合
-        fsBtn.innerHTML = FS_COMPRESS_ICON;
-        if (player.requestFullscreen) {
-          await player.requestFullscreen().catch(() => {});
-        } else if (player.webkitRequestFullscreen) {
-          player.webkitRequestFullscreen();
-        } else if (video.webkitEnterFullscreen) {
-          video.webkitEnterFullscreen();
-        }
-      });
+        cBtn.addEventListener('click', tog);
+        ppBtn.addEventListener('click', tog);
+        v.addEventListener('click', tog);
 
-      document.addEventListener("fullscreenchange", () => {
-        if (!document.fullscreenElement) {
-          fsBtn.innerHTML = FS_EXPAND_ICON;
-        }
+        v.onplay = () => {
+          p.classList.add('is-playing');
+          ppBtn.innerHTML = iconHTML('M6 19h4V5H6v14zm8-14v14h4V5h-4z');
+        };
+        v.onpause = v.onended = () => {
+          p.classList.remove('is-playing');
+          ppBtn.innerHTML = iconHTML('M8 5v14l11-7z');
+        };
+        v.onloadedmetadata = () => {
+          tm.textContent = fmt(v.duration);
+        };
+        v.ontimeupdate = () => {
+          if (!v.duration) return;
+          const pct = (v.currentTime / v.duration) * 100;
+          sb.value = pct;
+          sb.style.background = `linear-gradient(to right, #fff ${pct}%, rgba(255,255,255,0.35) ${pct}%)`;
+          tm.textContent = fmt(v.duration - v.currentTime);
+        };
+        sb.oninput = e => {
+          e.stopPropagation();
+          if (v.duration) v.currentTime = (sb.value / 100) * v.duration;
+        };
+        mBtn.onclick = e => {
+          e.stopPropagation();
+          v.muted = !v.muted;
+          mBtn.innerHTML = v.muted ? svgMute : svgVol;
+        };
+        fBtn.onclick = async e => {
+          e.stopPropagation();
+          if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+            await enterLandscapeFullscreen();
+          } else {
+            if (document.exitFullscreen) await document.exitFullscreen();
+            else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+          }
+        };
       });
     });
   </script>

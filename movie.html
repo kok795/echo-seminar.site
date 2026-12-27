@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <title>MOVIE | 東洋学園大学 松井英光ゼミ</title>
 <link rel="icon" href="https://res.cloudinary.com/b1q6fpjt/image/upload/v1798165577/%E6%9D%BE%E4%BA%95%E8%8B%B1%E5%85%89%E3%82%BC%E3%83%9F.png" type="image/png">
 <link rel="apple-touch-icon" href="https://res.cloudinary.com/b1q6fpjt/image/upload/v1798165577/%E6%9D%BE%E4%BA%95%E8%8B%B1%E5%85%89%E3%82%BC%E3%83%9F.png">
@@ -12,8 +14,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MOVIE | 東洋学園大学 松井英光ゼミ</title>
-<link rel="icon" href="https://cloudinary.com" type="image/png">
-<link rel="apple-touch-icon" href="https://cloudinary.com">
+<link rel="icon" href="https://res.cloudinary.com/b1q6fpjt/image/upload/v1798165577/%E6%9D%BE%E4%BA%95%E8%8B%B1%E5%85%89%E3%82%BC%E3%83%9F.png" type="image/png">
+<link rel="apple-touch-icon" href="https://res.cloudinary.com/b1q6fpjt/image/upload/v1798165577/%E6%9D%BE%E4%BA%95%E8%8B%B1%E5%85%89%E3%82%BC%E3%83%9F.png">
 <link rel="stylesheet" href="style.css">
 <style>
 .movie-section h1,
@@ -216,6 +218,71 @@ body.is-blackout .tgu-blackout {
 body.is-blackout .tgu-blackout {
   display: block;
 }
+  html.fs-lock,
+body.fs-lock {
+  background: #000 !important;
+  overflow: hidden !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+}
+
+.arashi-player.is-landscape-fs,
+.tgu-player.is-landscape-fs {
+  position: fixed !important;
+  top: 50% !important;
+  left: 50% !important;
+  width: 100vh !important;
+  width: 100dvh !important;
+  height: 100vw !important;
+  height: 100dvw !important;
+  max-width: none !important;
+  max-height: none !important;
+  transform: translate(-50%, -50%) rotate(90deg) !important;
+  z-index: 99999 !important;
+  background: #000 !important;
+}
+
+.arashi-player:fullscreen,
+.tgu-player:fullscreen,
+.arashi-player:-webkit-full-screen,
+.tgu-player:-webkit-full-screen {
+  position: fixed !important;
+  inset: 0 !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  transform: none !important;
+  background: #000 !important;
+}
+
+@media (orientation: landscape) {
+  .arashi-player.is-landscape-fs,
+  .tgu-player.is-landscape-fs {
+    width: 100vw !important;
+    width: 100dvw !important;
+    height: 100vh !important;
+    height: 100dvh !important;
+    transform: translate(-50%, -50%) rotate(0deg) !important;
+  }
+}
+
+.arashi-blackout,
+.tgu-blackout {
+  position: fixed;
+  inset: 0;
+  background: #000;
+  z-index: 100000;
+  display: none;
+  pointer-events: none;
+}
+
+body.is-blackout .arashi-blackout,
+body.is-blackout .tgu-blackout {
+  display: block;
+}
 </style>
 </head>
 <body>
@@ -311,11 +378,12 @@ body.is-blackout .tgu-blackout {
   </div>
   <p class="copyright">&copy; 2026 Echo Seminar All Rights Reserved.</p>
 </footer>
-    <div class="tgu-blackout" aria-hidden="true"></div>
-  <script>
+<div class="arashi-blackout tgu-blackout" aria-hidden="true"></div>
+
+<script>
 (() => {
   const players = [];
-  const blackoutEl = document.querySelector('.tgu-blackout');
+  const blackoutEl = document.querySelector('.arashi-blackout, .tgu-blackout');
   let activePlayer = null;
 
   const formatRemaining = (sec) => {
@@ -344,21 +412,44 @@ body.is-blackout .tgu-blackout {
   window.addEventListener('blur', () => setBlackout(true));
   window.addEventListener('focus', () => setBlackout(false));
 
-  const isTouchDevice = () =>
-    window.matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
+  const requestNativeFs = async (el) => {
+    const fn = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+    if (!fn) return false;
+    try {
+      await fn.call(el);
+      if (screen.orientation && screen.orientation.lock) {
+        await screen.orientation.lock('landscape').catch(() => {});
+      }
+      return true;
+    } catch (_) {
+      return false;
+    }
+  };
 
-  document.querySelectorAll('.tgu-player, .tgu-video-wrap').forEach((wrap) => {
-    if (wrap.dataset.tguInit) return;
+  const exitNativeFs = async () => {
+    if (screen.orientation && screen.orientation.unlock) {
+      try { screen.orientation.unlock(); } catch (_) {}
+    }
+    const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+    if (!fsEl) return;
+    const fn = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
+    if (fn) await fn.call(document).catch(() => {});
+  };
+
+  document.querySelectorAll('.custom-video-player, .arashi-player, .tgu-player, .tgu-video-wrap').forEach((wrap) => {
+    if (wrap.dataset.playerInit) return;
     const video = wrap.querySelector('video');
     if (!video) return;
 
-    wrap.dataset.tguInit = '1';
-    wrap.classList.add('tgu-player');
+    wrap.dataset.playerInit = '1';
+    if (wrap.classList.contains('custom-video-player')) wrap.classList.add('arashi-player');
+    if (wrap.classList.contains('tgu-video-wrap')) wrap.classList.add('tgu-player');
+
     video.controls = false;
     video.setAttribute('controlsList', 'nodownload noplaybackrate');
     video.disablePictureInPicture = true;
 
-    const placeholder = document.createComment('tgu-player-slot');
+    const placeholder = document.createComment('player-slot');
     let isDetached = false;
 
     const enterLandscapeFs = async () => {
@@ -369,28 +460,24 @@ body.is-blackout .tgu-blackout {
         isDetached = true;
       }
       wrap.classList.add('is-landscape-fs');
-      document.documentElement.style.overflow = 'hidden';
-      document.body.style.overflow = 'hidden';
+      document.documentElement.classList.add('fs-lock');
+      document.body.classList.add('fs-lock');
 
-      if (!isTouchDevice() && wrap.requestFullscreen && !document.fullscreenElement) {
-        try {
-          await wrap.requestFullscreen();
-        } catch (_) {}
-      }
+      await requestNativeFs(wrap);
+      window.scrollTo(0, 1);
     };
 
     const exitLandscapeFs = async () => {
       wrap.classList.remove('is-landscape-fs');
+      document.documentElement.classList.remove('fs-lock');
+      document.body.classList.remove('fs-lock');
+
+      await exitNativeFs();
+
       if (isDetached && placeholder.parentNode) {
         placeholder.parentNode.insertBefore(wrap, placeholder);
         placeholder.parentNode.removeChild(placeholder);
         isDetached = false;
-      }
-      document.documentElement.style.overflow = '';
-      document.body.style.overflow = '';
-
-      if (document.fullscreenElement && document.exitFullscreen) {
-        await document.exitFullscreen().catch(() => {});
       }
       if (activePlayer === playerObj) activePlayer = null;
     };
@@ -466,9 +553,7 @@ body.is-blackout .tgu-blackout {
     centerBtn.addEventListener('click', (e) => { e.stopPropagation(); togglePlay(); });
     playBtn.addEventListener('click', (e) => { e.stopPropagation(); togglePlay(); });
     video.addEventListener('click', () => {
-      if (!video.paused) {
-        video.pause();
-      }
+      if (!video.paused) video.pause();
     });
 
     muteBtn.addEventListener('click', (e) => {
@@ -515,11 +600,14 @@ body.is-blackout .tgu-blackout {
     players.push(playerObj);
   });
 
-  document.addEventListener('fullscreenchange', () => {
-    if (!document.fullscreenElement && activePlayer) {
+  const onFsChange = () => {
+    const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+    if (!fsEl && activePlayer) {
       activePlayer.exitLandscapeFs();
     }
-  });
+  };
+  document.addEventListener('fullscreenchange', onFsChange);
+  document.addEventListener('webkitfullscreenchange', onFsChange);
 })();
 </script>
 </body>

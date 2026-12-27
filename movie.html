@@ -15,86 +15,184 @@
 <link rel="icon" href="https://cloudinary.com" type="image/png">
 <link rel="apple-touch-icon" href="https://cloudinary.com">
 <link rel="stylesheet" href="style.css">
-<style>
-  /* 画面録画・バックグラウンド時のブラックアウト */
-  .tgu-blackout {
-    position: fixed !important;
-    inset: 0 !important;
-    width: 100vw !important;
-    height: 100dvh !important;
-    background: #000 !important;
-    z-index: 2147483647 !important;
-    display: none !important;
-  }
-  html body.is-blackout .tgu-blackout {
-    display: block !important;
-  }
-  html body.is-blackout video {
-    opacity: 0 !important;
-    visibility: hidden !important;
-  }
+   <style>
+    /* 1. 画像デザインのバナー（中央タイトル＋16:9枠） */
+    .tgu-movie-wrap {
+      max-width: 960px;
+      margin: 40px auto;
+      padding: 0 20px;
+    }
+    .tgu-movie-item {
+      margin-bottom: 56px;
+    }
+    .tgu-movie-title {
+      text-align: center;
+      color: #111;
+      font-size: 1.45rem;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      margin: 0 0 20px;
+    }
 
-  /* 通常時のプレイヤー */
-  html body div.tgu-player {
-    position: relative !important;
-    width: 100% !important;
-    height: auto !important;
-    aspect-ratio: 16 / 9 !important;
-    background: #000 !important;
-    overflow: hidden !important;
-    border-radius: 0 !important;
-    user-select: none !important;
-    -webkit-user-select: none !important;
-    -webkit-touch-callout: none !important;
-  }
+    /* 2. プレイヤー本体 */
+    html body div.tgu-player {
+      position: relative !important;
+      width: 100% !important;
+      aspect-ratio: 16 / 9 !important;
+      background: #000 !important;
+      overflow: hidden !important;
+      border-radius: 0 !important;
+      user-select: none !important;
+      -webkit-user-select: none !important;
+      -webkit-touch-callout: none !important;
+    }
+    html body div.tgu-player video {
+      position: absolute !important;
+      inset: 0 !important;
+      width: 100% !important;
+      height: 100% !important;
+      object-fit: contain !important;
+      display: block !important;
+      z-index: 1 !important;
+    }
 
-  html body div.tgu-player video {
-    position: absolute !important;
-    top: 0 !important;
-    left: 0 !important;
-    width: 100% !important;
-    height: 100% !important;
-    max-width: none !important;
-    max-height: none !important;
-    display: block !important;
-    object-fit: contain !important;
-    z-index: 1 !important;
-  }
+    /* 中央の半透明再生ボタン */
+    html body div.tgu-player .tgu-center-btn {
+      position: absolute !important;
+      top: 50% !important;
+      left: 50% !important;
+      transform: translate(-50%, -50%) !important;
+      width: 68px !important;
+      height: 48px !important;
+      background: rgba(0,0,0,.6) !important;
+      border: none !important;
+      border-radius: 12px !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      cursor: pointer !important;
+      z-index: 20 !important;
+    }
+    html body div.tgu-player .tgu-center-btn svg {
+      width: 30px !important;
+      height: 30px !important;
+      fill: #fff !important;
+    }
 
-  /* 再生中は中央ボタンとコントロールバーを非表示 */
-  html body div.tgu-player.is-playing .tgu-center-btn,
-  html body div.tgu-player.is-playing .tgu-controls-bar {
-    display: none !important;
-    opacity: 0 !important;
-    visibility: hidden !important;
-    pointer-events: none !important;
-  }
+    /* 画像と同じ下部コントロールバー（再生・音量・シーク・残り時間・全画面） */
+    html body div.tgu-player .tgu-controls-bar {
+      position: absolute !important;
+      left: 0 !important;
+      right: 0 !important;
+      bottom: 0 !important;
+      height: 52px !important;
+      padding: 0 18px !important;
+      box-sizing: border-box !important;
+      background: rgba(55,55,55,.72) !important;
+      backdrop-filter: blur(4px) !important;
+      -webkit-backdrop-filter: blur(4px) !important;
+      display: flex !important;
+      align-items: center !important;
+      gap: 16px !important;
+      z-index: 30 !important;
+    }
+    html body div.tgu-player.is-playing .tgu-center-btn,
+    html body div.tgu-player.is-playing .tgu-controls-bar {
+      display: none !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
 
-  /* 横画面・全画面表示（style.cssの上書きを防ぐ最大詳細度） */
-  html body div.tgu-player.is-fullscreen {
-    position: fixed !important;
-    top: 0 !important;
-    left: 0 !important;
-    right: 0 !important;
-    bottom: 0 !important;
-    width: 100vw !important;
-    height: 100dvh !important;
-    max-width: 100vw !important;
-    max-height: 100dvh !important;
-    aspect-ratio: auto !important;
-    transform: none !important;
-    z-index: 2147483640 !important;
-    background: #000 !important;
-    border-radius: 0 !important;
-    margin: 0 !important;
-    padding: 0 !important;
-  }
+    .tgu-ctrl-btn {
+      background: transparent !important;
+      border: none !important;
+      padding: 4px !important;
+      width: 32px !important;
+      height: 32px !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      cursor: pointer !important;
+      flex-shrink: 0 !important;
+    }
+    .tgu-ctrl-btn svg {
+      width: 22px !important;
+      height: 22px !important;
+      fill: #fff !important;
+    }
 
-  html body.tgu-no-scroll {
-    overflow: hidden !important;
-    height: 100dvh !important;
-  }
-</style>
+    .tgu-seek-wrapper {
+      position: relative !important;
+      flex: 1 !important;
+      height: 28px !important;
+      display: flex !important;
+      align-items: center !important;
+      cursor: pointer !important;
+      touch-action: none !important;
+    }
+    .tgu-seek-bg {
+      width: 100% !important;
+      height: 5px !important;
+      background: rgba(255,255,255,.35) !important;
+      border-radius: 3px !important;
+      overflow: hidden !important;
+    }
+    .tgu-seek-progress {
+      width: 0%;
+      height: 100% !important;
+      background: #fff !important;
+    }
+    .tgu-seek-thumb {
+      position: absolute !important;
+      left: 0%;
+      top: 50% !important;
+      transform: translate(-50%, -50%) !important;
+      width: 15px !important;
+      height: 15px !important;
+      background: #fff !important;
+      border-radius: 50% !important;
+      pointer-events: none !important;
+    }
+    .tgu-time-remaining {
+      color: #fff !important;
+      font-size: 15px !important;
+      font-variant-numeric: tabular-nums !important;
+      white-space: nowrap !important;
+      flex-shrink: 0 !important;
+    }
+
+    /* 3. 横画面・全画面表示 */
+    html body div.tgu-player.is-fullscreen {
+      position: fixed !important;
+      inset: 0 !important;
+      width: 100vw !important;
+      height: 100dvh !important;
+      max-width: 100vw !important;
+      max-height: 100dvh !important;
+      aspect-ratio: auto !important;
+      z-index: 2147483640 !important;
+      margin: 0 !important;
+    }
+    html body.tgu-no-scroll {
+      overflow: hidden !important;
+      height: 100dvh !important;
+    }
+
+    /* 4. 録画・バックグラウンド時の黒画面遮断 */
+    .tgu-blackout {
+      position: fixed !important;
+      inset: 0 !important;
+      width: 100vw !important;
+      height: 100dvh !important;
+      background: #000 !important;
+      z-index: 2147483647 !important;
+      display: none !important;
+    }
+    html body.is-blackout .tgu-blackout { display: block !important; }
+    html body.is-blackout video { opacity: 0 !important; visibility: hidden !important; }
+
+    .tgu-player video::-webkit-media-controls { display: none !important; }
+      </style>
 </head>
 <body>
 
@@ -190,294 +288,161 @@
   <p class="copyright">&copy; 2026 Echo Seminar All Rights Reserved.</p>
 </footer>
 <div class="tgu-blackout" aria-hidden="true"></div>
+  <script>
+    (function () {
+      const wraps = [], videos = [];
+      let timer = null, active = null, last = null, holder = null, manual = false;
 
-<script>
-  (function () {
-    const players = Array.from(document.querySelectorAll('.tgu-player'));
-    const videos = players.map((p) => p.querySelector('video')).filter(Boolean);
+      // 1. 録画・バックグラウンド時の黒画面遮断
+      const blackoutOn = (ms = 0) => {
+        document.body.classList.add('is-blackout');
+        videos.forEach((v) => { if (!v.paused) v.pause(); });
+        clearTimeout(timer);
+        if (ms > 0) timer = setTimeout(() => {
+          if (!document.hidden && document.hasFocus()) document.body.classList.remove('is-blackout');
+        }, ms);
+      };
+      const blackoutOff = () => { clearTimeout(timer); document.body.classList.remove('is-blackout'); };
 
-    // ===== 1. 画面録画・コントロールセンター・アプリ切替時のブラックアウト =====
-    let blackoutTimer = null;
-
-    const triggerBlackout = (durationMs = 0) => {
-      document.body.classList.add('is-blackout');
-      videos.forEach((v) => {
-        if (!v.paused) v.pause();
+      document.addEventListener('visibilitychange', () => document.hidden ? blackoutOn(0) : blackoutOff());
+      window.addEventListener('blur', () => blackoutOn(0));
+      window.addEventListener('pagehide', () => blackoutOn(0));
+      window.addEventListener('focus', blackoutOff);
+      window.addEventListener('pageshow', blackoutOff);
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'PrintScreen' || (e.metaKey && e.shiftKey)) blackoutOn(1500);
       });
-      if (blackoutTimer) clearTimeout(blackoutTimer);
-      if (durationMs > 0) {
-        blackoutTimer = setTimeout(() => {
-          if (!document.hidden && document.hasFocus()) {
-            document.body.classList.remove('is-blackout');
-          }
-        }, durationMs);
-      }
-    };
 
-    const releaseBlackout = () => {
-      if (blackoutTimer) clearTimeout(blackoutTimer);
-      document.body.classList.remove('is-blackout');
-    };
+      // 2. 横画面（landscape）自動全画面表示
+      const isLandscape = () => {
+        if (typeof window.orientation === 'number') return Math.abs(window.orientation) === 90;
+        if (screen.orientation && screen.orientation.type) return screen.orientation.type.startsWith('landscape');
+        return window.innerWidth > window.innerHeight;
+      };
 
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden) triggerBlackout(0);
-      else releaseBlackout();
-    });
-    window.addEventListener('blur', () => triggerBlackout(0));
-    window.addEventListener('pagehide', () => triggerBlackout(0));
-    window.addEventListener('focus', releaseBlackout);
-    window.addEventListener('pageshow', releaseBlackout);
+      const getVisible = () => {
+        const vh = window.innerHeight || document.documentElement.clientHeight;
+        let best = wraps[0] || null, max = -1;
+        wraps.forEach((w) => {
+          const r = w.getBoundingClientRect();
+          const s = Math.max(0, Math.min(r.bottom, vh) - Math.max(r.top, 0));
+          if (s > max) { max = s; best = w; }
+        });
+        return best;
+      };
 
-    // iOSコントロールセンター引き下げ時の画面サイズ変化やキー操作検知
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'PrintScreen' || (e.metaKey && e.shiftKey)) {
-        triggerBlackout(1500);
-      }
-    });
+      const enterFS = (w, isMan = false) => {
+        if (!w) return;
+        if (active === w && w.classList.contains('is-fullscreen')) { manual = isMan; return; }
+        if (active && active !== w) exitFS(true);
+        holder = document.createComment('tgu-holder');
+        w.parentNode.insertBefore(holder, w);
+        document.body.appendChild(w);
+        w.classList.add('is-fullscreen');
+        document.body.classList.add('tgu-no-scroll');
+        active = w; manual = isMan;
+      };
 
-    // ===== 2. 横画面（landscape）自動全画面表示 =====
-    const isLandscape = () => {
-      if (typeof window.orientation === 'number') {
-        return Math.abs(window.orientation) === 90;
-      }
-      if (screen.orientation && typeof screen.orientation.type === 'string') {
-        return screen.orientation.type.startsWith('landscape');
-      }
-      return window.innerWidth > window.innerHeight;
-    };
+      const exitFS = (force = false) => {
+        if (!active || (!force && manual && isLandscape())) return;
+        active.classList.remove('is-fullscreen');
+        document.body.classList.remove('tgu-no-scroll');
+        if (holder && holder.parentNode) { holder.parentNode.insertBefore(active, holder); holder.remove(); }
+        holder = null; active = null; manual = false;
+        if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+      };
 
-    let activeWrap = null;
-    let lastInteractedWrap = null;
-    let placeholder = null;
-    let manualFullscreen = false;
+      const syncFS = () => {
+        const playing = wraps.find((w) => { const v = w.querySelector('video'); return v && !v.paused && !v.ended; });
+        if (isLandscape()) {
+          const target = playing || active || last || getVisible();
+          if (target) enterFS(target, manual);
+        } else { manual = false; exitFS(true); }
+      };
 
-    const getMostVisibleWrap = () => {
-      const vh = window.innerHeight || document.documentElement.clientHeight;
-      let best = players[0] || null;
-      let bestScore = -1;
+      // 3. カスタムプレイヤー生成＆制御
+      const fmt = (sec) => {
+        if (!Number.isFinite(sec) || sec < 0) return '-0:00';
+        const s = Math.floor(sec);
+        return `-${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+      };
 
-      players.forEach((w) => {
-        const rect = w.getBoundingClientRect();
-        const visibleHeight = Math.max(0, Math.min(rect.bottom, vh) - Math.max(rect.top, 0));
-        if (visibleHeight > bestScore) {
-          bestScore = visibleHeight;
-          best = w;
-        }
-      });
-      return best;
-    };
+      const icoPlay = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
+      const icoPause = '<svg viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>';
+      const icoMute = '<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg>';
+      const icoFs = '<svg viewBox="0 0 24 24"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>';
 
-    const enterFullscreen = (wrap, isManual = false) => {
-      if (!wrap) return;
-      if (activeWrap === wrap && wrap.classList.contains('is-fullscreen')) {
-        manualFullscreen = isManual;
-        return;
-      }
-
-      if (activeWrap && activeWrap !== wrap) {
-        exitFullscreen(true);
-      }
-
-      placeholder = document.createComment('tgu-player-placeholder');
-      wrap.parentNode.insertBefore(placeholder, wrap);
-      document.body.appendChild(wrap);
-
-      wrap.classList.add('is-fullscreen');
-      document.body.classList.add('tgu-no-scroll');
-      activeWrap = wrap;
-      manualFullscreen = isManual;
-    };
-
-    const exitFullscreen = (force = false) => {
-      if (!activeWrap) return;
-      if (!force && manualFullscreen && isLandscape()) return;
-
-      activeWrap.classList.remove('is-fullscreen');
-      document.body.classList.remove('tgu-no-scroll');
-
-      if (placeholder && placeholder.parentNode) {
-        placeholder.parentNode.insertBefore(activeWrap, placeholder);
-        placeholder.remove();
-      }
-
-      placeholder = null;
-      activeWrap = null;
-      manualFullscreen = false;
-
-      if (document.fullscreenElement) {
-        document.exitFullscreen().catch(() => {});
-      }
-    };
-
-    const syncOrientationFullscreen = () => {
-      const playingWrap = players.find((w) => {
+      document.querySelectorAll('.tgu-player').forEach((w) => {
         const v = w.querySelector('video');
-        return v && !v.paused && !v.ended;
-      });
+        if (!v) return;
+        v.removeAttribute('controls');
 
-      if (isLandscape()) {
-        const target = playingWrap || activeWrap || lastInteractedWrap || getMostVisibleWrap();
-        if (target) enterFullscreen(target, manualFullscreen);
-      } else {
-        manualFullscreen = false;
-        exitFullscreen(true);
-      }
-    };
+        const cBtn = document.createElement('button');
+        cBtn.type = 'button'; cBtn.className = 'tgu-center-btn'; cBtn.innerHTML = icoPlay;
 
-    // ===== 3. 各プレイヤーのコントロール制御 =====
-    const formatTime = (sec) => {
-      if (!Number.isFinite(sec) || sec < 0) return '0:00';
-      const s = Math.floor(sec);
-      const m = Math.floor(s / 60);
-      const r = s % 60;
-      return `${m}:${String(r).padStart(2, '0')}`;
-    };
+        const bar = document.createElement('div');
+        bar.className = 'tgu-controls-bar';
+        bar.innerHTML = `<button type="button" class="tgu-ctrl-btn" data-a="p">${icoPlay}</button><div class="tgu-seek-wrapper"><div class="tgu-seek-bg"><div class="tgu-seek-progress"></div></div><div class="tgu-seek-thumb"></div></div><span class="tgu-time-remaining">-0:00</span><button type="button" class="tgu-ctrl-btn" data-a="m">${icoMute}</button><button type="button" class="tgu-ctrl-btn" data-a="f">${icoFs}</button>`;
+        w.append(cBtn, bar);
 
-    players.forEach((wrap) => {
-      const video = wrap.querySelector('video');
-      if (!video) return;
+        const pBtn = bar.querySelector('[data-a="p"]'), mBtn = bar.querySelector('[data-a="m"]'), fBtn = bar.querySelector('[data-a="f"]');
+        const sWrap = bar.querySelector('.tgu-seek-wrapper'), prog = bar.querySelector('.tgu-seek-progress'), thumb = bar.querySelector('.tgu-seek-thumb'), time = bar.querySelector('.tgu-time-remaining');
 
-      video.removeAttribute('controls');
-
-      const centerBtn = wrap.querySelector('.tgu-center-btn');
-      const playBtn = wrap.querySelector('.tgu-play-btn') || wrap.querySelectorAll('.tgu-ctrl-btn')[0];
-      const seekWrap = wrap.querySelector('.tgu-seek-wrapper');
-      const progressEl = wrap.querySelector('.tgu-seek-progress');
-      const thumbEl = wrap.querySelector('.tgu-seek-thumb');
-      const timeEl = wrap.querySelector('.tgu-time-remaining');
-      const muteBtn = wrap.querySelector('.tgu-mute-btn') || wrap.querySelectorAll('.tgu-ctrl-btn')[1];
-      const fsBtn = wrap.querySelector('.tgu-fs-btn') || wrap.querySelectorAll('.tgu-ctrl-btn')[2];
-
-      const syncPlayState = () => {
-        const playing = !video.paused && !video.ended;
-        wrap.classList.toggle('is-playing', playing);
-        if (playBtn) {
-          playBtn.innerHTML = playing
-            ? '<svg viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>'
-            : '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
-        }
-      };
-
-      const syncSeek = () => {
-        const dur = video.duration || 0;
-        const cur = video.currentTime || 0;
-        const pct = dur > 0 ? Math.min(100, Math.max(0, (cur / dur) * 100)) : 0;
-        if (progressEl) progressEl.style.width = `${pct}%`;
-        if (thumbEl) thumbEl.style.left = `${pct}%`;
-        if (timeEl) timeEl.textContent = formatTime(Math.max(0, dur - cur));
-      };
-
-      const togglePlay = () => {
-        lastInteractedWrap = wrap;
-        if (video.paused) {
-          videos.forEach((ov) => {
-            if (ov !== video && !ov.paused) ov.pause();
-          });
-          video.play().catch(() => {});
-          if (isLandscape()) {
-            enterFullscreen(wrap, false);
-          }
-        } else {
-          video.pause();
-        }
-      };
-
-      if (centerBtn) {
-        centerBtn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          togglePlay();
-        });
-      }
-      if (playBtn) {
-        playBtn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          togglePlay();
-        });
-      }
-      video.addEventListener('click', () => {
-        lastInteractedWrap = wrap;
-        if (!video.paused) video.pause();
-        else togglePlay();
-      });
-
-      if (muteBtn) {
-        muteBtn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          video.muted = !video.muted;
-          muteBtn.style.opacity = video.muted ? '0.5' : '1';
-        });
-      }
-
-      if (seekWrap) {
-        const setSeekFromClientX = (clientX) => {
-          const rect = seekWrap.getBoundingClientRect();
-          if (!rect.width || !Number.isFinite(video.duration)) return;
-          const ratio = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
-          video.currentTime = ratio * video.duration;
-          syncSeek();
+        const syncPlay = () => {
+          const on = !v.paused && !v.ended;
+          w.classList.toggle('is-playing', on);
+          pBtn.innerHTML = on ? icoPause : icoPlay;
+        };
+        const syncSeek = () => {
+          const d = v.duration || 0, c = v.currentTime || 0, pct = d > 0 ? Math.min(100, Math.max(0, (c / d) * 100)) : 0;
+          prog.style.width = `${pct}%`; thumb.style.left = `${pct}%`; time.textContent = fmt(Math.max(0, d - c));
+        };
+        const toggle = () => {
+          last = w;
+          if (v.paused) {
+            videos.forEach((ov) => { if (ov !== v && !ov.paused) ov.pause(); });
+            w.classList.add('is-playing');
+            v.play().catch(() => w.classList.remove('is-playing'));
+            if (isLandscape()) enterFS(w, false);
+          } else { v.pause(); w.classList.remove('is-playing'); }
         };
 
-        let scrubbing = false;
-        seekWrap.addEventListener('pointerdown', (e) => {
-          e.stopPropagation();
-          scrubbing = true;
-          seekWrap.setPointerCapture(e.pointerId);
-          setSeekFromClientX(e.clientX);
-        });
-        seekWrap.addEventListener('pointermove', (e) => {
-          if (!scrubbing) return;
-          setSeekFromClientX(e.clientX);
-        });
-        seekWrap.addEventListener('pointerup', () => {
-          scrubbing = false;
-        });
-      }
+        cBtn.addEventListener('click', (e) => { e.stopPropagation(); toggle(); });
+        pBtn.addEventListener('click', (e) => { e.stopPropagation(); toggle(); });
+        v.addEventListener('click', () => { last = w; if (!v.paused) { v.pause(); w.classList.remove('is-playing'); } else toggle(); });
+        mBtn.addEventListener('click', (e) => { e.stopPropagation(); v.muted = !v.muted; mBtn.style.opacity = v.muted ? '0.5' : '1'; });
 
-      if (fsBtn) {
-        fsBtn.addEventListener('click', async (e) => {
-          e.stopPropagation();
-          lastInteractedWrap = wrap;
-          if (wrap.classList.contains('is-fullscreen')) {
-            exitFullscreen(true);
-          } else {
-            enterFullscreen(wrap, true);
-            try {
-              if (wrap.requestFullscreen) {
-                await wrap.requestFullscreen();
-                if (screen.orientation && screen.orientation.lock) {
-                  await screen.orientation.lock('landscape').catch(() => {});
-                }
-              }
-            } catch (_) {}
+        const seek = (x) => {
+          const r = sWrap.getBoundingClientRect();
+          if (!r.width || !Number.isFinite(v.duration)) return;
+          v.currentTime = Math.min(1, Math.max(0, (x - r.left) / r.width)) * v.duration; syncSeek();
+        };
+        let drag = false;
+        sWrap.addEventListener('pointerdown', (e) => { e.stopPropagation(); drag = true; sWrap.setPointerCapture(e.pointerId); seek(e.clientX); });
+        sWrap.addEventListener('pointermove', (e) => { if (drag) seek(e.clientX); });
+        sWrap.addEventListener('pointerup', () => { drag = false; });
+
+        fBtn.addEventListener('click', async (e) => {
+          e.stopPropagation(); last = w;
+          if (w.classList.contains('is-fullscreen')) exitFS(true);
+          else {
+            enterFS(w, true);
+            try { if (w.requestFullscreen) { await w.requestFullscreen(); if (screen.orientation?.lock) await screen.orientation.lock('landscape').catch(() => {}); } } catch (_) {}
           }
         });
-      }
 
-      video.addEventListener('play', syncPlayState);
-      video.addEventListener('pause', syncPlayState);
-      video.addEventListener('ended', syncPlayState);
-      video.addEventListener('loadedmetadata', syncSeek);
-      video.addEventListener('timeupdate', syncSeek);
-    });
+        ['play', 'playing', 'pause', 'ended'].forEach((ev) => v.addEventListener(ev, syncPlay));
+        v.addEventListener('loadedmetadata', syncSeek);
+        v.addEventListener('timeupdate', syncSeek);
+        wraps.push(w); videos.push(v);
+      });
 
-    window.addEventListener('resize', syncOrientationFullscreen);
-    window.addEventListener('orientationchange', () => {
-      syncOrientationFullscreen();
-      setTimeout(syncOrientationFullscreen, 250);
-    });
-
-    if (screen.orientation && screen.orientation.addEventListener) {
-      screen.orientation.addEventListener('change', syncOrientationFullscreen);
-    }
-
-    document.addEventListener('fullscreenchange', () => {
-      if (!document.fullscreenElement && !isLandscape()) {
-        exitFullscreen(true);
-      }
-    });
-
-    syncOrientationFullscreen();
-  })();
-</script>
+      window.addEventListener('resize', syncFS);
+      window.addEventListener('orientationchange', () => { syncFS(); setTimeout(syncFS, 250); });
+      screen.orientation?.addEventListener?.('change', syncFS);
+      document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && !isLandscape()) exitFS(true); });
+      syncFS();
+    })();
+  </script>
 </body>
 </html>

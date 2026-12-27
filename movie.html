@@ -54,53 +54,12 @@
   html body.is-blackout .tgu-blackout { display: block !important; }
   html body.is-blackout video { opacity: 0 !important; visibility: hidden !important; }
   .tgu-player video::-webkit-media-controls { display: none !important; }
-/* 松井英光ゼミ：強制横画面（90度回転）全画面スタイル */
-.tgu-player.is-fullscreen {
-  padding: 0 !important;
-}
-  width: 100vw !important;
-  height: 100dvh !important;
-  z-index: 999999 !important;
-  background: #000 !important;
-  margin: 0 !important;
-  border-radius: 0 !important;
-}
-
-/* スマホ縦持ち時に強制的に90度回転させて横画面全画面にする */
-@media screen and (orientation: portrait) {
-  .tgu-player.is-fullscreen {
-    top: 50% !important;
-    left: 50% !important;
-    width: 100dvh !important;
-    height: 100vw !important;
-    transform: translate(-50%, -50%) rotate(90deg) !important;
-    transform-origin: center center !important;
-  }
-}
-
 /* 親要素の枠制限を解除 */
 *:has(> .tgu-player.is-fullscreen),
 *:has(.tgu-player.is-fullscreen) {
   transform: none !important;
   overflow: visible !important;
   z-index: auto !important;
-}
-    /* 全画面の共通ベース */
-.tgu-player.is-fullscreen,
-.arashi-player.is-fullscreen {
-  position: fixed !important;
-  top: 0 !important;
-  left: 0 !important;
-  width: 100vw !important;
-  height: 100dvh !important;
-  padding: 0 !important;
-  margin: 0 !important;
-  border-radius: 0 !important;
-  aspect-ratio: auto !important;
-  max-width: none !important;
-  max-height: none !important;
-  z-index: 2147483647 !important;
-  background: #000 !important;
 }
 /* 1. 通常表示時（全画面前）を確実に 16:9 にする */
 .tgu-player:not(.is-fullscreen) {
@@ -178,6 +137,24 @@ html body .tgu-player.is-fullscreen.is-portrait-fs {
   opacity: 1 !important;
   visibility: visible !important;
   pointer-events: auto !important;
+}
+    /* 松井英光ゼミ：動画バナーのフェード設定 */
+.tgu-player .tgu-video-banner,
+.tgu-player .video-banner,
+.tgu-player .tgu-title-banner {
+  opacity: 1 !important;
+  visibility: visible !important;
+  transition: opacity 0.6s ease, visibility 0.6s ease !important;
+  pointer-events: none;
+  z-index: 15;
+}
+
+/* 再生中のフェードアウト状態 */
+.tgu-player.is-playing .tgu-video-banner,
+.tgu-player.is-playing .video-banner,
+.tgu-player.is-playing .tgu-title-banner {
+  opacity: 0 !important;
+  visibility: hidden !important;
 }
 </style>
 </head>

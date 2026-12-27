@@ -257,7 +257,7 @@ html body .tgu-player.is-fullscreen.is-portrait-fs {
   <p class="copyright">&copy; 2026 Echo Seminar All Rights Reserved.</p>
 </footer>
     <div class="tgu-blackout" aria-hidden="true"></div>
-       <script>
+      <script>
     (function () {
       const wraps = [], videos = [];
       let timer = null, active = null, last = null, holder = null;
@@ -282,7 +282,10 @@ html body .tgu-player.is-fullscreen.is-portrait-fs {
 
       const applyLandscapeStyle = () => {
         if (!active) return;
-        const vw = window.innerWidth, vh = window.innerHeight, isP = vh > vw;
+        const vv = window.visualViewport;
+        const vw = vv ? Math.round(vv.width) : window.innerWidth;
+        const vh = vv ? Math.round(vv.height) : window.innerHeight;
+        const isP = vh > vw;
         const stageW = isP ? vh : vw, stageH = isP ? vw : vh;
         const v = active.querySelector('video');
 
@@ -290,7 +293,8 @@ html body .tgu-player.is-fullscreen.is-portrait-fs {
           position: 'fixed', margin: '0', padding: '0', 'border-radius': '0', background: '#000',
           'z-index': '2147483647', 'aspect-ratio': 'auto', 'max-width': 'none', 'max-height': 'none',
           display: 'flex', 'align-items': 'center', 'justify-content': 'center',
-          top: isP ? '50%' : '0', left: isP ? '50%' : '0',
+          top: isP ? `${(vv ? vv.offsetTop : 0) + vh / 2}px` : `${vv ? vv.offsetTop : 0}px`,
+          left: isP ? `${(vv ? vv.offsetLeft : 0) + vw / 2}px` : `${vv ? vv.offsetLeft : 0}px`,
           width: `${stageW}px`, height: `${stageH}px`,
           transform: isP ? 'translate(-50%, -50%) rotate(90deg)' : 'none',
           'transform-origin': 'center center'
@@ -307,9 +311,25 @@ html body .tgu-player.is-fullscreen.is-portrait-fs {
         }
       };
 
+      const reqNativeFS = () => {
+        const root = document.documentElement;
+        const fn = root.requestFullscreen || root.webkitRequestFullscreen || root.msRequestFullscreen;
+        if (fn && !document.fullscreenElement && !document.webkitFullscreenElement) {
+          try { const p = fn.call(root); if (p && p.catch) p.catch(() => {}); } catch (_) {}
+        }
+      };
+
+      const exitNativeFS = () => {
+        const fn = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
+        if (fn && (document.fullscreenElement || document.webkitFullscreenElement)) {
+          try { const p = fn.call(document); if (p && p.catch) p.catch(() => {}); } catch (_) {}
+        }
+      };
+
       const enterFS = (w) => {
         if (!w || active === w) return;
         if (active && active !== w) exitFS();
+        reqNativeFS();
         holder = document.createComment('tgu-holder');
         w.parentNode.insertBefore(holder, w);
         document.body.appendChild(w);
@@ -317,6 +337,8 @@ html body .tgu-player.is-fullscreen.is-portrait-fs {
         document.body.classList.add('tgu-no-scroll');
         active = w;
         applyLandscapeStyle();
+        setTimeout(applyLandscapeStyle, 150);
+        setTimeout(applyLandscapeStyle, 400);
       };
 
       const exitFS = () => {
@@ -328,11 +350,13 @@ html body .tgu-player.is-fullscreen.is-portrait-fs {
         document.body.classList.remove('tgu-no-scroll');
         if (holder && holder.parentNode) { holder.parentNode.insertBefore(active, holder); holder.remove(); }
         holder = null; active = null;
-        if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+        exitNativeFS();
       };
 
       window.addEventListener('resize', applyLandscapeStyle);
-      window.addEventListener('orientationchange', () => setTimeout(applyLandscapeStyle, 100));
+      window.addEventListener('orientationchange', () => setTimeout(applyLandscapeStyle, 150));
+      window.visualViewport?.addEventListener('resize', applyLandscapeStyle);
+      window.visualViewport?.addEventListener('scroll', applyLandscapeStyle);
 
       const fmt = (sec) => (!Number.isFinite(sec) || sec < 0) ? '-0:00' : `-${Math.floor(sec / 60)}:${String(Math.floor(sec) % 60).padStart(2, '0')}`;
       const icoPlay = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
@@ -363,7 +387,8 @@ html body .tgu-player.is-fullscreen.is-portrait-fs {
           last = w;
           if (v.paused) {
             videos.forEach((ov) => { if (ov !== v && !ov.paused) ov.pause(); });
-            w.classList.add('is-playing'); v.play().catch(() => w.classList.remove('is-playing')); enterFS(w);
+            enterFS(w);
+            w.classList.add('is-playing'); v.play().catch(() => w.classList.remove('is-playing'));
           } else { v.pause(); w.classList.remove('is-playing'); }
         };
 

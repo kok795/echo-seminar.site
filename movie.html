@@ -54,6 +54,25 @@
   html body.is-blackout .tgu-blackout { display: block !important; }
   html body.is-blackout video { opacity: 0 !important; visibility: hidden !important; }
   .tgu-player video::-webkit-media-controls { display: none !important; }
+ /* 松井英光ゼミ（tgu-player）全画面時の表示崩れ防止CSS */
+.tgu-player.is-fullscreen {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100dvh !important;
+  z-index: 999999 !important;
+  background: #000 !important;
+  margin: 0 !important;
+  border-radius: 0 !important;
+}
+
+/* 親要素の制限を解除（カード枠などに transform や overflow がある場合用） */
+*:has(> .tgu-player.is-fullscreen),
+*:has(.tgu-player.is-fullscreen) {
+  transform: none !important;
+  overflow: visible !important;
+  z-index: auto !important;
+}
 </style>
 </head>
 <body>
@@ -150,10 +169,10 @@
   <p class="copyright">&copy; 2026 Echo Seminar All Rights Reserved.</p>
 </footer>
     <div class="tgu-blackout" aria-hidden="true"></div>
-  <script>
+      <script>
     (function () {
       const wraps = [], videos = [];
-      let timer = null, active = null, last = null, holder = null, manual = false;
+      let timer = null, active = null, last = null, manual = false, lockSync = false;
 
       const blackoutOn = (ms = 0) => {
         document.body.classList.add('is-blackout');
@@ -194,31 +213,36 @@
 
       const enterFS = (w, isMan = false) => {
         if (!w) return;
-        if (active === w && w.classList.contains('is-fullscreen')) { manual = isMan; return; }
+        lockSync = true;
         if (active && active !== w) exitFS(true);
-        holder = document.createComment('tgu-holder');
-        w.parentNode.insertBefore(holder, w);
-        document.body.appendChild(w);
         w.classList.add('is-fullscreen');
         document.body.classList.add('tgu-no-scroll');
-        active = w; manual = isMan;
+        active = w;
+        manual = isMan;
+        setTimeout(() => { lockSync = false; }, 600);
       };
 
       const exitFS = (force = false) => {
-        if (!active || (!force && manual && isLandscape())) return;
+        if (!active) return;
+        if (!force && manual) return;
+        lockSync = true;
         active.classList.remove('is-fullscreen');
         document.body.classList.remove('tgu-no-scroll');
-        if (holder && holder.parentNode) { holder.parentNode.insertBefore(active, holder); holder.remove(); }
-        holder = null; active = null; manual = false;
+        active = null;
+        manual = false;
         if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+        setTimeout(() => { lockSync = false; }, 400);
       };
 
       const syncFS = () => {
+        if (lockSync || manual) return;
         const playing = wraps.find((w) => { const v = w.querySelector('video'); return v && !v.paused && !v.ended; });
         if (isLandscape()) {
           const target = playing || active || last || getVisible();
-          if (target) enterFS(target, manual);
-        } else { manual = false; exitFS(true); }
+          if (target) enterFS(target, false);
+        } else {
+          exitFS(true);
+        }
       };
 
       const fmt = (sec) => {
@@ -290,10 +314,16 @@
 
         fBtn.addEventListener('click', async (e) => {
           e.stopPropagation(); last = w;
-          if (w.classList.contains('is-fullscreen')) exitFS(true);
-          else {
+          if (w.classList.contains('is-fullscreen')) {
+            exitFS(true);
+          } else {
             enterFS(w, true);
-            try { if (w.requestFullscreen) { await w.requestFullscreen(); if (screen.orientation?.lock) await screen.orientation.lock('landscape').catch(() => {}); } } catch (_) {}
+            try {
+              if (w.requestFullscreen) {
+                await w.requestFullscreen();
+                if (screen.orientation?.lock) await screen.orientation.lock('landscape').catch(() => {});
+              }
+            } catch (_) {}
           }
         });
 
@@ -307,7 +337,9 @@
       window.addEventListener('resize', syncFS);
       window.addEventListener('orientationchange', () => { syncFS(); setTimeout(syncFS, 250); });
       screen.orientation?.addEventListener?.('change', syncFS);
-      document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && !isLandscape()) exitFS(true); });
+      document.addEventListener('fullscreenchange', () => {
+        if (!lockSync && !document.fullscreenElement && !manual && !isLandscape()) exitFS(true);
+      });
       syncFS();
     })();
   </script>

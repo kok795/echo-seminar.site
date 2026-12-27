@@ -154,87 +154,255 @@ body.tgu-no-scroll {
   </div>
   <p class="copyright">&copy; 2026 Echo Seminar All Rights Reserved.</p>
 </footer>
-   <script>
+  <script>
   (function () {
-  const players = Array.from(document.querySelectorAll('.tgu-player'));
-  let activePlayer = null;
-  let placeholder = null;
+    const blackoutOn = () => document.body.classList.add('is-blackout');
+    const blackoutOff = () => document.body.classList.remove('is-blackout');
 
-  const isLandscape = () =>
-    window.matchMedia('(orientation: landscape)').matches || window.innerWidth > window.innerHeight;
-
-  const enterFullscreen = (player) => {
-    if (!player || player.classList.contains('is-fullscreen')) return;
-
-    if (activePlayer && activePlayer !== player) {
-      exitFullscreen();
-    }
-
-    placeholder = document.createComment('tgu-player-placeholder');
-    player.parentNode.insertBefore(placeholder, player);
-    document.body.appendChild(player);
-
-    player.classList.add('is-fullscreen');
-    document.body.classList.add('tgu-no-scroll');
-    activePlayer = player;
-  };
-
-  const exitFullscreen = () => {
-    if (!activePlayer) return;
-
-    activePlayer.classList.remove('is-fullscreen');
-    document.body.classList.remove('tgu-no-scroll');
-
-    if (placeholder && placeholder.parentNode) {
-      placeholder.parentNode.insertBefore(activePlayer, placeholder);
-      placeholder.remove();
-    }
-
-    placeholder = null;
-    activePlayer = null;
-  };
-
-  const syncOrientationFullscreen = () => {
-    const playingItem = players.find((p) => {
-      const v = p.querySelector('video');
-      return v && !v.paused && !v.ended;
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) blackoutOn();
+      else blackoutOff();
     });
+    window.addEventListener('blur', blackoutOn);
+    window.addEventListener('focus', blackoutOff);
 
-    if (isLandscape()) {
-      const target = playingItem || activePlayer || players[0];
-      if (target) enterFullscreen(target);
-    } else {
-      exitFullscreen();
-    }
-  };
+    const formatTime = (sec) => {
+      if (!Number.isFinite(sec) || sec < 0) return '0:00';
+      const s = Math.floor(sec);
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${m}:${String(r).padStart(2, '0')}`;
+    };
 
-  players.forEach((player) => {
-    const video = player.querySelector('video');
-    if (!video) return;
+    const landscapeQuery = window.matchMedia('(orientation: landscape)');
+    const isLandscape = () =>
+      landscapeQuery.matches || window.innerWidth > window.innerHeight;
 
-    video.addEventListener('play', () => {
-      players.forEach((other) => {
-        const ov = other.querySelector('video');
-        if (ov && ov !== video && !ov.paused) ov.pause();
+    const playerWraps = [];
+    let activeWrap = null;
+    let lastInteractedWrap = null;
+    let placeholder = null;
+    let manualFullscreen = false;
+
+    const getMostVisibleWrap = () => {
+      const vh = window.innerHeight || document.documentElement.clientHeight;
+      let best = playerWraps[0] || null;
+      let bestScore = -1;
+
+      playerWraps.forEach((w) => {
+        const rect = w.getBoundingClientRect();
+        const visibleHeight = Math.max(0, Math.min(rect.bottom, vh) - Math.max(rect.top, 0));
+        if (visibleHeight > bestScore) {
+          bestScore = visibleHeight;
+          best = w;
+        }
+      });
+      return best;
+    };
+
+    const enterFullscreen = (wrap, isManual = false) => {
+      if (!wrap) return;
+      if (activeWrap === wrap && wrap.classList.contains('is-fullscreen')) {
+        manualFullscreen = isManual;
+        return;
+      }
+
+      if (activeWrap && activeWrap !== wrap) {
+        exitFullscreen(true);
+      }
+
+      placeholder = document.createComment('tgu-player-placeholder');
+      wrap.parentNode.insertBefore(placeholder, wrap);
+      document.body.appendChild(wrap);
+
+      wrap.classList.add('is-fullscreen');
+      document.body.classList.add('tgu-no-scroll');
+      activeWrap = wrap;
+      manualFullscreen = isManual;
+    };
+
+    const exitFullscreen = (force = false) => {
+      if (!activeWrap) return;
+      if (!force && manualFullscreen && isLandscape()) return;
+
+      activeWrap.classList.remove('is-fullscreen');
+      document.body.classList.remove('tgu-no-scroll');
+
+      if (placeholder && placeholder.parentNode) {
+        placeholder.parentNode.insertBefore(activeWrap, placeholder);
+        placeholder.remove();
+      }
+
+      placeholder = null;
+      activeWrap = null;
+      manualFullscreen = false;
+
+      if (document.fullscreenElement) {
+        document.exitFullscreen().catch(() => {});
+      }
+    };
+
+    const syncOrientationFullscreen = () => {
+      const playingWrap = playerWraps.find((w) => {
+        const v = w.querySelector('video');
+        return v && !v.paused && !v.ended;
       });
 
       if (isLandscape()) {
-        enterFullscreen(player);
+        const target = playingWrap || activeWrap || lastInteractedWrap || getMostVisibleWrap();
+        if (target) enterFullscreen(target, manualFullscreen);
       } else {
-        activePlayer = player;
+        manualFullscreen = false;
+        exitFullscreen(true);
+      }
+    };
+
+    document.querySelectorAll('.tgu-player').forEach((wrap) => {
+      const video = wrap.querySelector('video');
+      if (!video) return;
+
+      video.removeAttribute('controls');
+
+      const centerBtn = wrap.querySelector('.tgu-center-btn');
+      const playBtn = wrap.querySelector('.tgu-play-btn') || wrap.querySelectorAll('.tgu-ctrl-btn')[0];
+      const seekWrap = wrap.querySelector('.tgu-seek-wrapper');
+      const progressEl = wrap.querySelector('.tgu-seek-progress');
+      const thumbEl = wrap.querySelector('.tgu-seek-thumb');
+      const timeEl = wrap.querySelector('.tgu-time-remaining');
+      const muteBtn = wrap.querySelector('.tgu-mute-btn') || wrap.querySelectorAll('.tgu-ctrl-btn')[1];
+      const fsBtn = wrap.querySelector('.tgu-fs-btn') || wrap.querySelectorAll('.tgu-ctrl-btn')[2];
+
+      const syncPlayState = () => {
+        const playing = !video.paused && !video.ended;
+        wrap.classList.toggle('is-playing', playing);
+        if (playBtn) {
+          playBtn.innerHTML = playing
+            ? '<svg viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>'
+            : '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
+        }
+      };
+
+      const syncSeek = () => {
+        const dur = video.duration || 0;
+        const cur = video.currentTime || 0;
+        const pct = dur > 0 ? Math.min(100, Math.max(0, (cur / dur) * 100)) : 0;
+        if (progressEl) progressEl.style.width = `${pct}%`;
+        if (thumbEl) thumbEl.style.left = `${pct}%`;
+        if (timeEl) timeEl.textContent = formatTime(Math.max(0, dur - cur));
+      };
+
+      const togglePlay = () => {
+        lastInteractedWrap = wrap;
+        if (video.paused) {
+          playerWraps.forEach((otherWrap) => {
+            const ov = otherWrap.querySelector('video');
+            if (ov && ov !== video && !ov.paused) ov.pause();
+          });
+          video.play().catch(() => {});
+          if (isLandscape()) {
+            enterFullscreen(wrap, false);
+          }
+        } else {
+          video.pause();
+        }
+      };
+
+      if (centerBtn) {
+        centerBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          togglePlay();
+        });
+      }
+      if (playBtn) {
+        playBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          togglePlay();
+        });
+      }
+      video.addEventListener('click', () => {
+        lastInteractedWrap = wrap;
+        if (!video.paused) video.pause();
+        else togglePlay();
+      });
+
+      if (muteBtn) {
+        muteBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          video.muted = !video.muted;
+          muteBtn.style.opacity = video.muted ? '0.5' : '1';
+        });
+      }
+
+      if (seekWrap) {
+        const setSeekFromClientX = (clientX) => {
+          const rect = seekWrap.getBoundingClientRect();
+          if (!rect.width || !Number.isFinite(video.duration)) return;
+          const ratio = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
+          video.currentTime = ratio * video.duration;
+          syncSeek();
+        };
+
+        let scrubbing = false;
+        seekWrap.addEventListener('pointerdown', (e) => {
+          e.stopPropagation();
+          scrubbing = true;
+          seekWrap.setPointerCapture(e.pointerId);
+          setSeekFromClientX(e.clientX);
+        });
+        seekWrap.addEventListener('pointermove', (e) => {
+          if (!scrubbing) return;
+          setSeekFromClientX(e.clientX);
+        });
+        seekWrap.addEventListener('pointerup', () => {
+          scrubbing = false;
+        });
+      }
+
+      if (fsBtn) {
+        fsBtn.addEventListener('click', async (e) => {
+          e.stopPropagation();
+          lastInteractedWrap = wrap;
+          if (wrap.classList.contains('is-fullscreen')) {
+            exitFullscreen(true);
+          } else {
+            enterFullscreen(wrap, true);
+            try {
+              if (wrap.requestFullscreen) {
+                await wrap.requestFullscreen();
+                if (screen.orientation && screen.orientation.lock) {
+                  await screen.orientation.lock('landscape').catch(() => {});
+                }
+              }
+            } catch (_) {}
+          }
+        });
+      }
+
+      video.addEventListener('play', syncPlayState);
+      video.addEventListener('pause', syncPlayState);
+      video.addEventListener('ended', syncPlayState);
+      video.addEventListener('loadedmetadata', syncSeek);
+      video.addEventListener('timeupdate', syncSeek);
+
+      playerWraps.push(wrap);
+    });
+
+    if (landscapeQuery.addEventListener) {
+      landscapeQuery.addEventListener('change', syncOrientationFullscreen);
+    }
+    window.addEventListener('resize', syncOrientationFullscreen);
+    window.addEventListener('orientationchange', () => {
+      setTimeout(syncOrientationFullscreen, 200);
+    });
+
+    document.addEventListener('fullscreenchange', () => {
+      if (!document.fullscreenElement && !isLandscape()) {
+        exitFullscreen(true);
       }
     });
-  });
 
-  window.addEventListener('resize', syncOrientationFullscreen);
-  window.addEventListener('orientationchange', () => {
-    setTimeout(syncOrientationFullscreen, 150);
-  });
-
-  if (screen.orientation && screen.orientation.addEventListener) {
-    screen.orientation.addEventListener('change', syncOrientationFullscreen);
-  }
-})();
-  </script>
+    syncOrientationFullscreen();
+  })();
+</script>
 </body>
 </html>

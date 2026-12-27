@@ -102,9 +102,8 @@
   z-index: 2147483647 !important;
   background: #000 !important;
 }
-    /* 1. 通常表示時（全画面前）を確実に 16:9 にする */
-.tgu-player:not(.is-fullscreen),
-.arashi-player:not(.is-fullscreen) {
+/* 1. 通常表示時（全画面前）を確実に 16:9 にする */
+.tgu-player:not(.is-fullscreen) {
   position: relative !important;
   width: 100% !important;
   aspect-ratio: 16 / 9 !important;
@@ -114,8 +113,7 @@
   overflow: hidden !important;
 }
 
-.tgu-player:not(.is-fullscreen) video,
-.arashi-player:not(.is-fullscreen) video {
+.tgu-player:not(.is-fullscreen) video {
   position: absolute !important;
   inset: 0 !important;
   width: 100% !important;
@@ -124,8 +122,7 @@
 }
 
 /* 2. 全画面表示の共通ベース */
-.tgu-player.is-fullscreen,
-.arashi-player.is-fullscreen {
+.tgu-player.is-fullscreen {
   position: fixed !important;
   top: 0 !important;
   left: 0 !important;
@@ -145,8 +142,7 @@
 }
 
 /* スマホ縦持ち時に強制90度回転（横画面全画面） */
-html body .tgu-player.is-fullscreen.is-portrait-fs,
-html body .arashi-player.is-fullscreen.is-portrait-fs {
+html body .tgu-player.is-fullscreen.is-portrait-fs {
   top: 50% !important;
   left: 50% !important;
   width: 100dvh !important;
@@ -156,8 +152,7 @@ html body .arashi-player.is-fullscreen.is-portrait-fs {
 }
 
 /* 全画面中の動画本体 */
-.tgu-player.is-fullscreen video,
-.arashi-player.is-fullscreen video {
+.tgu-player.is-fullscreen video {
   position: relative !important;
   width: 100% !important;
   height: 100% !important;

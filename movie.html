@@ -48,6 +48,25 @@
     .tgu-player video::-webkit-media-controls-panel,
     .tgu-player video::-webkit-media-controls-play-button,
     .tgu-player video::-webkit-media-controls-start-playback-button { display: none !important; -webkit-appearance: none !important; opacity: 0 !important; pointer-events: none !important; }
+  /* 横向き・全画面時のスタイル */
+.tgu-player.is-fullscreen {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 100vw !important;
+  width: 100dvw !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  max-width: none !important;
+  margin: 0 !important;
+  border-radius: 0 !important;
+  aspect-ratio: auto !important;
+  background: #000 !important;
+  z-index: 99999 !important;
+}
+body.tgu-no-scroll {
+  overflow: hidden !important;
+}
 </style>
 </head>
 <body>

@@ -161,6 +161,24 @@ html body .tgu-player.is-fullscreen.is-portrait-fs {
   object-fit: contain !important;
   margin: auto !important;
 }
+    /* 松井英光ゼミ：下のコントロールバー（バナー）のふわっとフェードアウト */
+.tgu-controls-bar {
+  opacity: 1 !important;
+  visibility: visible !important;
+  transition: opacity 0.45s ease, visibility 0.45s ease !important;
+}
+
+.tgu-player.is-playing .tgu-controls-bar {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+.tgu-controls-bar:hover {
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+}
 </style>
 </head>
 <body>
@@ -257,7 +275,7 @@ html body .tgu-player.is-fullscreen.is-portrait-fs {
   <p class="copyright">&copy; 2026 Echo Seminar All Rights Reserved.</p>
 </footer>
     <div class="tgu-blackout" aria-hidden="true"></div>
-      <script>
+       <script>
     (function () {
       const wraps = [], videos = [];
       let timer = null, active = null, holder = null, entering = false;
@@ -286,7 +304,7 @@ html body .tgu-player.is-fullscreen.is-portrait-fs {
         const vw = vv ? Math.round(vv.width) : window.innerWidth, vh = vv ? Math.round(vv.height) : window.innerHeight;
         const isP = vh > vw, sW = isP ? vh : vw, sH = isP ? vw : vh;
         const v = active.querySelector('video');
-        const tr = anim ? 'transform 0.4s cubic-bezier(0.22,1,0.36,1), width 0.4s cubic-bezier(0.22,1,0.36,1), height 0.4s cubic-bezier(0.22,1,0.36,1)' : 'none';
+        const tr = anim ? 'transform 0.65s cubic-bezier(0.34, 1.15, 0.64, 1), width 0.65s cubic-bezier(0.22, 1, 0.36, 1), height 0.65s cubic-bezier(0.22, 1, 0.36, 1)' : 'none';
 
         setP(active, {
           position: 'fixed', margin: '0', padding: '0', 'border-radius': '0', background: '#000',
@@ -340,8 +358,8 @@ html body .tgu-player.is-fullscreen.is-portrait-fs {
         if (v) setP(v, { position: 'relative', inset: 'auto', width: `${stW}px`, height: `${stH}px`, 'max-width': 'none', 'max-height': 'none', 'object-fit': 'cover', margin: 'auto', transition: 'none' });
 
         requestAnimationFrame(() => requestAnimationFrame(() => applyStyle(true)));
-        setTimeout(() => applyStyle(false), 450);
-        setTimeout(() => { applyStyle(false); entering = false; }, 600);
+        setTimeout(() => applyStyle(false), 700);
+        setTimeout(() => { applyStyle(false); entering = false; }, 850);
       };
             const exitFS = () => {
         if (!active) return;

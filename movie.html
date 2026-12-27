@@ -260,7 +260,7 @@ html body .tgu-player.is-fullscreen.is-portrait-fs {
       <script>
     (function () {
       const wraps = [], videos = [];
-      let timer = null, active = null, last = null, lockSync = false;
+      let timer = null, active = null, last = null, holder = null;
 
       const blackoutOn = (ms = 0) => {
         document.body.classList.add('is-blackout');
@@ -280,11 +280,49 @@ html body .tgu-player.is-fullscreen.is-portrait-fs {
       document.addEventListener('keydown', (e) => {
         if (e.key === 'PrintScreen' || (e.metaKey && e.shiftKey)) blackoutOn(1500);
       });
-            let holder = null;
+
+      const applyLandscapeStyle = () => {
+        if (!active) return;
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        const isPortrait = vh > vw;
+
+        active.style.setProperty('position', 'fixed', 'important');
+        active.style.setProperty('margin', '0', 'important');
+        active.style.setProperty('padding', '0', 'important');
+        active.style.setProperty('border-radius', '0', 'important');
+        active.style.setProperty('background', '#000', 'important');
+        active.style.setProperty('z-index', '2147483647', 'important');
+        active.style.setProperty('aspect-ratio', 'auto', 'important');
+        active.style.setProperty('max-width', 'none', 'important');
+        active.style.setProperty('max-height', 'none', 'important');
+
+        if (isPortrait) {
+          active.classList.add('is-portrait-fs');
+          active.style.setProperty('top', '50%', 'important');
+          active.style.setProperty('left', '50%', 'important');
+          active.style.setProperty('width', `${vh}px`, 'important');
+          active.style.setProperty('height', `${vw}px`, 'important');
+          active.style.setProperty('transform', 'translate(-50%, -50%) rotate(90deg)', 'important');
+          active.style.setProperty('transform-origin', 'center center', 'important');
+        } else {
+          active.classList.remove('is-portrait-fs');
+          active.style.setProperty('top', '0', 'important');
+          active.style.setProperty('left', '0', 'important');
+          active.style.setProperty('width', `${vw}px`, 'important');
+          active.style.setProperty('height', `${vh}px`, 'important');
+          active.style.setProperty('transform', 'none', 'important');
+        }
+      };
+
+      const clearInlineStyle = (el) => {
+        ['position', 'top', 'left', 'width', 'height', 'margin', 'padding', 'border-radius', 'background', 'z-index', 'aspect-ratio', 'max-width', 'max-height', 'transform', 'transform-origin'].forEach((prop) => {
+          el.style.removeProperty(prop);
+        });
+      };
 
       const enterFS = (w) => {
         if (!w || active === w) return;
-        lockSync = true;
         if (active && active !== w) exitFS();
         holder = document.createComment('tgu-holder');
         w.parentNode.insertBefore(holder, w);
@@ -292,13 +330,13 @@ html body .tgu-player.is-fullscreen.is-portrait-fs {
         w.classList.add('is-fullscreen');
         document.body.classList.add('tgu-no-scroll');
         active = w;
-        setTimeout(() => { lockSync = false; }, 600);
+        applyLandscapeStyle();
       };
 
       const exitFS = () => {
         if (!active) return;
-        lockSync = true;
-        active.classList.remove('is-fullscreen');
+        active.classList.remove('is-fullscreen', 'is-portrait-fs');
+        clearInlineStyle(active);
         document.body.classList.remove('tgu-no-scroll');
         if (holder && holder.parentNode) {
           holder.parentNode.insertBefore(active, holder);
@@ -307,8 +345,10 @@ html body .tgu-player.is-fullscreen.is-portrait-fs {
         holder = null;
         active = null;
         if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-        setTimeout(() => { lockSync = false; }, 400);
       };
+
+      window.addEventListener('resize', applyLandscapeStyle);
+      window.addEventListener('orientationchange', () => setTimeout(applyLandscapeStyle, 100));
 
       const fmt = (sec) => {
         if (!Number.isFinite(sec) || sec < 0) return '-0:00';
@@ -322,6 +362,10 @@ html body .tgu-player.is-fullscreen.is-portrait-fs {
       const icoFs = '<svg viewBox="0 0 24 24"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>';
 
       document.querySelectorAll('video').forEach((v) => {
+        v.setAttribute('playsinline', '');
+        v.setAttribute('webkit-playsinline', '');
+        v.removeAttribute('controls');
+
         let w = v.closest('.tgu-player, .custom-video-player') || v.parentElement;
         if (!w || w === document.body) {
           w = document.createElement('div');
@@ -329,7 +373,6 @@ html body .tgu-player.is-fullscreen.is-portrait-fs {
           w.appendChild(v);
         }
         w.className = 'tgu-player';
-        v.removeAttribute('controls');
         Array.from(w.children).forEach((el) => { if (el !== v) el.remove(); });
 
         const cBtn = document.createElement('button');
@@ -370,26 +413,23 @@ html body .tgu-player.is-fullscreen.is-portrait-fs {
         v.addEventListener('click', () => { last = w; if (!v.paused) { v.pause(); w.classList.remove('is-playing'); } else toggle(); });
         mBtn.addEventListener('click', (e) => { e.stopPropagation(); v.muted = !v.muted; mBtn.style.opacity = v.muted ? '0.5' : '1'; });
 
-        const seek = (x) => {
+        const seek = (pos) => {
           const r = sWrap.getBoundingClientRect();
           if (!r.width || !Number.isFinite(v.duration)) return;
-          const isRotated = w.classList.contains('is-fullscreen') && window.innerHeight > window.innerWidth;
-          const ratio = isRotated ? (x - r.top) / r.height : (x - r.left) / r.width;
+          const isRotated = w.classList.contains('is-portrait-fs');
+          const ratio = isRotated ? (pos - r.top) / r.height : (pos - r.left) / r.width;
           v.currentTime = Math.min(1, Math.max(0, ratio)) * v.duration;
           syncSeek();
         };
         let drag = false;
-        sWrap.addEventListener('pointerdown', (e) => { e.stopPropagation(); drag = true; sWrap.setPointerCapture(e.pointerId); seek(w.classList.contains('is-fullscreen') && window.innerHeight > window.innerWidth ? e.clientY : e.clientX); });
-        sWrap.addEventListener('pointermove', (e) => { if (drag) seek(w.classList.contains('is-fullscreen') && window.innerHeight > window.innerWidth ? e.clientY : e.clientX); });
+        sWrap.addEventListener('pointerdown', (e) => { e.stopPropagation(); drag = true; sWrap.setPointerCapture(e.pointerId); seek(w.classList.contains('is-portrait-fs') ? e.clientY : e.clientX); });
+        sWrap.addEventListener('pointermove', (e) => { if (drag) seek(w.classList.contains('is-portrait-fs') ? e.clientY : e.clientX); });
         sWrap.addEventListener('pointerup', () => { drag = false; });
 
         fBtn.addEventListener('click', (e) => {
           e.stopPropagation(); last = w;
-          if (w.classList.contains('is-fullscreen')) {
-            exitFS();
-          } else {
-            enterFS(w);
-          }
+          if (w.classList.contains('is-fullscreen')) exitFS();
+          else enterFS(w);
         });
 
         ['play', 'playing', 'pause', 'ended'].forEach((ev) => v.addEventListener(ev, syncPlay));

@@ -7,20 +7,28 @@
 <link rel="icon" href="https://res.cloudinary.com/b1q6fpjt/image/upload/v1798165577/%E6%9D%BE%E4%BA%95%E8%8B%B1%E5%85%89%E3%82%BC%E3%83%9F.png" type="image/png">
 <link rel="apple-touch-icon" href="https://res.cloudinary.com/b1q6fpjt/image/upload/v1798165577/%E6%9D%BE%E4%BA%95%E8%8B%B1%E5%85%89%E3%82%BC%E3%83%9F.png">
 <link rel="stylesheet" href="style.css">
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MOVIE | 東洋学園大学 松井英光ゼミ</title>
+<link rel="icon" href="https://cloudinary.com" type="image/png">
+<link rel="apple-touch-icon" href="https://cloudinary.com">
+<link rel="stylesheet" href="style.css">
 <style>
 .tgu-movie-section { max-width: 800px !important; margin: 40px auto !important; padding: 0 16px !important; }
-.tgu-movie-item { margin-bottom: 48px !important; }
-.tgu-movie-title { color: #000 !important; font-size: 1.25rem !important; font-weight: 700 !important; text-align: center !important; margin-bottom: 14px !important; }
+.tgu-movie-item { margin-bottom: 52px !important; }
+.tgu-movie-title { color: #111 !important; font-size: 1.35rem !important; font-weight: 400 !important; letter-spacing: 0.03em !important; text-align: center !important; margin-bottom: 18px !important; }
 .tgu-hashtags { text-align: center !important; margin-top: 12px !important; }
 .tgu-hashtag { color: #1d9bf0 !important; text-decoration: none !important; font-weight: 600 !important; font-size: 0.95rem !important; margin: 0 6px !important; display: inline-block !important; }
 .tgu-hashtag:hover { text-decoration: underline !important; }
-div.tgu-player { position: relative !important; width: 100% !important; aspect-ratio: 16 / 9 !important; background: #000 !important; overflow: hidden !important; border-radius: 0 !important; user-select: none !important; -webkit-user-select: none !important; }
-div.tgu-player video { position: absolute !important; top: 0 !important; left: 0 !important; width: 100% !important; height: 100% !important; display: block !important; object-fit: contain !important; pointer-events: auto !important; }
+div.tgu-player { position: relative !important; width: 100% !important; aspect-ratio: 16 / 9 !important; background: #000 !important; overflow: hidden !important; border-radius: 0 !important; user-select: none !important; -webkit-user-select: none !important; -webkit-touch-callout: none !important; }
+div.tgu-player video { position: absolute !important; top: 0 !important; left: 0 !important; width: 100% !important; height: 100% !important; display: block !important; object-fit: contain !important; pointer-events: auto !important; z-index: 1 !important; }
 div.tgu-player button.tgu-center-btn { position: absolute !important; top: 50% !important; left: 50% !important; transform: translate(-50%, -50%) !important; width: 68px !important; height: 48px !important; background: rgba(0,0,0,.65) !important; border: none !important; border-radius: 12px !important; display: flex !important; align-items: center !important; justify-content: center !important; cursor: pointer !important; z-index: 20 !important; padding: 0 !important; }
 div.tgu-player button.tgu-center-btn svg { width: 32px !important; height: 32px !important; fill: #fff !important; display: block !important; }
 div.tgu-player div.tgu-controls-bar { position: absolute !important; bottom: 0 !important; left: 0 !important; right: 0 !important; width: 100% !important; height: 48px !important; padding: 0 16px !important; box-sizing: border-box !important; background: rgba(45,45,45,.78) !important; backdrop-filter: blur(4px) !important; -webkit-backdrop-filter: blur(4px) !important; display: flex !important; align-items: center !important; gap: 14px !important; z-index: 30 !important; }
 
-/* 再生中は中央再生ボタン・下部バーともに確実に非表示 */
+/* 再生開始で中央再生ボタン・下部再生バーの両方を即座に消去 */
 div.tgu-player.is-playing button.tgu-center-btn,
 div.tgu-player.is-playing div.tgu-controls-bar,
 div.tgu-player.is-playing .tgu-center-btn,
@@ -30,6 +38,11 @@ div.tgu-player.is-playing .tgu-controls-bar {
   visibility: hidden !important;
   pointer-events: none !important;
 }
+
+/* 録画・バックグラウンド検知時の黒画面遮断 */
+.tgu-blackout { position: fixed !important; inset: 0 !important; background: #000 !important; z-index: 2147483647 !important; display: none !important; }
+body.is-blackout .tgu-blackout { display: block !important; }
+body.is-blackout video { opacity: 0 !important; visibility: hidden !important; }
 
 .tgu-ctrl-btn { background: transparent !important; border: none !important; padding: 4px !important; width: 32px !important; height: 32px !important; display: flex !important; align-items: center !important; justify-content: center !important; cursor: pointer !important; flex-shrink: 0 !important; }
 .tgu-ctrl-btn svg { width: 22px !important; height: 22px !important; fill: #fff !important; }
@@ -48,7 +61,7 @@ body.no-scroll { overflow: hidden !important; }
 .tgu-player video::-webkit-media-controls-panel,
 .tgu-player video::-webkit-media-controls-play-button,
 .tgu-player video::-webkit-media-controls-start-playback-button { display: none !important; -webkit-appearance: none !important; opacity: 0 !important; pointer-events: none !important; }
-</style>
+  </style>
 </head>
 <body>
 
@@ -150,179 +163,84 @@ body.no-scroll { overflow: hidden !important; }
     return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
   };
   const isMP = () => window.innerHeight > window.innerWidth;
+  const setBlackout = on => {
+    if (on) {
+      document.body.classList.add('is-blackout');
+      document.querySelectorAll('video').forEach(v => { if (!v.paused) v.pause(); });
+    } else {
+      document.body.classList.remove('is-blackout');
+    }
+  };
+  document.addEventListener('visibilitychange', () => setBlackout(document.hidden));
+  window.addEventListener('blur', () => setBlackout(true));
+  window.addEventListener('focus', () => setBlackout(false));
+  window.addEventListener('keyup', e => { if (e.key === 'PrintScreen') { setBlackout(true); setTimeout(() => setBlackout(false), 1500); } });
 
   document.querySelectorAll('[data-tgu-player]').forEach(p => {
-    const v = p.querySelector('video');
-    const cb = p.querySelector('.tgu-center-btn');
-    const bar = p.querySelector('.tgu-controls-bar');
-    const pp = p.querySelector('.btn-play-pause');
-    const ip = pp.querySelector('.icon-play');
-    const ipa = pp.querySelector('.icon-pause');
-    const mb = p.querySelector('.btn-mute');
-    const iv = mb.querySelector('.icon-vol');
-    const im = mb.querySelector('.icon-mute');
-    const sw = p.querySelector('.tgu-seek-wrapper');
-    const sp = p.querySelector('.tgu-seek-progress');
-    const st = p.querySelector('.tgu-seek-thumb');
-    const tr = p.querySelector('.tgu-time-remaining');
-    const fb = p.querySelector('.btn-fullscreen');
-    const fe = fb.querySelector('.icon-fs-enter');
-    const fx = fb.querySelector('.icon-fs-exit');
-
+    const v = p.querySelector('video'), cb = p.querySelector('.tgu-center-btn'), bar = p.querySelector('.tgu-controls-bar'),
+          pp = p.querySelector('.btn-play-pause'), ip = pp.querySelector('.icon-play'), ipa = pp.querySelector('.icon-pause'),
+          mb = p.querySelector('.btn-mute'), iv = mb.querySelector('.icon-vol'), im = mb.querySelector('.icon-mute'),
+          sw = p.querySelector('.tgu-seek-wrapper'), sp = p.querySelector('.tgu-seek-progress'), st = p.querySelector('.tgu-seek-thumb'),
+          tr = p.querySelector('.tgu-time-remaining'), fb = p.querySelector('.btn-fullscreen'), fe = fb.querySelector('.icon-fs-enter'), fx = fb.querySelector('.icon-fs-exit');
     let sk = false;
 
-    const hideUI = () => {
-      p.classList.add('is-playing');
-      cb.style.setProperty('display', 'none', 'important');
-      bar.style.setProperty('display', 'none', 'important');
-    };
-
-    const showUI = () => {
-      p.classList.remove('is-playing');
-      cb.style.setProperty('display', 'flex', 'important');
-      bar.style.setProperty('display', 'flex', 'important');
-    };
-
-    const up = () => {
-      if (v.paused) {
-        ip.style.display = 'block';
-        ipa.style.display = 'none';
-        showUI();
-      } else {
-        ip.style.display = 'none';
-        ipa.style.display = 'block';
-        hideUI();
-      }
-    };
-
-    const uf = f => {
-      fe.style.display = f ? 'none' : 'block';
-      fx.style.display = f ? 'block' : 'none';
-    };
+    const hideUI = () => { p.classList.add('is-playing'); cb.style.setProperty('display', 'none', 'important'); bar.style.setProperty('display', 'none', 'important'); };
+    const showUI = () => { p.classList.remove('is-playing'); cb.style.setProperty('display', 'flex', 'important'); bar.style.setProperty('display', 'flex', 'important'); };
+    const up = () => { if (v.paused) { ip.style.display = 'block'; ipa.style.display = 'none'; showUI(); } else { ip.style.display = 'none'; ipa.style.display = 'block'; hideUI(); } };
+    const uf = f => { fe.style.display = f ? 'none' : 'block'; fx.style.display = f ? 'block' : 'none'; };
 
     const el = () => {
-      p.classList.add('force-landscape');
-      document.body.classList.add('no-scroll');
-      uf(true);
+      p.classList.add('force-landscape'); document.body.classList.add('no-scroll'); uf(true);
       const reqFs = p.requestFullscreen || p.webkitRequestFullscreen;
-      if (reqFs && !document.fullscreenElement && !document.webkitFullscreenElement) {
-        try {
-          const pr = reqFs.call(p);
-          if (pr && pr.catch) pr.catch(() => {});
-        } catch (e) {}
-      }
-      if (screen.orientation && screen.orientation.lock) {
-        try { screen.orientation.lock('landscape').catch(() => {}); } catch (e) {}
-      }
+      if (reqFs && !document.fullscreenElement && !document.webkitFullscreenElement) { try { const pr = reqFs.call(p); if (pr && pr.catch) pr.catch(() => {}); } catch (e) {} }
+      if (screen.orientation && screen.orientation.lock) { try { screen.orientation.lock('landscape').catch(() => {}); } catch (e) {} }
     };
-
     const xl = () => {
-      p.classList.remove('force-landscape');
-      document.body.classList.remove('no-scroll');
-      uf(false);
-      if (screen.orientation && screen.orientation.unlock) {
-        try { screen.orientation.unlock(); } catch (e) {}
-      }
+      p.classList.remove('force-landscape'); document.body.classList.remove('no-scroll'); uf(false);
+      if (screen.orientation && screen.orientation.unlock) { try { screen.orientation.unlock(); } catch (e) {} }
       const exitFs = document.exitFullscreen || document.webkitExitFullscreen;
-      if (exitFs && (document.fullscreenElement || document.webkitFullscreenElement)) {
-        try {
-          const pr = exitFs.call(document);
-          if (pr && pr.catch) pr.catch(() => {});
-        } catch (e) {}
-      }
+      if (exitFs && (document.fullscreenElement || document.webkitFullscreenElement)) { try { const pr = exitFs.call(document); if (pr && pr.catch) pr.catch(() => {}); } catch (e) {} }
     };
 
     const tp = () => {
-      document.querySelectorAll('[data-tgu-player] video').forEach(o => {
-        if (o !== v && !o.paused) o.pause();
-      });
+      document.querySelectorAll('[data-tgu-player] video').forEach(o => { if (o !== v && !o.paused) o.pause(); });
       if (v.paused) {
-        hideUI();
-        if (!p.classList.contains('force-landscape')) el();
         const playPromise = v.play();
-        if (playPromise && playPromise.catch) {
-          playPromise.catch(() => { showUI(); });
-        }
-      } else {
-        v.pause();
-      }
+        if (playPromise !== undefined) {
+          playPromise.then(() => { hideUI(); if (!p.classList.contains('force-landscape')) el(); }).catch(() => { showUI(); });
+        } else { hideUI(); if (!p.classList.contains('force-landscape')) el(); }
+      } else { v.pause(); }
     };
 
     cb.onclick = e => { e.stopPropagation(); tp(); };
     pp.onclick = e => { e.stopPropagation(); tp(); };
     v.onclick = e => { e.stopPropagation(); tp(); };
-
-    mb.onclick = e => {
-      e.stopPropagation();
-      v.muted = !v.muted;
-      iv.style.display = v.muted ? 'none' : 'block';
-      im.style.display = v.muted ? 'block' : 'none';
-    };
+    mb.onclick = e => { e.stopPropagation(); v.muted = !v.muted; iv.style.display = v.muted ? 'none' : 'block'; im.style.display = v.muted ? 'block' : 'none'; };
 
     const ut = () => {
       if (!v.duration) return;
       const pct = Math.min(100, Math.max(0, (v.currentTime / v.duration) * 100));
-      sp.style.width = `${pct}%`;
-      st.style.left = `${pct}%`;
-      tr.textContent = `-${fmt(v.duration - v.currentTime)}`;
+      sp.style.width = `${pct}%`; st.style.left = `${pct}%`; tr.textContent = `-${fmt(v.duration - v.currentTime)}`;
     };
-
-    v.onloadedmetadata = () => {
-      if (v.duration) tr.textContent = `-${fmt(v.duration)}`;
-    };
+    v.onloadedmetadata = () => { if (v.duration) tr.textContent = `-${fmt(v.duration)}`; };
     v.ontimeupdate = ut;
 
     const spc = (x, y) => {
       if (!v.duration) return;
       const r = sw.getBoundingClientRect();
-      const ratio = Math.min(1, Math.max(0,
-        p.classList.contains('force-landscape') && isMP()
-          ? (y - r.top) / r.height
-          : (x - r.left) / r.width
-      ));
-      v.currentTime = ratio * v.duration;
-      ut();
+      const ratio = Math.min(1, Math.max(0, p.classList.contains('force-landscape') && isMP() ? (y - r.top) / r.height : (x - r.left) / r.width));
+      v.currentTime = ratio * v.duration; ut();
     };
-
-    sw.onpointerdown = e => {
-      e.stopPropagation();
-      sk = true;
-      sw.setPointerCapture(e.pointerId);
-      spc(e.clientX, e.clientY);
-    };
+    sw.onpointerdown = e => { e.stopPropagation(); sk = true; sw.setPointerCapture(e.pointerId); spc(e.clientX, e.clientY); };
     sw.onpointermove = e => { if (sk) spc(e.clientX, e.clientY); };
-    sw.onpointerup = e => {
-      if (sk) {
-        sk = false;
-        sw.releasePointerCapture(e.pointerId);
-      }
-    };
+    sw.onpointerup = e => { if (sk) { sk = false; sw.releasePointerCapture(e.pointerId); } };
 
-    fb.onclick = e => {
-      e.stopPropagation();
-      if (p.classList.contains('force-landscape') || document.fullscreenElement || document.webkitFullscreenElement) {
-        xl();
-      } else {
-        el();
-      }
-    };
-
-    const onFsChange = () => {
-      if (!document.fullscreenElement && !document.webkitFullscreenElement && p.classList.contains('force-landscape')) {
-        if (isMP()) {
-          p.classList.remove('force-landscape');
-          document.body.classList.remove('no-scroll');
-          uf(false);
-        }
-      }
-    };
+    fb.onclick = e => { e.stopPropagation(); if (p.classList.contains('force-landscape') || document.fullscreenElement || document.webkitFullscreenElement) xl(); else el(); };
+    const onFsChange = () => { if (!document.fullscreenElement && !document.webkitFullscreenElement && p.classList.contains('force-landscape') && isMP()) { p.classList.remove('force-landscape'); document.body.classList.remove('no-scroll'); uf(false); } };
     document.addEventListener('fullscreenchange', onFsChange);
     document.addEventListener('webkitfullscreenchange', onFsChange);
 
-    v.onplay = up;
-    v.onplaying = hideUI;
-    v.onpause = up;
-    v.onended = up;
+    v.onplay = up; v.onplaying = hideUI; v.onpause = up; v.onended = up;
   });
 })();
 </script>

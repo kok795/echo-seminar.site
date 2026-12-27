@@ -182,16 +182,39 @@ body.is-blackout .tgu-blackout {
 }
 
 @media (orientation: landscape) {
+ .tgu-player.is-landscape-fs {
+  position: fixed !important;
+  top: 50% !important;
+  left: 50% !important;
+  width: 100vh !important;
+  width: 100dvh !important;
+  height: 100vw !important;
+  height: 100dvw !important;
+  max-width: none !important;
+  max-height: none !important;
+  transform: translate(-50%, -50%) rotate(90deg) !important;
+  z-index: 99999 !important;
+  background: #000 !important;
+}
+@media (orientation: landscape) {
   .tgu-player.is-landscape-fs {
-    position: fixed !important;
-    inset: 0 !important;
     width: 100vw !important;
+    width: 100dvw !important;
     height: 100vh !important;
-    max-width: none !important;
-    max-height: none !important;
-    transform: none !important;
-    z-index: 99999 !important;
+    height: 100dvh !important;
+    transform: translate(-50%, -50%) rotate(0deg) !important;
   }
+}
+.tgu-blackout {
+  position: fixed;
+  inset: 0;
+  background: #000;
+  z-index: 100000;
+  display: none;
+  pointer-events: none;
+}
+body.is-blackout .tgu-blackout {
+  display: block;
 }
 </style>
 </head>
@@ -289,139 +312,212 @@ body.is-blackout .tgu-blackout {
   <p class="copyright">&copy; 2026 Echo Seminar All Rights Reserved.</p>
 </footer>
     <div class="tgu-blackout" aria-hidden="true"></div>
-   <script>
+  <script>
 (() => {
   const players = [];
-  let boTimer = null;
-  if (!document.querySelector(".tgu-blackout")) {
-    document.body.prepend(Object.assign(document.createElement("div"), { className: "tgu-blackout", ariaHidden: "true" }));
-  }
-  const fmt = (s) => {
-    if (!Number.isFinite(s) || s < 0) return "0:00";
-    const t = Math.floor(s);
-    return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`;
+  const blackoutEl = document.querySelector('.tgu-blackout');
+  let activePlayer = null;
+
+  const formatRemaining = (sec) => {
+    if (!Number.isFinite(sec) || sec < 0) return '-00:00';
+    const s = Math.floor(sec);
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return `-${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
   };
-  const setBlackout = (on, ms = 0) => {
-    clearTimeout(boTimer);
-    document.body.classList.toggle("is-blackout", on);
-    players.forEach(({ root, video }) => {
-      root.classList.toggle("is-blackout", on);
-      if (on && !video.paused) video.pause();
-    });
-    if (on && ms > 0) {
-      boTimer = setTimeout(() => { if (document.hasFocus() && !document.hidden) setBlackout(false); }, ms);
-    }
+
+  const setBlackout = (active) => {
+    document.body.classList.toggle('is-blackout', active);
+    players.forEach((p) => p.wrap.classList.toggle('is-blackout', active));
+    if (blackoutEl) blackoutEl.style.display = active ? 'block' : 'none';
   };
-  if (navigator.mediaDevices?.getDisplayMedia) {
-    const orig = navigator.mediaDevices.getDisplayMedia.bind(navigator.mediaDevices);
-    navigator.mediaDevices.getDisplayMedia = (...a) => { setBlackout(true, 5000); return orig(...a); };
-  }
-  const svgPlay = `<svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg>`;
-  const svgPause = `<svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>`;
-  const svgMute = `<svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M16.5 12A4.5 4.5 0 0 0 14 7.97v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51A8.796 8.796 0 0 0 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06a8.99 8.99 0 0 0 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/></svg>`;
-  const svgVol = `<svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>`;
-  const svgFs = `<svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>`;
 
-  document.querySelectorAll(".tgu-player, .custom-video-player").forEach((wrap) => {
-    const video = wrap.querySelector("video");
-    if (!video) return;
-    video.removeAttribute("controls");
-    video.setAttribute("controlsList", "nodownload noplaybackrate noremoteplayback");
-    video.setAttribute("disablePictureInPicture", "");
-    video.setAttribute("oncontextmenu", "return false;");
-    wrap.classList.add("tgu-player");
-
-    let shield = wrap.querySelector(".blackout-shield") || Object.assign(document.createElement("div"), { className: "blackout-shield" });
-    let centerBtn = wrap.querySelector(".center-play-btn") || Object.assign(document.createElement("button"), { type: "button", className: "center-play-btn", innerHTML: `<svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg>` });
-    let bar = wrap.querySelector(".control-bar");
-    let playBtn, muteBtn, seekBar, remaining, fsBtn;
-
-    if (!bar) {
-      bar = Object.assign(document.createElement("div"), { className: "control-bar" });
-      playBtn = Object.assign(document.createElement("button"), { type: "button", className: "ctrl-btn", innerHTML: svgPlay });
-      muteBtn = Object.assign(document.createElement("button"), { type: "button", className: "ctrl-btn", innerHTML: svgVol });
-      const seekWrap = Object.assign(document.createElement("div"), { className: "seek-wrap" });
-      seekBar = Object.assign(document.createElement("input"), { type: "range", className: "seek-bar", min: "0", max: "1000", value: "0" });
-      remaining = Object.assign(document.createElement("span"), { className: "time-remaining", textContent: "-0:00" });
-      fsBtn = Object.assign(document.createElement("button"), { type: "button", className: "ctrl-btn", innerHTML: svgFs });
-      seekWrap.appendChild(seekBar);
-      bar.append(playBtn, muteBtn, seekWrap, remaining, fsBtn);
-      wrap.append(centerBtn, bar);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      players.forEach((p) => p.video.pause());
+      setBlackout(true);
     } else {
-      playBtn = bar.querySelector(".play-btn") || bar.querySelectorAll(".ctrl-btn")[0];
-      muteBtn = bar.querySelector(".mute-btn") || bar.querySelectorAll(".ctrl-btn")[1];
-      seekBar = bar.querySelector(".seek-bar");
-      remaining = bar.querySelector(".time-remaining");
-      fsBtn = bar.querySelector(".fs-btn") || bar.querySelectorAll(".ctrl-btn")[bar.querySelectorAll(".ctrl-btn").length - 1];
+      setBlackout(false);
     }
-    if (!wrap.contains(shield)) wrap.appendChild(shield);
+  });
 
-    let seeking = false, active = false;
-    const sync = () => {
-      const playing = !video.paused && !video.ended;
-      wrap.classList.toggle("is-playing", playing);
-      if (playBtn) playBtn.innerHTML = playing ? svgPause : svgPlay;
-      if (muteBtn) muteBtn.innerHTML = video.muted ? svgMute : svgVol;
-      if (!seeking && video.duration && seekBar) seekBar.value = String(Math.round((video.currentTime / video.duration) * 1000));
-      if (remaining) remaining.textContent = `-${fmt(Number.isFinite(video.duration) ? Math.max(0, video.duration - video.currentTime) : 0)}`;
-    };
-    const togglePlay = () => {
-      if (!document.hasFocus() || document.hidden) return;
-      players.forEach(({ video: v }) => { if (v !== video && !v.paused) v.pause(); });
-      if (video.paused) { active = true; video.play().catch(() => {}); } else video.pause();
-    };
-    const toggleFs = async (force) => {
-      const next = typeof force === "boolean" ? force : !wrap.classList.contains("is-landscape-fs");
-      wrap.classList.toggle("is-landscape-fs", next);
-      try {
-        if (next && wrap.requestFullscreen) {
+  window.addEventListener('blur', () => setBlackout(true));
+  window.addEventListener('focus', () => setBlackout(false));
+
+  const isTouchDevice = () =>
+    window.matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
+
+  document.querySelectorAll('.tgu-player, .tgu-video-wrap').forEach((wrap) => {
+    if (wrap.dataset.tguInit) return;
+    const video = wrap.querySelector('video');
+    if (!video) return;
+
+    wrap.dataset.tguInit = '1';
+    wrap.classList.add('tgu-player');
+    video.controls = false;
+    video.setAttribute('controlsList', 'nodownload noplaybackrate');
+    video.disablePictureInPicture = true;
+
+    const placeholder = document.createComment('tgu-player-slot');
+    let isDetached = false;
+
+    const enterLandscapeFs = async () => {
+      activePlayer = playerObj;
+      if (!isDetached && wrap.parentNode) {
+        wrap.parentNode.insertBefore(placeholder, wrap);
+        document.body.appendChild(wrap);
+        isDetached = true;
+      }
+      wrap.classList.add('is-landscape-fs');
+      document.documentElement.style.overflow = 'hidden';
+      document.body.style.overflow = 'hidden';
+
+      if (!isTouchDevice() && wrap.requestFullscreen && !document.fullscreenElement) {
+        try {
           await wrap.requestFullscreen();
-          await screen.orientation?.lock?.("landscape").catch(() => {});
-        } else if (!next && document.fullscreenElement) {
-          await document.exitFullscreen().catch(() => {});
-        }
-      } catch (_) {}
+        } catch (_) {}
+      }
     };
 
-    centerBtn.onclick = (e) => { e.stopPropagation(); togglePlay(); };
-    if (playBtn) playBtn.onclick = (e) => { e.stopPropagation(); togglePlay(); };
-    if (muteBtn) muteBtn.onclick = (e) => { e.stopPropagation(); video.muted = !video.muted; sync(); };
-    wrap.onclick = () => video.paused ? togglePlay() : video.pause();
-    if (seekBar) {
-      seekBar.onpointerdown = (e) => { e.stopPropagation(); seeking = true; };
-      seekBar.oninput = (e) => { e.stopPropagation(); if (video.duration) { video.currentTime = (Number(seekBar.value) / 1000) * video.duration; sync(); } };
-      seekBar.onpointerup = seekBar.onchange = () => { seeking = false; sync(); };
+    const exitLandscapeFs = async () => {
+      wrap.classList.remove('is-landscape-fs');
+      if (isDetached && placeholder.parentNode) {
+        placeholder.parentNode.insertBefore(wrap, placeholder);
+        placeholder.parentNode.removeChild(placeholder);
+        isDetached = false;
+      }
+      document.documentElement.style.overflow = '';
+      document.body.style.overflow = '';
+
+      if (document.fullscreenElement && document.exitFullscreen) {
+        await document.exitFullscreen().catch(() => {});
+      }
+      if (activePlayer === playerObj) activePlayer = null;
+    };
+
+    let shield = wrap.querySelector('.blackout-shield');
+    if (!shield) {
+      shield = document.createElement('div');
+      shield.className = 'blackout-shield';
+      wrap.appendChild(shield);
     }
-    if (fsBtn) fsBtn.onclick = (e) => { e.stopPropagation(); toggleFs(); };
-    ["play", "pause", "ended", "timeupdate", "loadedmetadata", "durationchange", "volumechange"].forEach((ev) => video.addEventListener(ev, sync));
 
-    players.push({
-      root: wrap, video,
-      onOrient: (isMobileLand) => { if (active && !video.paused) wrap.classList.toggle("is-landscape-fs", isMobileLand); }
+    let centerBtn = wrap.querySelector('.center-play-btn');
+    if (!centerBtn) {
+      centerBtn = document.createElement('button');
+      centerBtn.type = 'button';
+      centerBtn.className = 'center-play-btn';
+      centerBtn.setAttribute('aria-label', '再生');
+      centerBtn.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg>';
+      wrap.appendChild(centerBtn);
+    }
+
+    let bar = wrap.querySelector('.control-bar');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.className = 'control-bar';
+      bar.innerHTML = `
+        <button type="button" class="ctrl-btn play-btn" aria-label="再生/一時停止">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg>
+        </button>
+        <button type="button" class="ctrl-btn mute-btn" aria-label="消音">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg>
+        </button>
+        <div class="seek-wrap">
+          <input type="range" class="seek-bar" min="0" max="1000" value="0" step="1" aria-label="シーク">
+        </div>
+        <span class="time-remaining">-00:00</span>
+        <button type="button" class="ctrl-btn fs-btn" aria-label="横画面全画面">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+        </button>
+      `;
+      wrap.appendChild(bar);
+    }
+
+    const playBtn = bar.querySelector('.play-btn');
+    const muteBtn = bar.querySelector('.mute-btn');
+    const seekBar = bar.querySelector('.seek-bar');
+    const timeEl = bar.querySelector('.time-remaining');
+    const fsBtn = bar.querySelector('.fs-btn');
+
+    const syncPlayState = () => {
+      const playing = !video.paused && !video.ended;
+      wrap.classList.toggle('is-playing', playing);
+      playBtn.innerHTML = playing
+        ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>'
+        : '<svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg>';
+    };
+
+    const togglePlay = () => {
+      if (video.paused) {
+        players.forEach((p) => {
+          if (p.video !== video) {
+            p.video.pause();
+            p.exitLandscapeFs();
+          }
+        });
+        enterLandscapeFs();
+        video.play().catch(() => {});
+      } else {
+        video.pause();
+      }
+    };
+
+    centerBtn.addEventListener('click', (e) => { e.stopPropagation(); togglePlay(); });
+    playBtn.addEventListener('click', (e) => { e.stopPropagation(); togglePlay(); });
+    video.addEventListener('click', () => {
+      if (!video.paused) {
+        video.pause();
+      }
     });
-    sync();
+
+    muteBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      video.muted = !video.muted;
+      muteBtn.style.opacity = video.muted ? '0.5' : '1';
+    });
+
+    let seeking = false;
+    video.addEventListener('timeupdate', () => {
+      if (!seeking && video.duration) {
+        seekBar.value = String(Math.round((video.currentTime / video.duration) * 1000));
+      }
+      timeEl.textContent = formatRemaining((video.duration || 0) - video.currentTime);
+    });
+    seekBar.addEventListener('pointerdown', () => { seeking = true; });
+    seekBar.addEventListener('input', () => {
+      if (video.duration) {
+        video.currentTime = (Number(seekBar.value) / 1000) * video.duration;
+      }
+    });
+    const endSeek = () => { seeking = false; };
+    seekBar.addEventListener('pointerup', endSeek);
+    seekBar.addEventListener('change', endSeek);
+
+    fsBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (wrap.classList.contains('is-landscape-fs')) {
+        exitLandscapeFs();
+      } else {
+        enterLandscapeFs();
+      }
+    });
+
+    video.addEventListener('play', syncPlayState);
+    video.addEventListener('pause', syncPlayState);
+    video.addEventListener('ended', () => {
+      syncPlayState();
+      exitLandscapeFs();
+    });
+    syncPlayState();
+
+    const playerObj = { wrap, video, enterLandscapeFs, exitLandscapeFs };
+    players.push(playerObj);
   });
 
-  document.addEventListener("fullscreenchange", () => {
-    if (!document.fullscreenElement) players.forEach(({ root }) => root.classList.remove("is-landscape-fs"));
-  });
-  const onOrient = () => {
-    const isMobileLand = navigator.maxTouchPoints > 0 && Math.min(window.innerWidth, window.innerHeight) <= 900 && window.matchMedia("(orientation: landscape)").matches;
-    players.forEach((p) => p.onOrient(isMobileLand));
-  };
-  window.addEventListener("orientationchange", onOrient);
-  window.addEventListener("resize", onOrient);
-
-  document.addEventListener("visibilitychange", () => setBlackout(document.hidden));
-  window.addEventListener("blur", () => setBlackout(true));
-  window.addEventListener("focus", () => setBlackout(false));
-  window.addEventListener("pagehide", () => setBlackout(true));
-  document.addEventListener("contextmenu", (e) => e.preventDefault());
-  window.addEventListener("keydown", (e) => {
-    const k = e.key.toLowerCase();
-    if (e.key === "PrintScreen" || e.key === "F12" || ((e.metaKey || e.ctrlKey) && e.shiftKey && ["s", "r", "i", "j", "c"].includes(k)) || (e.metaKey && e.shiftKey && ["3", "4", "5", "6"].includes(k))) {
-      e.preventDefault();
-      setBlackout(true, 3000);
+  document.addEventListener('fullscreenchange', () => {
+    if (!document.fullscreenElement && activePlayer) {
+      activePlayer.exitLandscapeFs();
     }
   });
 })();

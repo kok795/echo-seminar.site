@@ -155,220 +155,86 @@ body.tgu-no-scroll {
   <p class="copyright">&copy; 2026 Echo Seminar All Rights Reserved.</p>
 </footer>
    <script>
-    (() => {
-      const fmt = s => {
-        if (!Number.isFinite(s) || s < 0) s = 0;
-        return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
-      };
-      const isLandscape = () => {
-        if (window.screen && window.screen.orientation && window.screen.orientation.type) {
-          return window.screen.orientation.type.startsWith('landscape');
-        }
-        return window.innerWidth > window.innerHeight;
-      };
+  (function () {
+  const players = Array.from(document.querySelectorAll('.tgu-player'));
+  let activePlayer = null;
+  let placeholder = null;
 
-      let blackoutTimer = null;
-      const setBlackout = (on, autoClearMs = 0) => {
-        if (blackoutTimer) { clearTimeout(blackoutTimer); blackoutTimer = null; }
-        if (on) {
-          document.body.classList.add('is-blackout');
-          document.querySelectorAll('video').forEach(v => { if (!v.paused) v.pause(); });
-          if (autoClearMs > 0) {
-            blackoutTimer = setTimeout(() => {
-              if (!document.hidden && document.hasFocus()) {
-                document.body.classList.remove('is-blackout');
-              }
-            }, autoClearMs);
-          }
-        } else {
-          document.body.classList.remove('is-blackout');
-        }
-      };
+  const isLandscape = () =>
+    window.matchMedia('(orientation: landscape)').matches || window.innerWidth > window.innerHeight;
 
-      document.addEventListener('visibilitychange', () => setBlackout(document.hidden));
-      window.addEventListener('pagehide', () => setBlackout(true));
-      window.addEventListener('blur', () => setBlackout(true));
-      window.addEventListener('focus', () => setBlackout(false));
-      document.addEventListener('contextmenu', e => { if (e.target.closest('.tgu-player')) e.preventDefault(); });
-      window.addEventListener('keydown', e => {
-        if (e.key === 'PrintScreen' || (e.metaKey && e.shiftKey && ['3','4','5'].includes(e.key)) || (e.ctrlKey && ['s','S','u','U'].includes(e.key))) {
-          setBlackout(true, 2000);
-        }
-      });
-      window.addEventListener('keyup', e => {
-        if (e.key === 'PrintScreen') setBlackout(true, 2000);
-      });
+  const enterFullscreen = (player) => {
+    if (!player || player.classList.contains('is-fullscreen')) return;
 
-      const players = document.querySelectorAll('[data-tgu-player]');
-      let activePlayer = players[0] || null;
+    if (activePlayer && activePlayer !== player) {
+      exitFullscreen();
+    }
 
-      players.forEach(p => {
-        const v = p.querySelector('video');
-        const cb = p.querySelector('.tgu-center-btn');
-        const bar = p.querySelector('.tgu-controls-bar');
-        const pp = p.querySelector('.btn-play-pause');
-        const ip = pp.querySelector('.icon-play');
-        const ipa = pp.querySelector('.icon-pause');
-        const mb = p.querySelector('.btn-mute');
-        const iv = mb.querySelector('.icon-vol');
-        const im = mb.querySelector('.icon-mute');
-        const sw = p.querySelector('.tgu-seek-wrapper');
-        const sp = p.querySelector('.tgu-seek-progress');
-        const st = p.querySelector('.tgu-seek-thumb');
-        const tr = p.querySelector('.tgu-time-remaining');
-        const fb = p.querySelector('.btn-fullscreen');
-        const fe = fb.querySelector('.icon-fs-enter');
-        const fx = fb.querySelector('.icon-fs-exit');
-        let sk = false;
+    placeholder = document.createComment('tgu-player-placeholder');
+    player.parentNode.insertBefore(placeholder, player);
+    document.body.appendChild(player);
 
-        const hideUI = () => {
-          p.classList.add('is-playing');
-          cb.style.setProperty('display', 'none', 'important');
-          bar.style.setProperty('display', 'none', 'important');
-        };
-        const showUI = () => {
-          p.classList.remove('is-playing');
-          cb.style.setProperty('display', 'flex', 'important');
-          bar.style.setProperty('display', 'flex', 'important');
-        };
-        const up = () => {
-          if (v.paused) {
-            ip.style.display = 'block';
-            ipa.style.display = 'none';
-            showUI();
-          } else {
-            ip.style.display = 'none';
-            ipa.style.display = 'block';
-            hideUI();
-          }
-        };
-        const uf = f => {
-          fe.style.display = f ? 'none' : 'block';
-          fx.style.display = f ? 'block' : 'none';
-        };
-        const enterFs = () => {
-          p.classList.add('force-landscape');
-          document.body.classList.add('no-scroll');
-          uf(true);
-          const reqFs = p.requestFullscreen || p.webkitRequestFullscreen;
-          if (reqFs && !document.fullscreenElement && !document.webkitFullscreenElement) {
-            try { const pr = reqFs.call(p); if (pr && pr.catch) pr.catch(() => {}); } catch (e) {}
-          }
-        };
-        const exitFs = () => {
-          p.classList.remove('force-landscape');
-          document.body.classList.remove('no-scroll');
-          uf(false);
-          const ex = document.exitFullscreen || document.webkitExitFullscreen;
-          if (ex && (document.fullscreenElement || document.webkitFullscreenElement)) {
-            try { const pr = ex.call(document); if (pr && pr.catch) pr.catch(() => {}); } catch (e) {}
-          }
-        };
-        p._enterFs = enterFs;
-        p._exitFs = exitFs;
+    player.classList.add('is-fullscreen');
+    document.body.classList.add('tgu-no-scroll');
+    activePlayer = player;
+  };
 
-        const tp = () => {
-          players.forEach(o => {
-            const ov = o.querySelector('video');
-            if (ov !== v && !ov.paused) ov.pause();
-          });
-          activePlayer = p;
-          if (v.paused) {
-            hideUI();
-            const playPromise = v.play();
-            if (playPromise !== undefined) {
-              playPromise.then(() => {
-                hideUI();
-                if (isLandscape()) enterFs();
-              }).catch(() => { showUI(); });
-            } else {
-              hideUI();
-              if (isLandscape()) enterFs();
-            }
-          } else {
-            v.pause();
-            showUI();
-          }
-        };
+  const exitFullscreen = () => {
+    if (!activePlayer) return;
 
-        cb.onclick = e => { e.stopPropagation(); tp(); };
-        pp.onclick = e => { e.stopPropagation(); tp(); };
-        v.onclick = e => { e.stopPropagation(); tp(); };
-        mb.onclick = e => {
-          e.stopPropagation();
-          v.muted = !v.muted;
-          iv.style.display = v.muted ? 'none' : 'block';
-          im.style.display = v.muted ? 'block' : 'none';
-        };
+    activePlayer.classList.remove('is-fullscreen');
+    document.body.classList.remove('tgu-no-scroll');
 
-        const ut = () => {
-          if (!v.duration) return;
-          const pct = Math.min(100, Math.max(0, (v.currentTime / v.duration) * 100));
-          sp.style.width = `${pct}%`;
-          st.style.left = `${pct}%`;
-          tr.textContent = `-${fmt(v.duration - v.currentTime)}`;
-        };
-        v.onloadedmetadata = () => { if (v.duration) tr.textContent = `-${fmt(v.duration)}`; };
-        v.ontimeupdate = ut;
+    if (placeholder && placeholder.parentNode) {
+      placeholder.parentNode.insertBefore(activePlayer, placeholder);
+      placeholder.remove();
+    }
 
-        const spc = x => {
-          if (!v.duration) return;
-          const r = sw.getBoundingClientRect();
-          const ratio = Math.min(1, Math.max(0, (x - r.left) / r.width));
-          v.currentTime = ratio * v.duration;
-          ut();
-        };
-        sw.onpointerdown = e => { e.stopPropagation(); sk = true; sw.setPointerCapture(e.pointerId); spc(e.clientX); };
-        sw.onpointermove = e => { if (sk) spc(e.clientX); };
-        sw.onpointerup = e => { if (sk) { sk = false; sw.releasePointerCapture(e.pointerId); } };
+    placeholder = null;
+    activePlayer = null;
+  };
 
-        fb.onclick = e => {
-          e.stopPropagation();
-          activePlayer = p;
-          if (p.classList.contains('force-landscape') || document.fullscreenElement || document.webkitFullscreenElement) {
-            exitFs();
-          } else {
-            enterFs();
-          }
-        };
-        v.onplay = () => {
-          activePlayer = p;
-          up();
-          if (isLandscape()) enterFs();
-        };
-        v.onplaying = hideUI;
-        v.onpause = up;
-        v.onended = up;
+  const syncOrientationFullscreen = () => {
+    const playingItem = players.find((p) => {
+      const v = p.querySelector('video');
+      return v && !v.paused && !v.ended;
+    });
+
+    if (isLandscape()) {
+      const target = playingItem || activePlayer || players[0];
+      if (target) enterFullscreen(target);
+    } else {
+      exitFullscreen();
+    }
+  };
+
+  players.forEach((player) => {
+    const video = player.querySelector('video');
+    if (!video) return;
+
+    video.addEventListener('play', () => {
+      players.forEach((other) => {
+        const ov = other.querySelector('video');
+        if (ov && ov !== video && !ov.paused) ov.pause();
       });
 
-      const handleOrientation = () => {
-        const playingPlayer = Array.from(players).find(p => {
-          const v = p.querySelector('video');
-          return v && !v.paused;
-        });
-        const target = playingPlayer || activePlayer || players[0];
-        if (!target) return;
-        if (isLandscape()) {
-          target._enterFs();
-        } else {
-          players.forEach(p => { if (p.classList.contains('force-landscape')) p._exitFs(); });
-        }
-      };
-
-      window.addEventListener('resize', handleOrientation);
-      window.addEventListener('orientationchange', () => setTimeout(handleOrientation, 120));
-      if (window.screen && window.screen.orientation) {
-        window.screen.orientation.addEventListener('change', handleOrientation);
+      if (isLandscape()) {
+        enterFullscreen(player);
+      } else {
+        activePlayer = player;
       }
+    });
+  });
 
-      const onFsChange = () => {
-        if (!document.fullscreenElement && !document.webkitFullscreenElement && !isLandscape()) {
-          players.forEach(p => { if (p.classList.contains('force-landscape')) p._exitFs(); });
-        }
-      };
-      document.addEventListener('fullscreenchange', onFsChange);
-      document.addEventListener('webkitfullscreenchange', onFsChange);
-    })();
+  window.addEventListener('resize', syncOrientationFullscreen);
+  window.addEventListener('orientationchange', () => {
+    setTimeout(syncOrientationFullscreen, 150);
+  });
+
+  if (screen.orientation && screen.orientation.addEventListener) {
+    screen.orientation.addEventListener('change', syncOrientationFullscreen);
+  }
+})();
   </script>
 </body>
 </html>

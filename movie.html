@@ -111,6 +111,55 @@
     opacity: 1;
     pointer-events: auto;
   }
+  /* プレイヤー全体の枠（基準位置） */
+.tgu-player,
+.arashi-player {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #000;
+  overflow: hidden;
+}
+
+/* 中央の再生ボタン */
+.tgu-player .center-play-btn,
+.arashi-player .center-play-btn {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 10;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity 0.25s ease, visibility 0.25s ease;
+}
+
+/* 下部の再生バー */
+.tgu-player .control-bar,
+.arashi-player .control-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity 0.25s ease, visibility 0.25s ease;
+}
+
+/* 再生中（.is-playing）のときだけ両方隠す */
+.tgu-player.is-playing .center-play-btn,
+.tgu-player.is-playing .control-bar,
+.arashi-player.is-playing .center-play-btn,
+.arashi-player.is-playing .control-bar {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
 </style>
 </head>
 <body>

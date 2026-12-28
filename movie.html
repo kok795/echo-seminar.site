@@ -18,303 +18,188 @@
 <link rel="apple-touch-icon" href="https://res.cloudinary.com/b1q6fpjt/image/upload/v1798165577/%E6%9D%BE%E4%BA%95%E8%8B%B1%E5%85%89%E3%82%BC%E3%83%9F.png">
 <link rel="stylesheet" href="style.css">
 <style>
-.movie-section h1,
-.movie-section h2,
-.movie-section h3,
-.movie-title {
-  color: #111111 !important;
-}
-
-.tgu-player {
-  position: relative !important;
-  width: 100% !important;
-  aspect-ratio: 16 / 9 !important;
-  background: #000 !important;
-  overflow: hidden !important;
-  user-select: none !important;
-  -webkit-user-select: none !important;
-}
-
-.tgu-player video {
-  width: 100% !important;
-  height: 100% !important;
-  object-fit: contain !important;
-  display: block !important;
-  background: #000 !important;
-}
-
-.tgu-player .center-play-btn {
-  position: absolute !important;
-  top: 50% !important;
-  left: 50% !important;
-  transform: translate(-50%, -50%) !important;
-  width: 68px !important;
-  height: 48px !important;
-  background: rgba(30, 30, 30, 0.72) !important;
-  border: none !important;
-  border-radius: 12px !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  cursor: pointer !important;
-  z-index: 15 !important;
-  transition: opacity 0.25s ease !important;
-}
-
-.tgu-player .control-bar {
-  position: absolute !important;
-  left: 0 !important;
-  right: 0 !important;
-  bottom: 0 !important;
-  height: 44px !important;
-  padding: 0 14px !important;
-  background: rgba(38, 38, 38, 0.78) !important;
-  display: flex !important;
-  align-items: center !important;
-  gap: 12px !important;
-  z-index: 15 !important;
-  box-sizing: border-box !important;
-  transition: opacity 0.25s ease !important;
-}
-
-.tgu-player.is-playing .center-play-btn,
-.tgu-player.is-playing .control-bar,
-.tgu-player.is-playing .video-banner {
-  opacity: 0 !important;
-  pointer-events: none !important;
-}
-
-.tgu-player .ctrl-btn {
-  background: transparent !important;
-  border: none !important;
-  padding: 4px !important;
-  margin: 0 !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  cursor: pointer !important;
-  flex-shrink: 0 !important;
-}
-
-.tgu-player .seek-wrap {
-  flex: 1 !important;
-  display: flex !important;
-  align-items: center !important;
-}
-
-.tgu-player .seek-bar {
-  -webkit-appearance: none !important;
-  appearance: none !important;
-  width: 100% !important;
-  height: 4px !important;
-  background: rgba(255, 255, 255, 0.35) !important;
-  border-radius: 2px !important;
-  outline: none !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  cursor: pointer !important;
-}
-
-.tgu-player .seek-bar::-webkit-slider-thumb {
-  -webkit-appearance: none !important;
-  appearance: none !important;
-  width: 14px !important;
-  height: 14px !important;
-  border-radius: 50% !important;
-  background: #ffffff !important;
-  border: none !important;
-  cursor: pointer !important;
-}
-
-.tgu-player .seek-bar::-moz-range-thumb {
-  width: 14px !important;
-  height: 14px !important;
-  border-radius: 50% !important;
-  background: #ffffff !important;
-  border: none !important;
-  cursor: pointer !important;
-}
-
-.tgu-player .time-remaining {
-  color: #ffffff !important;
-  font-size: 13px !important;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
-  font-variant-numeric: tabular-nums !important;
-  white-space: nowrap !important;
-  flex-shrink: 0 !important;
-}
-
-.tgu-player .blackout-shield {
-  position: absolute !important;
-  inset: 0 !important;
-  background: #000 !important;
-  z-index: 30 !important;
-  display: none !important;
-}
-
-.tgu-player.is-blackout .blackout-shield {
-  display: block !important;
-}
-
-.tgu-blackout {
-  position: fixed !important;
-  inset: 0 !important;
-  background: #000 !important;
-  z-index: 100000 !important;
-  display: none !important;
-  pointer-events: none !important;
-}
-
-body.is-blackout .tgu-blackout {
-  display: block !important;
-}
-
-@media (orientation: portrait) {
-  .tgu-player.is-landscape-fs {
-    position: fixed !important;
+  .tgu-player {
+    position: relative !important;
+    width: 100% !important;
+    aspect-ratio: 16 / 9 !important;
+    background: #000 !important;
+    overflow: hidden !important;
+    user-select: none !important;
+    -webkit-user-select: none !important;
+  }
+  .tgu-player video {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: contain !important;
+    display: block !important;
+    background: #000 !important;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+    pointer-events: none;
+  }
+  .tgu-player .center-play-btn {
+    position: absolute !important;
     top: 50% !important;
     left: 50% !important;
-    width: 100vh !important;
-    height: 100vw !important;
-    max-width: none !important;
-    max-height: none !important;
-    transform: translate(-50%, -50%) rotate(90deg) !important;
-    z-index: 99999 !important;
+    transform: translate(-50%, -50%) !important;
+    width: 68px !important;
+    height: 48px !important;
+    background: rgba(30, 30, 30, 0.72) !important;
+    border: none !important;
+    border-radius: 12px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    cursor: pointer !important;
+    z-index: 15 !important;
+    transition: opacity 0.25s ease !important;
   }
-}
-
-@media (orientation: landscape) {
- .tgu-player.is-landscape-fs {
-  position: fixed !important;
-  top: 50% !important;
-  left: 50% !important;
-  width: 100vh !important;
-  width: 100dvh !important;
-  height: 100vw !important;
-  height: 100dvw !important;
-  max-width: none !important;
-  max-height: none !important;
-  transform: translate(-50%, -50%) rotate(90deg) !important;
-  z-index: 99999 !important;
-  background: #000 !important;
-}
-@media (orientation: landscape) {
-  .tgu-player.is-landscape-fs {
-    width: 100vw !important;
-    width: 100dvw !important;
-    height: 100vh !important;
-    height: 100dvh !important;
-    transform: translate(-50%, -50%) rotate(0deg) !important;
+  .tgu-player .control-bar {
+    position: absolute !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    height: 44px !important;
+    padding: 0 14px !important;
+    background: rgba(38, 38, 38, 0.78) !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 14px !important;
+    z-index: 15 !important;
+    box-sizing: border-box !important;
+    transition: opacity 0.25s ease !important;
   }
-}
-.tgu-blackout {
-  position: fixed;
-  inset: 0;
-  background: #000;
-  z-index: 100000;
-  display: none;
-  pointer-events: none;
-}
-body.is-blackout .tgu-blackout {
-  display: block;
-}
-  html.fs-lock,
-body.fs-lock {
-  background: #000 !important;
-  overflow: hidden !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  width: 100vw !important;
-  height: 100vh !important;
-}
-
-.arashi-player.is-landscape-fs,
-.tgu-player.is-landscape-fs {
-  position: fixed !important;
-  top: 50% !important;
-  left: 50% !important;
-  width: 100vh !important;
-  width: 100dvh !important;
-  height: 100vw !important;
-  height: 100dvw !important;
-  max-width: none !important;
-  max-height: none !important;
-  transform: translate(-50%, -50%) rotate(90deg) !important;
-  z-index: 99999 !important;
-  background: #000 !important;
-}
-
-.arashi-player:fullscreen,
-.tgu-player:fullscreen,
-.arashi-player:-webkit-full-screen,
-.tgu-player:-webkit-full-screen {
-  position: fixed !important;
-  inset: 0 !important;
-  top: 0 !important;
-  left: 0 !important;
-  width: 100vw !important;
-  height: 100vh !important;
-  transform: none !important;
-  background: #000 !important;
-}
-
-@media (orientation: landscape) {
-  .arashi-player.is-landscape-fs,
-  .tgu-player.is-landscape-fs {
-    width: 100vw !important;
-    width: 100dvw !important;
-    height: 100vh !important;
-    height: 100dvh !important;
-    transform: translate(-50%, -50%) rotate(0deg) !important;
+  .tgu-player.is-playing .center-play-btn,
+  .tgu-player.is-playing .control-bar,
+  .tgu-player.is-playing .video-banner {
+    opacity: 0 !important;
+    pointer-events: none !important;
   }
-}
+  .tgu-player .ctrl-btn {
+    background: transparent !important;
+    border: none !important;
+    padding: 4px !important;
+    margin: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    cursor: pointer !important;
+    flex-shrink: 0 !important;
+    color: #fff;
+    font-size: 14px;
+  }
+  .tgu-player .seek-wrap {
+    flex: 1 !important;
+    display: flex !important;
+    align-items: center !important;
+  }
+  .tgu-player .seek-bar {
+    -webkit-appearance: none !important;
+    appearance: none !important;
+    width: 100% !important;
+    height: 4px !important;
+    background: rgba(255, 255, 255, 0.35) !important;
+    border-radius: 2px !important;
+    outline: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    cursor: pointer !important;
+  }
+  .tgu-player .seek-bar::-webkit-slider-thumb {
+    -webkit-appearance: none !important;
+    appearance: none !important;
+    width: 14px !important;
+    height: 14px !important;
+    border-radius: 50% !important;
+    background: #ffffff !important;
+    border: none !important;
+    cursor: pointer !important;
+  }
+  .tgu-player .seek-bar::-moz-range-thumb {
+    width: 14px !important;
+    height: 14px !important;
+    border-radius: 50% !important;
+    background: #ffffff !important;
+    border: none !important;
+    cursor: pointer !important;
+  }
+  .tgu-player .time-remaining {
+    color: #ffffff !important;
+    font-size: 13px !important;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+    font-variant-numeric: tabular-nums !important;
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+  }
+  .tgu-player .blackout-shield {
+    position: absolute !important;
+    inset: 0 !important;
+    background: #000 !important;
+    z-index: 30 !important;
+    display: none !important;
+  }
+  .tgu-player.is-blackout .blackout-shield {
+    display: block !important;
+  }
 
-.arashi-blackout,
-.tgu-blackout {
-  position: fixed;
-  inset: 0;
-  background: #000;
-  z-index: 100000;
-  display: none;
-  pointer-events: none;
-}
+  @media (orientation: portrait) {
+    .tgu-player.is-landscape-fs {
+      position: fixed !important;
+      top: 50% !important;
+      left: 50% !important;
+      width: 100vh !important;
+      width: 100dvh !important;
+      height: 100vw !important;
+      height: 100dvw !important;
+      max-width: none !important;
+      max-height: none !important;
+      transform: translate(-50%, -50%) rotate(90deg) !important;
+      z-index: 99999 !important;
+      background: #000 !important;
+    }
+  }
+  @media (orientation: landscape) {
+    .tgu-player.is-landscape-fs {
+      position: fixed !important;
+      top: 50% !important;
+      left: 50% !important;
+      width: 100vw !important;
+      width: 100dvw !important;
+      height: 100vh !important;
+      height: 100dvh !important;
+      transform: translate(-50%, -50%) rotate(0deg) !important;
+      z-index: 99999 !important;
+      background: #000 !important;
+    }
+  }
 
-body.is-blackout .arashi-blackout,
-body.is-blackout .tgu-blackout {
-  display: block;
-}
-  /* 動画の保存・選択・長押しメニューを禁止 */
-.tgu-player video {
-  -webkit-touch-callout: none;
-  -webkit-user-select: none;
-  user-select: none;
-  pointer-events: none;
-}
-
-/* 録画検知時の黒画面遮断オーバーレイ */
-.tgu-blackout {
-  position: fixed;
-  inset: 0;
-  width: 100vw;
-  height: 100vh;
-  background: #000000;
-  color: #ffffff;
-  z-index: 2147483647;
-  display: none;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  font-size: 15px;
-  font-weight: bold;
-  letter-spacing: 0.05em;
-  padding: 20px;
-}
-
-.tgu-blackout.active {
-  display: flex;
-}
+  .tgu-blackout {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    background: #000000;
+    color: #ffffff;
+    z-index: 2147483647;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-size: 15px;
+    font-weight: bold;
+    letter-spacing: 0.05em;
+    padding: 20px;
+  }
+  body.is-blackout .tgu-blackout,
+  .tgu-blackout.active {
+    display: flex;
+  }
 </style>
 </head>
+  <div id="tguBlackout" class="tgu-blackout">
+  画面録画・キャプチャ、または別画面への移動が検知されたため再生を停止しました。
+</div>
 <body>
 
 <header class="site-header">
@@ -408,302 +293,52 @@ body.is-blackout .tgu-blackout {
   </div>
   <p class="copyright">&copy; 2026 Echo Seminar All Rights Reserved.</p>
 </footer>
+  <script>
 <div class="arashi-blackout tgu-blackout" aria-hidden="true"></div>
-
-<script>
-(() => {
-  const players = [];
-  const blackoutEl = document.querySelector('.arashi-blackout, .tgu-blackout');
-  let activePlayer = null;
-
-  const formatRemaining = (sec) => {
-    if (!Number.isFinite(sec) || sec < 0) return '-00:00';
-    const s = Math.floor(sec);
-    const m = Math.floor(s / 60);
-    const r = s % 60;
-    return `-${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
-  };
-
-  const setBlackout = (active) => {
-    document.body.classList.toggle('is-blackout', active);
-    players.forEach((p) => p.wrap.classList.toggle('is-blackout', active));
-    if (blackoutEl) blackoutEl.style.display = active ? 'block' : 'none';
-  };
-
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) {
-      players.forEach((p) => p.video.pause());
-      setBlackout(true);
-    } else {
-      setBlackout(false);
-    }
-  });
-
-  window.addEventListener('blur', () => setBlackout(true));
-  window.addEventListener('focus', () => setBlackout(false));
-
-  const requestNativeFs = async (el) => {
-    const fn = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
-    if (!fn) return false;
-    try {
-      await fn.call(el);
-      if (screen.orientation && screen.orientation.lock) {
-        await screen.orientation.lock('landscape').catch(() => {});
-      }
-      return true;
-    } catch (_) {
-      return false;
-    }
-  };
-
-  const exitNativeFs = async () => {
-    if (screen.orientation && screen.orientation.unlock) {
-      try { screen.orientation.unlock(); } catch (_) {}
-    }
-    const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
-    if (!fsEl) return;
-    const fn = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
-    if (fn) await fn.call(document).catch(() => {});
-  };
-
-  document.querySelectorAll('.custom-video-player, .arashi-player, .tgu-player, .tgu-video-wrap').forEach((wrap) => {
-    if (wrap.dataset.playerInit) return;
-    const video = wrap.querySelector('video');
-    if (!video) return;
-
-    wrap.dataset.playerInit = '1';
-    if (wrap.classList.contains('custom-video-player')) wrap.classList.add('arashi-player');
-    if (wrap.classList.contains('tgu-video-wrap')) wrap.classList.add('tgu-player');
-
-    video.controls = false;
-    video.setAttribute('controlsList', 'nodownload noplaybackrate');
-    video.disablePictureInPicture = true;
-
-    const placeholder = document.createComment('player-slot');
-    let isDetached = false;
-
-    const enterLandscapeFs = async () => {
-      activePlayer = playerObj;
-      if (!isDetached && wrap.parentNode) {
-        wrap.parentNode.insertBefore(placeholder, wrap);
-        document.body.appendChild(wrap);
-        isDetached = true;
-      }
-      wrap.classList.add('is-landscape-fs');
-      document.documentElement.classList.add('fs-lock');
-      document.body.classList.add('fs-lock');
-
-      await requestNativeFs(wrap);
-      window.scrollTo(0, 1);
-    };
-
-    const exitLandscapeFs = async () => {
-      wrap.classList.remove('is-landscape-fs');
-      document.documentElement.classList.remove('fs-lock');
-      document.body.classList.remove('fs-lock');
-
-      await exitNativeFs();
-
-      if (isDetached && placeholder.parentNode) {
-        placeholder.parentNode.insertBefore(wrap, placeholder);
-        placeholder.parentNode.removeChild(placeholder);
-        isDetached = false;
-      }
-      if (activePlayer === playerObj) activePlayer = null;
-    };
-
-    let shield = wrap.querySelector('.blackout-shield');
-    if (!shield) {
-      shield = document.createElement('div');
-      shield.className = 'blackout-shield';
-      wrap.appendChild(shield);
-    }
-
-    let centerBtn = wrap.querySelector('.center-play-btn');
-    if (!centerBtn) {
-      centerBtn = document.createElement('button');
-      centerBtn.type = 'button';
-      centerBtn.className = 'center-play-btn';
-      centerBtn.setAttribute('aria-label', '再生');
-      centerBtn.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg>';
-      wrap.appendChild(centerBtn);
-    }
-
-    let bar = wrap.querySelector('.control-bar');
-    if (!bar) {
-      bar = document.createElement('div');
-      bar.className = 'control-bar';
-      bar.innerHTML = `
-        <button type="button" class="ctrl-btn play-btn" aria-label="再生/一時停止">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg>
-        </button>
-        <button type="button" class="ctrl-btn mute-btn" aria-label="消音">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg>
-        </button>
-        <div class="seek-wrap">
-          <input type="range" class="seek-bar" min="0" max="1000" value="0" step="1" aria-label="シーク">
-        </div>
-        <span class="time-remaining">-00:00</span>
-        <button type="button" class="ctrl-btn fs-btn" aria-label="横画面全画面">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
-        </button>
-      `;
-      wrap.appendChild(bar);
-    }
-
-    const playBtn = bar.querySelector('.play-btn');
-    const muteBtn = bar.querySelector('.mute-btn');
-    const seekBar = bar.querySelector('.seek-bar');
-    const timeEl = bar.querySelector('.time-remaining');
-    const fsBtn = bar.querySelector('.fs-btn');
-
-    const syncPlayState = () => {
-      const playing = !video.paused && !video.ended;
-      wrap.classList.toggle('is-playing', playing);
-      playBtn.innerHTML = playing
-        ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>'
-        : '<svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg>';
-    };
-
-    const togglePlay = () => {
+    const togglePlay = async () => {
       if (video.paused) {
-        players.forEach((p) => {
-          if (p.video !== video) {
-            p.video.pause();
-            p.exitLandscapeFs();
+        players.forEach((p) => { if (p.video !== video && !p.video.paused) p.video.pause(); });
+        try {
+          await video.play();
+          if (window.matchMedia('(max-width: 900px)').matches) {
+            wrap.classList.add('is-landscape-fs');
+            if (screen.orientation?.lock) screen.orientation.lock('landscape').catch(() => {});
           }
-        });
-        enterLandscapeFs();
-        video.play().catch(() => {});
+        } catch (_) {}
       } else {
         video.pause();
       }
     };
 
-    centerBtn.addEventListener('click', (e) => { e.stopPropagation(); togglePlay(); });
-    playBtn.addEventListener('click', (e) => { e.stopPropagation(); togglePlay(); });
-    video.addEventListener('click', () => {
-      if (!video.paused) video.pause();
+    centerBtn.addEventListener('click', togglePlay);
+    playBtn.addEventListener('click', togglePlay);
+    wrap.addEventListener('click', (e) => { if (e.target === wrap || e.target === shield) togglePlay(); });
+
+    fsBtn.addEventListener('click', async () => {
+      const next = !wrap.classList.contains('is-landscape-fs');
+      wrap.classList.toggle('is-landscape-fs', next);
+      try {
+        if (next && wrap.requestFullscreen) await wrap.requestFullscreen();
+        else if (!next && document.fullscreenElement) await document.exitFullscreen();
+      } catch (_) {}
     });
 
-    muteBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      video.muted = !video.muted;
-      muteBtn.style.opacity = video.muted ? '0.5' : '1';
-    });
-
-    let seeking = false;
+    video.addEventListener('play', () => { wrap.classList.add('is-playing'); playBtn.textContent = '❚❚'; });
+    video.addEventListener('pause', () => { wrap.classList.remove('is-playing'); playBtn.textContent = '▶'; });
+    video.addEventListener('ended', () => { wrap.classList.remove('is-playing', 'is-landscape-fs'); playBtn.textContent = '▶'; });
     video.addEventListener('timeupdate', () => {
-      if (!seeking && video.duration) {
-        seekBar.value = String(Math.round((video.currentTime / video.duration) * 1000));
-      }
-      timeEl.textContent = formatRemaining((video.duration || 0) - video.currentTime);
-    });
-    seekBar.addEventListener('pointerdown', () => { seeking = true; });
-    seekBar.addEventListener('input', () => {
       if (video.duration) {
-        video.currentTime = (Number(seekBar.value) / 1000) * video.duration;
+        seekBar.value = String(Math.round((video.currentTime / video.duration) * 1000));
+        timeRem.textContent = fmtTime(video.duration - video.currentTime);
       }
     });
-    const endSeek = () => { seeking = false; };
-    seekBar.addEventListener('pointerup', endSeek);
-    seekBar.addEventListener('change', endSeek);
-
-    fsBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      if (wrap.classList.contains('is-landscape-fs')) {
-        exitLandscapeFs();
-      } else {
-        enterLandscapeFs();
-      }
+    seekBar.addEventListener('input', () => {
+      if (video.duration) video.currentTime = (Number(seekBar.value) / 1000) * video.duration;
     });
 
-    video.addEventListener('play', syncPlayState);
-    video.addEventListener('pause', syncPlayState);
-    video.addEventListener('ended', () => {
-      syncPlayState();
-      exitLandscapeFs();
-    });
-    syncPlayState();
-
-    const playerObj = { wrap, video, enterLandscapeFs, exitLandscapeFs };
-    players.push(playerObj);
+    players.push({ wrap, video });
   });
-
-  const onFsChange = () => {
-    const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
-    if (!fsEl && activePlayer) {
-      activePlayer.exitLandscapeFs();
-    }
-  };
-  document.addEventListener('fullscreenchange', onFsChange);
-  document.addEventListener('webkitfullscreenchange', onFsChange);
-})();
-  (function () {
-  const blackout = document.getElementById('tguBlackout');
-  if (!blackout) return;
-
-  function triggerBlackout() {
-    document.querySelectorAll('.tgu-player video').forEach((v) => {
-      if (!v.paused) v.pause();
-    });
-    blackout.classList.add('active');
-  }
-
-  function clearBlackout() {
-    if (document.visibilityState === 'visible' && document.hasFocus()) {
-      blackout.classList.remove('active');
-    }
-  }
-
-  // 1. タブ切り替え・コントロールセンター（録画操作）・バックグラウンド移行の検知
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) triggerBlackout();
-    else clearBlackout();
-  });
-
-  window.addEventListener('blur', triggerBlackout);
-  window.addEventListener('pagehide', triggerBlackout);
-  window.addEventListener('focus', clearBlackout);
-
-  // 黒画面をタップして復帰
-  blackout.addEventListener('click', () => {
-    blackout.classList.remove('active');
-  });
-
-  // 2. 右クリック・ドラッグ保存の禁止
-  document.addEventListener('contextmenu', (e) => {
-    if (e.target.closest('.tgu-player')) e.preventDefault();
-  });
-  document.addEventListener('dragstart', (e) => {
-    if (e.target.closest('.tgu-player')) e.preventDefault();
-  });
-
-  // 3. PCの画面録画・スクリーンショット用ショートカットキー検知
-  document.addEventListener('keydown', (e) => {
-    const key = e.key.toLowerCase();
-    if (
-      e.key === 'PrintScreen' ||
-      ((e.metaKey || e.ctrlKey) && e.shiftKey && ['3', '4', '5', 's', 'i', 'j', 'c'].includes(key)) ||
-      ((e.metaKey || e.ctrlKey) && ['s', 'u'].includes(key)) ||
-      e.key === 'F12'
-    ) {
-      e.preventDefault();
-      triggerBlackout();
-    }
-  });
-
-  // 4. ブラウザ経由の画面収録APIのブロック
-  if (navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia) {
-    navigator.mediaDevices.getDisplayMedia = function () {
-      triggerBlackout();
-      return Promise.reject(new DOMException('Screen recording is disabled.', 'NotAllowedError'));
-    };
-  }
 })();
 </script>
-  <div id="tguBlackout" class="tgu-blackout">
-  画面録画・キャプチャ、または別画面への移動が検知されたため再生を停止しました。
-</div>
 </body>
 </html>

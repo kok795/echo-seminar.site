@@ -53,8 +53,11 @@
     align-items: center !important;
     justify-content: center !important;
     cursor: pointer !important;
-    z-index: 15 !important;
-    transition: opacity 0.25s ease !important;
+    z-index: 2147483645 !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+    transition: opacity 0.2s ease !important;
   }
   .tgu-player .control-bar {
     position: absolute !important;
@@ -63,14 +66,18 @@
     bottom: 0 !important;
     height: 44px !important;
     padding: 0 14px !important;
-    background: rgba(38, 38, 38, 0.78) !important;
+    background: rgba(38, 38, 38, 0.85) !important;
     display: flex !important;
     align-items: center !important;
     gap: 14px !important;
-    z-index: 15 !important;
+    z-index: 2147483645 !important;
     box-sizing: border-box !important;
-    transition: opacity 0.25s ease !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+    transition: opacity 0.2s ease !important;
   }
+  /* 再生中のみ隠す（一時停止で即座に再表示） */
   .tgu-player.is-playing .center-play-btn,
   .tgu-player.is-playing .control-bar {
     opacity: 0 !important;
@@ -129,12 +136,11 @@
     position: absolute !important;
     inset: 0 !important;
     background: #000 !important;
-    z-index: 30 !important;
+    z-index: 2147483646 !important;
     display: none !important;
   }
   .tgu-player.is-blackout .blackout-shield { display: block !important; }
 
-  /* 完全横画面全画面（16:9維持・画面中央配置） */
   .tgu-player.is-landscape-fs {
     position: fixed !important;
     inset: 0 !important;
@@ -355,7 +361,6 @@
     const vUrl = wrap.dataset.v ? atob(wrap.dataset.v) : (sourceEl?.getAttribute('src') || video.getAttribute('src') || '');
     const pUrl = wrap.dataset.p ? atob(wrap.dataset.p) : (video.getAttribute('poster') || '');
 
-    // HTML上のURL痕跡を即座にすべて消去
     wrap.removeAttribute('data-v');
     wrap.removeAttribute('data-p');
     video.removeAttribute('src');
@@ -463,11 +468,16 @@
       }
     };
 
-    centerBtn.addEventListener('click', togglePlay);
-    playBtn.addEventListener('click', togglePlay);
-    wrap.addEventListener('click', (e) => { if (e.target === wrap || e.target === shield) togglePlay(); });
+    centerBtn.addEventListener('click', (e) => { e.stopPropagation(); togglePlay(); });
+    playBtn.addEventListener('click', (e) => { e.stopPropagation(); togglePlay(); });
+    bar.addEventListener('click', (e) => e.stopPropagation());
 
-    fsBtn.addEventListener('click', () => {
+    wrap.addEventListener('click', () => {
+      togglePlay();
+    });
+
+    fsBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
       if (wrap.classList.contains('is-landscape-fs')) exitFullLandscape();
       else enterFullLandscape();
     });
@@ -478,9 +488,19 @@
       }
     });
 
-    video.addEventListener('play', () => { wrap.classList.add('is-playing'); playBtn.textContent = '❚❚'; });
-    video.addEventListener('pause', () => { wrap.classList.remove('is-playing'); playBtn.textContent = '▶'; });
-    video.addEventListener('ended', () => { wrap.classList.remove('is-playing'); playBtn.textContent = '▶'; exitFullLandscape(); });
+    video.addEventListener('play', () => {
+      wrap.classList.add('is-playing');
+      playBtn.textContent = '❚❚';
+    });
+    video.addEventListener('pause', () => {
+      wrap.classList.remove('is-playing');
+      playBtn.textContent = '▶';
+    });
+    video.addEventListener('ended', () => {
+      wrap.classList.remove('is-playing');
+      playBtn.textContent = '▶';
+      exitFullLandscape();
+    });
     video.addEventListener('timeupdate', () => {
       if (video.duration) {
         seekBar.value = String(Math.round((video.currentTime / video.duration) * 1000));

@@ -176,6 +176,18 @@
     }
     body.is-blackout .tgu-blackout,
     .tgu-blackout.active { display: flex !important; }
+    html, body {
+  overflow-x: hidden;
+  margin: 0;
+  padding: 0;
+}
+
+/* 強制横画面（全画面）モード中は背景のスクロールを完全に止める */
+body.is-fullscreen,
+body:has(.tgu-player.is-fullscreen) {
+  overflow: hidden !important;
+  height: 100vh;
+}
   </style>
 </head>
 <body>

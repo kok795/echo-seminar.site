@@ -174,6 +174,67 @@
     .tgu-blackout.active, .arashi-blackout.active {
       display: flex;
     }
+  /* 通常時：16:9枠を維持（縦持ち・横持ち共通） */
+.tgu-player,
+.arashi-player {
+  position: relative;
+  width: 100%;
+  max-width: 800px;
+  margin: 0 auto;
+  aspect-ratio: 16 / 9;
+  background: #000;
+  overflow: hidden;
+}
+
+.tgu-player video,
+.arashi-player video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+/* 全画面時：画面いっぱいに広げて16:9で中央配置 */
+.tgu-player.is-fullscreen,
+.arashi-player.is-fullscreen {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100dvh !important;
+  max-width: none !important;
+  margin: 0 !important;
+  z-index: 99999 !important;
+  background: #000 !important;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+}
+
+.tgu-player.is-fullscreen video,
+.arashi-player.is-fullscreen video {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+}
+
+/* スマホが縦向きのまま全画面になった場合：強制的に90度回転して横画面化 */
+@media screen and (orientation: portrait) {
+  .tgu-player.is-fullscreen,
+  .arashi-player.is-fullscreen {
+    width: 100dvh !important;
+    height: 100vw !important;
+    top: 50% !important;
+    left: 50% !important;
+    transform: translate(-50%, -50%) rotate(90deg) !important;
+  }
+}
+
+/* 全画面中は背後のスクロールを禁止（URLバー再表示を抑制） */
+body.no-scroll {
+  overflow: hidden !important;
+  height: 100dvh !important;
+}
 </style>
 </head>
 <body>
@@ -273,104 +334,99 @@
 </footer>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
-  const blackout = document.getElementById('arashiBlackout');
   const players = document.querySelectorAll('.tgu-player, .arashi-player');
-  const fmt = s => (!Number.isFinite(s) || s < 0) ? '-00:00' : `-${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
-  players.forEach(p => {
-    const v = p.querySelector('video');
-    if (!v) return;
-    const cBtn = p.querySelector('.tgu-center-btn'), ppBtn = p.querySelector('.btn-play-pause'), mBtn = p.querySelector('.btn-mute');
-    const sWrap = p.querySelector('.tgu-seek-wrapper'), sProg = p.querySelector('.tgu-seek-progress'), sThumb = p.querySelector('.tgu-seek-thumb');
-    const tDisp = p.querySelector('.tgu-time-remaining'), fsBtn = p.querySelector('.btn-fullscreen');
-    const iPlay = ppBtn?.querySelector('.icon-play'), iPause = ppBtn?.querySelector('.icon-pause');
-    const iVol = mBtn?.querySelector('.icon-vol'), iMute = mBtn?.querySelector('.icon-mute');
-    const iFsIn = fsBtn?.querySelector('.icon-fs-enter'), iFsOut = fsBtn?.querySelector('.icon-fs-exit');
-    let timer = null, seeking = false;
+  players.forEach(player => {
+    const video = player.querySelector('video');
+    const fsBtn = player.querySelector('.fs-btn, .fullscreen-btn, [data-fullscreen]');
+    if (!video) return;
 
-    const syncPlay = () => {
-      const paused = v.paused || v.ended;
-      if (iPlay) iPlay.style.display = paused ? '' : 'none';
-      if (iPause) iPause.style.display = paused ? 'none' : '';
-    };
-    const syncMute = () => {
-      if (iVol) iVol.style.display = v.muted ? 'none' : '';
-      if (iMute) iMute.style.display = v.muted ? '' : 'none';
-    };
-    const syncFs = () => {
-      const act = document.fullscreenElement === p || v.webkitDisplayingFullscreen;
-      if (iFsIn) iFsIn.style.display = act ? 'none' : '';
-      if (iFsOut) iFsOut.style.display = act ? '' : 'none';
-    };
-    const resetTimer = () => {
-      p.classList.remove('hide-controls');
-      clearTimeout(timer);
-      if (!v.paused && !v.ended) timer = setTimeout(() => p.classList.add('hide-controls'), 2500);
-    };
-    const togglePlay = () => {
-      if (v.paused || v.ended) {
-        players.forEach(o => { const ov = o.querySelector('video'); if (ov && ov !== v && !ov.paused) ov.pause(); });
-        v.play().catch(() => {});
-      } else { v.pause(); }
-    };
-    const updateSeek = () => {
-      if (!v.duration) return;
-      const pct = Math.max(0, Math.min(100, (v.currentTime / v.duration) * 100));
-      if (sProg) sProg.style.width = `${pct}%`;
-      if (sThumb) sThumb.style.left = `${pct}%`;
-      if (tDisp) tDisp.textContent = fmt(v.duration - v.currentTime);
-    };
-    const seekAt = x => {
-      if (!sWrap || !v.duration) return;
-      const r = sWrap.getBoundingClientRect();
-      v.currentTime = Math.max(0, Math.min(1, (x - r.left) / r.width)) * v.duration;
-      updateSeek();
+    // 親要素のoverflow等で切れないようbody直下へ移動するための目印
+    const placeholder = document.createComment('player-placeholder');
+
+    const enterLandscapeFullscreen = async () => {
+      if (player.classList.contains('is-fullscreen')) return;
+
+      // 元の位置を記憶してbody直下へ移動
+      if (player.parentNode) {
+        player.parentNode.insertBefore(placeholder, player);
+        document.body.appendChild(player);
+      }
+
+      player.classList.add('is-fullscreen');
+      document.body.classList.add('no-scroll');
+
+      // 1. ブラウザ標準のFullscreen APIを実行（URLバーを完全に隠す）
+      try {
+        if (player.requestFullscreen) {
+          await player.requestFullscreen();
+        } else if (player.webkitRequestFullscreen) {
+          await player.webkitRequestFullscreen();
+        }
+      } catch (e) {}
+
+      // 2. 対応端末では画面の向きを横（landscape）にロック
+      try {
+        if (screen.orientation && screen.orientation.lock) {
+          await screen.orientation.lock('landscape');
+        }
+      } catch (e) {}
+
+      // 3. Fullscreen API非対応ブラウザ用（iPhone Safari等）：スクロール位置をずらしてURLバーを最小化
+      window.scrollTo(0, 1);
     };
 
-    cBtn?.addEventListener('click', e => { e.stopPropagation(); togglePlay(); resetTimer(); });
-    ppBtn?.addEventListener('click', e => { e.stopPropagation(); togglePlay(); resetTimer(); });
-    v.addEventListener('click', () => { togglePlay(); resetTimer(); });
-    v.addEventListener('play', () => { p.classList.add('is-playing'); syncPlay(); resetTimer(); });
-    v.addEventListener('pause', () => { p.classList.remove('is-playing', 'hide-controls'); clearTimeout(timer); syncPlay(); });
-    v.addEventListener('ended', () => { p.classList.remove('is-playing', 'hide-controls'); clearTimeout(timer); syncPlay(); });
-    mBtn?.addEventListener('click', e => { e.stopPropagation(); v.muted = !v.muted; syncMute(); resetTimer(); });
-    v.addEventListener('volumechange', syncMute);
-    v.addEventListener('loadedmetadata', updateSeek);
-    v.addEventListener('timeupdate', () => { if (!seeking) updateSeek(); });
+    const exitLandscapeFullscreen = async () => {
+      if (!player.classList.contains('is-fullscreen')) return;
 
-    if (sWrap) {
-      sWrap.addEventListener('pointerdown', e => { e.stopPropagation(); seeking = true; sWrap.setPointerCapture(e.pointerId); seekAt(e.clientX); clearTimeout(timer); });
-      sWrap.addEventListener('pointermove', e => { if (seeking) seekAt(e.clientX); });
-      const endSeek = () => { if (seeking) { seeking = false; resetTimer(); } };
-      sWrap.addEventListener('pointerup', endSeek);
-      sWrap.addEventListener('pointercancel', endSeek);
+      player.classList.remove('is-fullscreen');
+      document.body.classList.remove('no-scroll');
+
+      try {
+        if (document.fullscreenElement || document.webkitFullscreenElement) {
+          if (document.exitFullscreen) await document.exitFullscreen();
+          else if (document.webkitExitFullscreen) await document.webkitExitFullscreen();
+        }
+      } catch (e) {}
+
+      try {
+        if (screen.orientation && screen.orientation.unlock) {
+          screen.orientation.unlock();
+        }
+      } catch (e) {}
+
+      // 元の位置に戻す
+      if (placeholder.parentNode) {
+        placeholder.parentNode.insertBefore(player, placeholder);
+        placeholder.remove();
+      }
+    };
+
+    // 再生開始と同時に横画面全画面へ
+    video.addEventListener('play', enterLandscapeFullscreen);
+
+    // 再生終了時に元に戻す（不要ならこの行を削除）
+    video.addEventListener('ended', exitLandscapeFullscreen);
+
+    // 右下の全画面ボタンで切り替え・解除
+    if (fsBtn) {
+      fsBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (player.classList.contains('is-fullscreen')) {
+          exitLandscapeFullscreen();
+        } else {
+          enterLandscapeFullscreen();
+        }
+      });
     }
 
-    fsBtn?.addEventListener('click', async e => {
-      e.stopPropagation();
-      try {
-        if (!document.fullscreenElement) {
-          if (p.requestFullscreen) await p.requestFullscreen();
-          else if (v.webkitEnterFullscreen) v.webkitEnterFullscreen();
-          if (screen.orientation?.lock) await screen.orientation.lock('landscape').catch(() => {});
-        } else {
-          await document.exitFullscreen();
-          screen.orientation?.unlock?.();
-        }
-      } catch {} finally { syncFs(); }
+    // 端末の戻るボタン等でFullscreenが解除された場合も同期
+    document.addEventListener('fullscreenchange', () => {
+      if (!document.fullscreenElement && player.classList.contains('is-fullscreen')) {
+        // iPhone等（元々Fullscreen APIを使っていない端末）では誤解除しない
+        if (player.requestFullscreen) exitLandscapeFullscreen();
+      }
     });
-
-    document.addEventListener('fullscreenchange', syncFs);
-    v.addEventListener('webkitbeginfullscreen', syncFs);
-    v.addEventListener('webkitendfullscreen', syncFs);
-    p.addEventListener('mousemove', resetTimer);
-    p.addEventListener('touchstart', resetTimer, { passive: true });
-    v.addEventListener('contextmenu', e => e.preventDefault());
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden) { if (!v.paused) v.pause(); blackout?.classList.add('active'); }
-      else { blackout?.classList.remove('active'); }
-    });
-    syncPlay(); syncMute(); syncFs();
   });
 });
 </script>

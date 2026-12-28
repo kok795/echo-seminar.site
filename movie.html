@@ -295,6 +295,40 @@
       transform: translate(-50%, -50%) rotate(0deg) !important;
     }
   }
+      /* スクロールバー自体の非表示＆はみ出し完全防止 */
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar {
+    display: none !important;
+  }
+  html, body {
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+    overflow-x: hidden !important;
+  }
+  /* スクロールバー自体の非表示＆はみ出し完全防止 */
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar {
+    display: none !important;
+  }
+  html, body {
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+    overflow-x: hidden !important;
+  }
+
+  /* プレイヤー内部のバーが右横にはみ出すのを防止 */
+  .arashi-player *, .tgu-player *, .custom-video-player * {
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  .control-bar {
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow: hidden !important;
+  }
+  .seek-wrap {
+    min-width: 0 !important;
+  }
 </style>
 </head>
 <body>

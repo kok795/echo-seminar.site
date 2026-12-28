@@ -343,9 +343,28 @@
   </div>
   <p class="copyright">&copy; 2026 Echo Seminar All Rights Reserved.</p>
 </footer>
+            playBtn.textContent = '▶';
+      exitFullLandscape();
+    });
+    video.addEventListener('timeupdate', () => {
+      if (video.duration) {
+        seekBar.value = String(Math.round((video.currentTime / video.duration) * 1000));
+        timeRem.textContent = fmtTime(video.duration - video.currentTime);
+      }
+    });
+    seekBar.addEventListener('input', () => {
+      if (video.duration) video.currentTime = (Number(seekBar.value) / 1000) * video.duration;
+    });
+
+    players.push({ wrap, video });
+  });
+})();
+</script>
+</body>
+</html>
 <script>
 (() => {
-  const blackoutEl = document.getElementById('tguBlackout');
+  const blackoutEl = document.getElementById('arashiBlackout') || document.getElementById('tguBlackout');
   const players = [];
   let lockTimer = null;
 
@@ -394,7 +413,7 @@
     navigator.mediaDevices.getDisplayMedia = (...args) => { triggerBlackout(true, 5000); return orig(...args); };
   }
 
-  document.querySelectorAll('.tgu-player, .custom-video-player').forEach((wrap) => {
+  document.querySelectorAll('.arashi-player, .tgu-player, .custom-video-player').forEach((wrap) => {
     const video = wrap.querySelector('video');
     if (!video) return;
 
@@ -411,13 +430,11 @@
     video.setAttribute('disablePictureInPicture', '');
     if (sourceEl) sourceEl.remove();
 
-    wrap.classList.add('tgu-player');
-
     if (pUrl) {
       fetch(pUrl).then(r => r.blob()).then(b => { video.poster = URL.createObjectURL(b); }).catch(() => {});
     }
 
-    const placeholder = document.createComment('tgu-player-slot');
+    const placeholder = document.createComment('player-slot');
     const shield = document.createElement('div');
     shield.className = 'blackout-shield';
 
@@ -447,7 +464,7 @@
     const fsBtn = document.createElement('button');
     fsBtn.type = 'button';
     fsBtn.className = 'ctrl-btn';
-        fsBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>';
+    fsBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>';
 
     bar.append(playBtn, seekWrap, timeRem, fsBtn);
     wrap.append(shield, centerBtn, bar);
@@ -498,6 +515,10 @@
 
     const togglePlay = async () => {
       if (video.paused) {
+        if (wrap.classList.contains('is-ui-hidden')) {
+          wrap.classList.remove('is-ui-hidden');
+          return;
+        }
         players.forEach((p) => { if (p.video !== video && !p.video.paused) p.video.pause(); });
         await loadBlobVideo();
         try {
@@ -531,17 +552,24 @@
 
     video.addEventListener('play', () => {
       wrap.classList.add('is-playing');
+      wrap.classList.remove('is-ui-hidden');
       playBtn.textContent = '❚❚';
     });
+
     video.addEventListener('pause', () => {
       wrap.classList.remove('is-playing');
       playBtn.textContent = '▶';
+      requestAnimationFrame(() => {
+        wrap.classList.add('is-ui-hidden');
+      });
     });
+
     video.addEventListener('ended', () => {
-      wrap.classList.remove('is-playing');
+      wrap.classList.remove('is-playing', 'is-ui-hidden');
       playBtn.textContent = '▶';
       exitFullLandscape();
     });
+
     video.addEventListener('timeupdate', () => {
       if (video.duration) {
         seekBar.value = String(Math.round((video.currentTime / video.duration) * 1000));

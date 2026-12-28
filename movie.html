@@ -294,51 +294,166 @@
   <p class="copyright">&copy; 2026 Echo Seminar All Rights Reserved.</p>
 </footer>
   <script>
-<div class="arashi-blackout tgu-blackout" aria-hidden="true"></div>
-    const togglePlay = async () => {
-      if (video.paused) {
-        players.forEach((p) => { if (p.video !== video && !p.video.paused) p.video.pause(); });
-        try {
-          await video.play();
-          if (window.matchMedia('(max-width: 900px)').matches) {
-            wrap.classList.add('is-landscape-fs');
-            if (screen.orientation?.lock) screen.orientation.lock('landscape').catch(() => {});
-          }
-        } catch (_) {}
-      } else {
-        video.pause();
-      }
+  (() => {
+    const blackoutEl = document.getElementById('tguBlackout');
+    const players = [];
+    let lockTimer = null;
+
+    const fmtTime = (sec) => {
+      if (!Number.isFinite(sec) || sec < 0) return '-0:00';
+      const s = Math.floor(sec), m = Math.floor(s / 60), r = s % 60;
+      return `-${m}:${String(r).padStart(2, '0')}`;
     };
 
-    centerBtn.addEventListener('click', togglePlay);
-    playBtn.addEventListener('click', togglePlay);
-    wrap.addEventListener('click', (e) => { if (e.target === wrap || e.target === shield) togglePlay(); });
+    const triggerBlackout = (active, holdMs = 0) => {
+      clearTimeout(lockTimer);
+      document.body.classList.toggle('is-blackout', active);
+      if (blackoutEl) blackoutEl.classList.toggle('active', active);
+      players.forEach(({ wrap, video }) => {
+        wrap.classList.toggle('is-blackout', active);
+        if (active && !video.paused) video.pause();
+      });
+      if (active && holdMs > 0) lockTimer = setTimeout(() => triggerBlackout(false), holdMs);
+    };
 
-    fsBtn.addEventListener('click', async () => {
-      const next = !wrap.classList.contains('is-landscape-fs');
-      wrap.classList.toggle('is-landscape-fs', next);
-      try {
-        if (next && wrap.requestFullscreen) await wrap.requestFullscreen();
-        else if (!next && document.fullscreenElement) await document.exitFullscreen();
-      } catch (_) {}
-    });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) triggerBlackout(true); });
+    window.addEventListener('blur', () => triggerBlackout(true));
+    window.addEventListener('pagehide', () => triggerBlackout(true));
+    window.addEventListener('focus', () => { if (!document.hidden) triggerBlackout(false); });
+    document.addEventListener('contextmenu', (e) => e.preventDefault());
+    document.addEventListener('dragstart', (e) => e.preventDefault());
 
-    video.addEventListener('play', () => { wrap.classList.add('is-playing'); playBtn.textContent = '❚❚'; });
-    video.addEventListener('pause', () => { wrap.classList.remove('is-playing'); playBtn.textContent = '▶'; });
-    video.addEventListener('ended', () => { wrap.classList.remove('is-playing', 'is-landscape-fs'); playBtn.textContent = '▶'; });
-    video.addEventListener('timeupdate', () => {
-      if (video.duration) {
-        seekBar.value = String(Math.round((video.currentTime / video.duration) * 1000));
-        timeRem.textContent = fmtTime(video.duration - video.currentTime);
+    document.addEventListener('keydown', (e) => {
+      const k = e.key.toLowerCase();
+      if (
+        e.key === 'PrintScreen' ||
+        (e.metaKey && e.shiftKey && ['3', '4', '5', 's'].includes(k)) ||
+        (e.ctrlKey && e.shiftKey && ['s', 'i', 'j', 'c'].includes(k)) ||
+        (e.ctrlKey && ['s', 'u'].includes(k)) ||
+        e.key === 'F12'
+      ) {
+        e.preventDefault();
+        triggerBlackout(true, 4000);
+        if (navigator.clipboard?.writeText) navigator.clipboard.writeText('').catch(() => {});
       }
     });
-    seekBar.addEventListener('input', () => {
-      if (video.duration) video.currentTime = (Number(seekBar.value) / 1000) * video.duration;
-    });
+    document.addEventListener('keyup', (e) => { if (e.key === 'PrintScreen') triggerBlackout(true, 4000); });
 
-    players.push({ wrap, video });
-  });
-})();
-</script>
+    if (navigator.mediaDevices?.getDisplayMedia) {
+      const orig = navigator.mediaDevices.getDisplayMedia.bind(navigator.mediaDevices);
+      navigator.mediaDevices.getDisplayMedia = (...args) => { triggerBlackout(true, 5000); return orig(...args); };
+    }
+
+    document.querySelectorAll('.tgu-player, .custom-video-player').forEach((wrap) => {
+      const video = wrap.querySelector('video');
+      if (!video) return;
+
+      const sourceEl = video.querySelector('source');
+      const vUrl = wrap.dataset.v ? atob(wrap.dataset.v) : (sourceEl?.getAttribute('src') || video.getAttribute('src') || '');
+      const pUrl = wrap.dataset.p ? atob(wrap.dataset.p) : (video.getAttribute('poster') || '');
+
+      wrap.removeAttribute('data-v');
+      wrap.removeAttribute('data-p');
+      video.removeAttribute('src');
+      video.removeAttribute('controls');
+      video.setAttribute('controlsList', 'nodownload noplaybackrate');
+      video.setAttribute('disablePictureInPicture', '');
+      if (sourceEl) sourceEl.remove();
+
+      if (pUrl) {
+        video.removeAttribute('poster');
+        fetch(pUrl).then(r => r.blob()).then(b => { video.poster = URL.createObjectURL(b); }).catch(() => { video.poster = pUrl; });
+      }
+
+      wrap.classList.add('tgu-player');
+
+      const shield = document.createElement('div');
+      shield.className = 'blackout-shield';
+
+      const centerBtn = document.createElement('button');
+      centerBtn.type = 'button';
+      centerBtn.className = 'center-play-btn';
+      centerBtn.setAttribute('aria-label', '再生');
+      centerBtn.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg>';
+
+      const bar = document.createElement('div');
+      bar.className = 'control-bar';
+
+      const playBtn = document.createElement('button');
+      playBtn.type = 'button';
+      playBtn.className = 'ctrl-btn';
+      playBtn.textContent = '▶';
+
+      const seekWrap = document.createElement('div');
+      seekWrap.className = 'seek-wrap';
+      const seekBar = document.createElement('input');
+      seekBar.type = 'range';
+      seekBar.className = 'seek-bar';
+      seekBar.min = '0';
+      seekBar.max = '1000';
+      seekBar.value = '0';
+      seekWrap.appendChild(seekBar);
+
+      const timeRem = document.createElement('span');
+      timeRem.className = 'time-remaining';
+      timeRem.textContent = '-0:00';
+
+      const fsBtn = document.createElement('button');
+      fsBtn.type = 'button';
+      fsBtn.className = 'ctrl-btn';
+      fsBtn.textContent = '⛶';
+
+      bar.append(playBtn, seekWrap, timeRem, fsBtn);
+      wrap.append(shield, centerBtn, bar);
+      let loaded = false;
+      const togglePlay = async () => {
+        if (video.paused) {
+          players.forEach((p) => { if (p.video !== video && !p.video.paused) p.video.pause(); });
+          if (!loaded && vUrl) {
+            video.src = vUrl;
+            loaded = true;
+          }
+          try {
+            await video.play();
+            if (window.matchMedia('(max-width: 900px)').matches) {
+              wrap.classList.add('is-landscape-fs');
+              if (screen.orientation?.lock) screen.orientation.lock('landscape').catch(() => {});
+            }
+          } catch (_) {}
+        } else {
+          video.pause();
+        }
+      };
+
+      centerBtn.addEventListener('click', togglePlay);
+      playBtn.addEventListener('click', togglePlay);
+      wrap.addEventListener('click', (e) => { if (e.target === wrap || e.target === shield) togglePlay(); });
+
+      fsBtn.addEventListener('click', async () => {
+        const next = !wrap.classList.contains('is-landscape-fs');
+        wrap.classList.toggle('is-landscape-fs', next);
+        try {
+          if (next && wrap.requestFullscreen) await wrap.requestFullscreen();
+          else if (!next && document.fullscreenElement) await document.exitFullscreen();
+        } catch (_) {}
+      });
+
+      video.addEventListener('play', () => { wrap.classList.add('is-playing'); playBtn.textContent = '❚❚'; });
+      video.addEventListener('pause', () => { wrap.classList.remove('is-playing'); playBtn.textContent = '▶'; });
+      video.addEventListener('ended', () => { wrap.classList.remove('is-playing', 'is-landscape-fs'); playBtn.textContent = '▶'; });
+      video.addEventListener('timeupdate', () => {
+        if (video.duration) {
+          seekBar.value = String(Math.round((video.currentTime / video.duration) * 1000));
+          timeRem.textContent = fmtTime(video.duration - video.currentTime);
+        }
+      });
+      seekBar.addEventListener('input', () => {
+        if (video.duration) video.currentTime = (Number(seekBar.value) / 1000) * video.duration;
+      });
+
+      players.push({ wrap, video });
+    });
+  })();
+  </script>
 </body>
 </html>

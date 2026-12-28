@@ -17,319 +17,201 @@
 <link rel="icon" href="https://res.cloudinary.com/b1q6fpjt/image/upload/v1798165577/%E6%9D%BE%E4%BA%95%E8%8B%B1%E5%85%89%E3%82%BC%E3%83%9F.png" type="image/png">
 <link rel="apple-touch-icon" href="https://res.cloudinary.com/b1q6fpjt/image/upload/v1798165577/%E6%9D%BE%E4%BA%95%E8%8B%B1%E5%85%89%E3%82%BC%E3%83%9F.png">
 <link rel="stylesheet" href="style.css">
+ンサー広告
+Microsoft
+https://www.microsoft.com
+Easy-To-Use Mobile App - Create Your Account
+AI Search Helps You Identify and Explore Relevant Content At Scale. Try Any Azure Service & Keep Going For Free, Regardless Of Sub Type.
+Azure AI Search
+What is Azure?
+lolipop.jp
+https://www.lolipop.jp › deploy-now
+HTMLをそのまま無料で公開
+Webページを無料で公開 — HTMLや静的サイトを無料で公開。フォルダを置くだけで、すぐURLになります。 作ったWebアプリやゲームを...
+AIで作ったアプリもすぐ公開
+作ったWebアプリをすぐ公開
+ドラッグ&ドロップで公開
+作例を見る
+AIエージェントで公開
+料金プラン
+使い方ガイド
+よくある質問
+「スポンサー」検索結果を非表示
+クエリが長すぎて検索できません。クエリを短くしてみてください
+AI による概要
+重複していた <head> や </html> の後ろに切れていた <script> をまとめ、プレーヤーの操作（再生/一時停止・ミュート・シーク・残り時間・全画面）とブラックアウト処理を1つの完結したHTMLに整理しました。
+html
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>MOVIE | 東洋学園大学 松井英光ゼミ</title>
+  <link rel="icon" href="https://res.cloudinary.com/b1q6fpjt/image/upload/v1798165577/%E6%9D%BE%E4%BA%95%E8%8B%B1%E5%85%89%E3%82%BC%E3%83%9F.png" type="image/png">
+  <link rel="apple-touch-icon" href="https://res.cloudinary.com/b1q6fpjt/image/upload/v1798165577/%E6%9D%BE%E4%BA%95%E8%8B%B1%E5%85%89%E3%82%BC%E3%83%9F.png">
+  <link rel="stylesheet" href="style.css?v=24">
   <style>
-  html, body {
-    overflow-x: hidden !important;
-    max-width: 100% !important;
-  }
+    html, body { overflow-x: hidden !important; max-width: 100% !important; scrollbar-width: none !important; -ms-overflow-style: none !important; }
+    html::-webkit-scrollbar, body::-webkit-scrollbar { display: none !important; }
+    html:has(.is-landscape-fs), body:has(.is-landscape-fs) { overflow: hidden !important; width: 100% !important; height: 100% !important; }
 
-  /* 通常表示：常に16:9 */
-  .arashi-player, .tgu-player, .custom-video-player {
-    position: relative !important;
-    width: 100% !important;
-    height: auto !important;
-    aspect-ratio: 16 / 9 !important;
-    background: #000 !important;
-    overflow: hidden !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    user-select: none !important;
-    -webkit-user-select: none !important;
-  }
-
-  /* 動画本体：縦画面でも横画面でも絶対に16:9を維持 */
-  .arashi-player video, .tgu-player video, .custom-video-player video {
-    width: 100% !important;
-    height: 100% !important;
-    max-width: 100% !important;
-    max-height: 100% !important;
-    aspect-ratio: 16 / 9 !important;
-    object-fit: contain !important;
-    display: block !important;
-    background: #000 !important;
-    -webkit-touch-callout: none !important;
-    -webkit-user-select: none !important;
-    user-select: none !important;
-    pointer-events: none !important;
-  }
-
-  /* 全画面時：外枠は画面全体、中の動画は16:9で中央配置 */
-  .is-landscape-fs {
-    position: fixed !important;
-    top: 50% !important;
-    left: 50% !important;
-    right: auto !important;
-    bottom: auto !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    max-width: none !important;
-    max-height: none !important;
-    aspect-ratio: auto !important;
-    background: #000 !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    z-index: 2147483640 !important;
-  }
-  @media (orientation: portrait) {
-    .is-landscape-fs {
-      width: 100vh !important;
-      width: 100dvh !important;
-      height: 100vw !important;
-      height: 100dvw !important;
-      transform: translate(-50%, -50%) rotate(90deg) !important;
-    }
-    .is-landscape-fs video {
-      width: min(100dvh, calc(100dvw * 16 / 9)) !important;
-      height: min(100dvw, calc(100dvh * 9 / 16)) !important;
+    .tgu-player {
+      position: relative !important;
+      width: 100% !important;
       aspect-ratio: 16 / 9 !important;
+      background: #000 !important;
+      overflow: hidden !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      user-select: none !important;
+      -webkit-user-select: none !important;
+    }
+    .tgu-player video {
+      width: 100% !important;
+      height: 100% !important;
       object-fit: contain !important;
+      display: block !important;
+      background: #000 !important;
+      pointer-events: none !important;
     }
-  }
-  @media (orientation: landscape) {
+
     .is-landscape-fs {
+      position: fixed !important;
+      top: 50% !important;
+      left: 50% !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      background: #000 !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      overflow: hidden !important;
+      z-index: 2147483640 !important;
+    }
+    @media (orientation: portrait) {
+      .is-landscape-fs { width: 100dvh !important; height: 100dvw !important; transform: translate(-50%, -50%) rotate(90deg) !important; }
+    }
+    @media (orientation: landscape) {
+      .is-landscape-fs { width: 100dvw !important; height: 100dvh !important; transform: translate(-50%, -50%) rotate(0deg) !important; }
+    }
+
+    .tgu-center-btn {
+      position: absolute !important;
+      top: 50% !important;
+      left: 50% !important;
+      transform: translate(-50%, -50%) !important;
+      width: 68px !important;
+      height: 48px !important;
+      background: rgba(30, 30, 30, 0.72) !important;
+      border: none !important;
+      border-radius: 12px !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      cursor: pointer !important;
+      z-index: 2147483645 !important;
+      transition: opacity 0.2s ease !important;
+    }
+    .tgu-center-btn svg { width: 26px; height: 26px; fill: #fff; }
+
+    .tgu-controls-bar {
+      position: absolute !important;
+      left: 0 !important;
+      right: 0 !important;
+      bottom: 0 !important;
+      height: 44px !important;
+      padding: 0 14px !important;
+      background: rgba(38, 38, 38, 0.85) !important;
+      display: flex !important;
+      align-items: center !important;
+      gap: 12px !important;
+      z-index: 2147483645 !important;
+      box-sizing: border-box !important;
+      transition: opacity 0.2s ease !important;
+    }
+    .is-playing .tgu-center-btn,
+    .is-playing .tgu-controls-bar,
+    .is-ui-hidden .tgu-center-btn,
+    .is-ui-hidden .tgu-controls-bar {
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+
+    .tgu-ctrl-btn {
+      background: transparent !important;
+      border: none !important;
+      padding: 4px !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      cursor: pointer !important;
+      color: #fff !important;
+      flex-shrink: 0 !important;
+    }
+    .tgu-ctrl-btn svg { width: 20px; height: 20px; fill: currentColor; }
+
+    .tgu-seek-wrapper {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+      height: 20px;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+    }
+    .tgu-seek-bg {
+      width: 100%;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.35);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .tgu-seek-progress {
+      width: 0%;
+      height: 100%;
+      background: #fff;
+    }
+    .tgu-seek-thumb {
+      position: absolute;
+      left: 0%;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #fff;
+      transform: translateX(-50%);
+      pointer-events: none;
+    }
+
+    .tgu-time-remaining {
+      color: #fff !important;
+      font-size: 13px !important;
+      font-variant-numeric: tabular-nums !important;
+      white-space: nowrap !important;
+      flex-shrink: 0 !important;
+    }
+
+    .tgu-blackout {
+      position: fixed !important;
+      inset: 0 !important;
       width: 100vw !important;
-      width: 100dvw !important;
       height: 100vh !important;
-      height: 100dvh !important;
-      transform: translate(-50%, -50%) rotate(0deg) !important;
+      background: #000 !important;
+      color: #fff !important;
+      z-index: 2147483647 !important;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 15px;
+      font-weight: bold;
+      padding: 20px;
     }
-    .is-landscape-fs video {
-      width: min(100dvw, calc(100dvh * 16 / 9)) !important;
-      height: min(100dvh, calc(100dvw * 9 / 16)) !important;
-      aspect-ratio: 16 / 9 !important;
-      object-fit: contain !important;
-    }
-  }
-
-  .center-play-btn {
-    position: absolute !important;
-    top: 50% !important;
-    left: 50% !important;
-    transform: translate(-50%, -50%) !important;
-    width: 68px !important;
-    height: 48px !important;
-    background: rgba(30, 30, 30, 0.72) !important;
-    border: none !important;
-    border-radius: 12px !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    cursor: pointer !important;
-    z-index: 2147483645 !important;
-    opacity: 1 !important;
-    visibility: visible !important;
-    pointer-events: auto !important;
-    transition: opacity 0.2s ease !important;
-  }
-  .control-bar {
-    position: absolute !important;
-    left: 0 !important;
-    right: 0 !important;
-    bottom: 0 !important;
-    height: 44px !important;
-    padding: 0 14px !important;
-    background: rgba(38, 38, 38, 0.85) !important;
-    display: flex !important;
-    align-items: center !important;
-    gap: 14px !important;
-    z-index: 2147483645 !important;
-    box-sizing: border-box !important;
-    opacity: 1 !important;
-    visibility: visible !important;
-    pointer-events: auto !important;
-    transition: opacity 0.2s ease !important;
-  }
-  .is-playing .center-play-btn,
-  .is-playing .control-bar {
-    opacity: 0 !important;
-    pointer-events: none !important;
-  }
-  .ctrl-btn {
-    background: transparent !important;
-    border: none !important;
-    padding: 4px !important;
-    margin: 0 !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    cursor: pointer !important;
-    flex-shrink: 0 !important;
-    color: #fff !important;
-  }
-  .seek-wrap { flex: 1 !important; display: flex !important; align-items: center !important; }
-  .seek-bar {
-    -webkit-appearance: none !important;
-    appearance: none !important;
-    width: 100% !important;
-    height: 4px !important;
-    background: rgba(255, 255, 255, 0.35) !important;
-    border-radius: 2px !important;
-    outline: none !important;
-    margin: 0 !important;
-    cursor: pointer !important;
-  }
-  .seek-bar::-webkit-slider-thumb {
-    -webkit-appearance: none !important;
-    width: 14px !important;
-    height: 14px !important;
-    border-radius: 50% !important;
-    background: #fff !important;
-    cursor: pointer !important;
-  }
-  .seek-bar::-moz-range-thumb {
-    width: 14px !important;
-    height: 14px !important;
-    border-radius: 50% !important;
-    background: #fff !important;
-    border: none !important;
-    cursor: pointer !important;
-  }
-  .time-remaining {
-    color: #fff !important;
-    font-size: 13px !important;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
-    font-variant-numeric: tabular-nums !important;
-    white-space: nowrap !important;
-    flex-shrink: 0 !important;
-  }
-  .blackout-shield {
-    position: absolute !important;
-    inset: 0 !important;
-    background: #000 !important;
-    z-index: 2147483646 !important;
-    display: none !important;
-  }
-  .is-blackout .blackout-shield { display: block !important; }
-
-  .arashi-blackout, .tgu-blackout {
-    position: fixed !important;
-    inset: 0 !important;
-    width: 100vw !important;
-    height: 100vh !important;
-    background: #000 !important;
-    color: #fff !important;
-    z-index: 2147483647 !important;
-    display: none;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    font-size: 15px;
-    font-weight: bold;
-    padding: 20px;
-  }
-  body.is-blackout .arashi-blackout,
-  body.is-blackout .tgu-blackout,
-  .arashi-blackout.active,
-  .tgu-blackout.active {
-    display: flex !important;
-  }
-
-  .movie-hashtags,
-  .movie-hashtags span,
-  .movie-hashtags a {
-    color: #1d9bf0 !important;
-  }
-  .movie-hashtags {
-    display: flex !important;
-    flex-wrap: wrap !important;
-    gap: 6px !important;
-    margin-top: 8px !important;
-    font-size: 13px !important;
-  }
-      /* 再生中 または 一時停止直後のUI非表示状態 */
-  .is-playing .center-play-btn,
-  .is-playing .control-bar,
-  .is-ui-hidden .center-play-btn,
-  .is-ui-hidden .control-bar {
-    opacity: 0 !important;
-    pointer-events: none !important;
-  }
-      html, body {
-    overflow-x: hidden !important;
-    max-width: 100% !important;
-  }
-
-  /* 全画面中はページ全体のスクロールバーを完全に消す */
-  html:has(.is-landscape-fs),
-  body:has(.is-landscape-fs) {
-    overflow: hidden !important;
-    width: 100% !important;
-    height: 100% !important;
-  }
-
-  .is-landscape-fs {
-    position: fixed !important;
-    top: 50% !important;
-    left: 50% !important;
-    right: auto !important;
-    bottom: auto !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    max-width: none !important;
-    max-height: none !important;
-    aspect-ratio: auto !important;
-    background: #000 !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    overflow: hidden !important;
-    z-index: 2147483640 !important;
-  }
-  @media (orientation: portrait) {
-    .is-landscape-fs {
-      width: 100vh !important;
-      width: 100dvh !important;
-      height: 100vw !important;
-      height: 100dvw !important;
-      transform: translate(-50%, -50%) rotate(90deg) !important;
-    }
-  }
-  @media (orientation: landscape) {
-    .is-landscape-fs {
-      width: 100vw !important;
-      width: 100dvw !important;
-      height: 100vh !important;
-      height: 100dvh !important;
-      transform: translate(-50%, -50%) rotate(0deg) !important;
-    }
-  }
-      /* スクロールバー自体の非表示＆はみ出し完全防止 */
-  html::-webkit-scrollbar,
-  body::-webkit-scrollbar {
-    display: none !important;
-  }
-  html, body {
-    scrollbar-width: none !important;
-    -ms-overflow-style: none !important;
-    overflow-x: hidden !important;
-  }
-  /* スクロールバー自体の非表示＆はみ出し完全防止 */
-  html::-webkit-scrollbar,
-  body::-webkit-scrollbar {
-    display: none !important;
-  }
-  html, body {
-    scrollbar-width: none !important;
-    -ms-overflow-style: none !important;
-    overflow-x: hidden !important;
-  }
-
-  /* プレイヤー内部のバーが右横にはみ出すのを防止 */
-  .arashi-player *, .tgu-player *, .custom-video-player * {
-    max-width: 100% !important;
-    box-sizing: border-box !important;
-  }
-  .control-bar {
-    width: 100% !important;
-    max-width: 100% !important;
-    overflow: hidden !important;
-  }
-  .seek-wrap {
-    min-width: 0 !important;
-  }
-</style>
+    body.is-blackout .tgu-blackout,
+    .tgu-blackout.active { display: flex !important; }
+  </style>
 </head>
 <body>
   <div id="arashiBlackout" class="arashi-blackout" style="display:none;">

@@ -283,6 +283,36 @@ body.is-blackout .arashi-blackout,
 body.is-blackout .tgu-blackout {
   display: block;
 }
+  /* 動画の保存・選択・長押しメニューを禁止 */
+.tgu-player video {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  pointer-events: none;
+}
+
+/* 録画検知時の黒画面遮断オーバーレイ */
+.tgu-blackout {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  background: #000000;
+  color: #ffffff;
+  z-index: 2147483647;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 15px;
+  font-weight: bold;
+  letter-spacing: 0.05em;
+  padding: 20px;
+}
+
+.tgu-blackout.active {
+  display: flex;
+}
 </style>
 </head>
 <body>
@@ -609,6 +639,71 @@ body.is-blackout .tgu-blackout {
   document.addEventListener('fullscreenchange', onFsChange);
   document.addEventListener('webkitfullscreenchange', onFsChange);
 })();
+  (function () {
+  const blackout = document.getElementById('tguBlackout');
+  if (!blackout) return;
+
+  function triggerBlackout() {
+    document.querySelectorAll('.tgu-player video').forEach((v) => {
+      if (!v.paused) v.pause();
+    });
+    blackout.classList.add('active');
+  }
+
+  function clearBlackout() {
+    if (document.visibilityState === 'visible' && document.hasFocus()) {
+      blackout.classList.remove('active');
+    }
+  }
+
+  // 1. タブ切り替え・コントロールセンター（録画操作）・バックグラウンド移行の検知
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) triggerBlackout();
+    else clearBlackout();
+  });
+
+  window.addEventListener('blur', triggerBlackout);
+  window.addEventListener('pagehide', triggerBlackout);
+  window.addEventListener('focus', clearBlackout);
+
+  // 黒画面をタップして復帰
+  blackout.addEventListener('click', () => {
+    blackout.classList.remove('active');
+  });
+
+  // 2. 右クリック・ドラッグ保存の禁止
+  document.addEventListener('contextmenu', (e) => {
+    if (e.target.closest('.tgu-player')) e.preventDefault();
+  });
+  document.addEventListener('dragstart', (e) => {
+    if (e.target.closest('.tgu-player')) e.preventDefault();
+  });
+
+  // 3. PCの画面録画・スクリーンショット用ショートカットキー検知
+  document.addEventListener('keydown', (e) => {
+    const key = e.key.toLowerCase();
+    if (
+      e.key === 'PrintScreen' ||
+      ((e.metaKey || e.ctrlKey) && e.shiftKey && ['3', '4', '5', 's', 'i', 'j', 'c'].includes(key)) ||
+      ((e.metaKey || e.ctrlKey) && ['s', 'u'].includes(key)) ||
+      e.key === 'F12'
+    ) {
+      e.preventDefault();
+      triggerBlackout();
+    }
+  });
+
+  // 4. ブラウザ経由の画面収録APIのブロック
+  if (navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia) {
+    navigator.mediaDevices.getDisplayMedia = function () {
+      triggerBlackout();
+      return Promise.reject(new DOMException('Screen recording is disabled.', 'NotAllowedError'));
+    };
+  }
+})();
 </script>
+  <div id="tguBlackout" class="tgu-blackout">
+  画面録画・キャプチャ、または別画面への移動が検知されたため再生を停止しました。
+</div>
 </body>
 </html>

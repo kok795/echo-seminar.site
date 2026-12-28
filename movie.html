@@ -188,6 +188,27 @@ body:has(.tgu-player.is-fullscreen) {
   overflow: hidden !important;
   height: 100vh;
 }
+html {
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  height: auto !important;
+}
+
+body {
+  overflow: visible !important;
+  overflow-x: hidden !important;
+  height: auto !important;
+  min-height: 100vh !important;
+  position: relative !important;
+}
+
+.site-header,
+.page-banner,
+.tgu-movie-section,
+.site-footer {
+  max-width: 100% !important;
+  overflow-x: hidden !important;
+}
   </style>
 </head>
 <body>
